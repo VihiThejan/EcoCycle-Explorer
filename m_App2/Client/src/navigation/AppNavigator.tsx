@@ -26,7 +26,7 @@ export default function AppNavigator() {
   return (
     <SafeAreaProvider>
       <NavigationContainer>
-        <Stack.Navigator initialRouteName="Splash">
+        <Stack.Navigator initialRouteName="MainHome">
           <Stack.Screen 
             name="Splash" 
             component={SplashScreen}
@@ -47,18 +47,18 @@ export default function AppNavigator() {
             }} 
           />
           <Stack.Screen 
-  name="RideTracking" 
-  component={RideTracking}
-  options={{ 
-    headerTitle: 'Track Ride',
-    headerBackTitleVisible: false 
-  }} 
-/>
+            name="RideTracking" 
+            component={RideTracking}
+            options={{ 
+              headerTitle: 'Track Ride',
+              headerBackTitleVisible: false 
+            }} 
+          />
           <Stack.Screen 
             name="MainHome" 
             component={MainHome}
             options={{ headerShown: false }} 
-            />
+          />
           <Stack.Screen 
             name="SignUp" 
             component={SignUpScreen}
