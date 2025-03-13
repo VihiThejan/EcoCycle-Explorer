@@ -1,22 +1,26 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { NavigationContainer } from '@react-navigation/native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { enableScreens } from 'react-native-screens';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {NavigationContainer} from '@react-navigation/native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {enableScreens} from 'react-native-screens';
 import MainHome from '../screens/Home/MainHome';
 import RideTracking from '../screens/Tracking/RideTracking';
+import VoiceNavigation from '../screens/VoiceNavigation/VoiceNavigation';
+import ChooseScreen from '../screens/VoiceNavigation/ChooseLocation';
+
 
 // Import all screens
-import { 
+import {
   SplashScreen,
-  LoginScreen, 
+  LoginScreen,
   SignUpScreen,
   OtpVerificationScreen,
   BottomTabView,
   ChangePasswordScreen,
-  NotificationScreen
+  NotificationScreen,
 } from '../exports';
 
 import AuthSelectScreen from '../screens/Login/AuthSelectScreen';
+import FlashMessage from 'react-native-flash-message';
 
 enableScreens();
 
@@ -27,89 +31,106 @@ export default function AppNavigator() {
     <SafeAreaProvider>
       <NavigationContainer>
         <Stack.Navigator initialRouteName="Splash">
-          <Stack.Screen 
-            name="Splash" 
-            component={SplashScreen}
-            options={{ headerShown: false }} 
-          />
-          <Stack.Screen 
-            name="AuthSelect" 
-            component={AuthSelectScreen}
-            options={{ headerShown: false }} 
-          />
-          <Stack.Screen 
-            name="Login" 
-            component={LoginScreen}
-            options={{ 
-              headerTitle: '',
-              headerBackTitleVisible: false,
-              headerShadowVisible: false
-            }} 
-          />
-          <Stack.Screen 
-  name="RideTracking" 
-  component={RideTracking}
-  options={{ 
-    headerTitle: 'Track Ride',
-    headerBackTitleVisible: false 
-  }} 
-/>
-          <Stack.Screen 
-            name="MainHome" 
+          <Stack.Screen
+            name="Splash"
             component={MainHome}
-            options={{ headerShown: false }} 
-            />
-          <Stack.Screen 
-            name="SignUp" 
-            component={SignUpScreen}
-            options={{ 
-              headerTitle: '',
-              headerBackTitleVisible: false,
-              headerShadowVisible: false
-            }} 
+            options={{headerShown: false}}
           />
-          <Stack.Screen 
-            name="SignUpSuccess" 
+          <Stack.Screen
+            name="AuthSelect"
+            component={AuthSelectScreen}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Login"
             component={LoginScreen}
-            options={{ 
+            options={{
               headerTitle: '',
               headerBackTitleVisible: false,
-              headerShadowVisible: false
-            }} 
+              headerShadowVisible: false,
+            }}
           />
-          <Stack.Screen 
-            name="HomeScreen" 
+          <Stack.Screen
+            name="RideTracking"
+            component={RideTracking}
+            options={{
+              headerTitle: 'Track Ride',
+              headerBackTitleVisible: false,
+            }}
+          />
+          <Stack.Screen
+            name="MainHome"
+            component={MainHome}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="SignUp"
+            component={SignUpScreen}
+            options={{
+              headerTitle: '',
+              headerBackTitleVisible: false,
+              headerShadowVisible: false,
+            }}
+          />
+          <Stack.Screen
+            name="SignUpSuccess"
+            component={LoginScreen}
+            options={{
+              headerTitle: '',
+              headerBackTitleVisible: false,
+              headerShadowVisible: false,
+            }}
+          />
+          <Stack.Screen
+            name="HomeScreen"
             component={BottomTabView}
-            options={{ headerShown: false }} 
+            options={{headerShown: false}}
           />
-          <Stack.Screen 
-            name="OtpVerification" 
+          <Stack.Screen
+            name="MapScreen"
+            component={VoiceNavigation}
+            options={{
+              headerTitle: 'Track Map',
+              headerBackTitleVisible: false,
+            }}
+          />
+          <Stack.Screen
+            name="ChooseLocation"
+            component={ChooseScreen}
+            options={{
+              headerTitle: 'Choose Route',
+              headerBackTitleVisible: false,
+            }}
+          />
+          <Stack.Screen
+            name="OtpVerification"
             component={OtpVerificationScreen}
-            options={{ 
+            options={{
               headerTitle: '',
               headerBackTitleVisible: true,
-              headerShadowVisible: false
-            }} 
+              headerShadowVisible: false,
+            }}
           />
-          <Stack.Screen 
-            name="ChangePassword" 
+          <Stack.Screen
+            name="ChangePassword"
             component={ChangePasswordScreen}
-            options={{ 
+            options={{
               headerTitle: '',
-              headerBackTitleVisible: false
-            }} 
+              headerBackTitleVisible: false,
+            }}
           />
-          <Stack.Screen 
-            name="Notifications" 
+          <Stack.Screen
+            name="Notifications"
             component={NotificationScreen}
-            options={{ 
+            options={{
               headerTitle: 'Notifications',
               headerBackTitleVisible: false,
               headerTitleAlign: 'left',
-              headerShadowVisible: false
-            }} 
+              headerShadowVisible: false,
+            }}
           />
         </Stack.Navigator>
+        <FlashMessage position="top"/> 
       </NavigationContainer>
     </SafeAreaProvider>
   );

@@ -55,7 +55,8 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
       navigateTo('HomeScreen');
     } catch (err) {
       console.error('Error checking user login state:', err);
-      navigateTo('AuthSelect'); // Fallback to login if any error occurs
+      navigateTo('AuthSelect'); 
+      // Fallback to login if any error occurs
     }
   };
 

@@ -1,13 +1,21 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity, Text, ScrollView, Image, Dimensions } from 'react-native';
-import { Home2, Profile, AddCircle, Location, Star1 } from 'iconsax-react-native';
-import { colors } from '../../assets/styles/Colors';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ImageSourcePropType } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Text,
+  ScrollView,
+  Image,
+  Dimensions,
+} from 'react-native';
+import {Home2, Profile, AddCircle, Location, Star1} from 'iconsax-react-native';
+import {colors} from '../../assets/styles/Colors';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {ImageSourcePropType} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
-const { width } = Dimensions.get('window');
+const {width} = Dimensions.get('window');
 
 type TourCard = {
   id: string;
@@ -16,7 +24,7 @@ type TourCard = {
   rating: number;
   image: ImageSourcePropType;
   distance: string;
-}
+};
 
 const tourData: TourCard[] = [
   {
@@ -25,7 +33,7 @@ const tourData: TourCard[] = [
     location: 'Galle Coast',
     rating: 4.8,
     image: require('../../assets/images/tour1.png'),
-    distance: '12 km'
+    distance: '12 km',
   },
   {
     id: '2',
@@ -33,7 +41,7 @@ const tourData: TourCard[] = [
     location: 'Nuwara Eliya',
     rating: 4.9,
     image: require('../../assets/images/tour2.png'),
-    distance: '8 km'
+    distance: '8 km',
   },
   {
     id: '2',
@@ -41,8 +49,8 @@ const tourData: TourCard[] = [
     location: 'Ella',
     rating: 4.9,
     image: require('../../assets/images/tour3.png'),
-    distance: '8 km'
-  }
+    distance: '8 km',
+  },
 ];
 
 type RootStackParamList = {
@@ -57,7 +65,7 @@ interface Props {
   navigation: NavigationProp;
 }
 
-const TourCard = ({ tour }: { tour: TourCard }) => (
+const TourCard = ({tour}: {tour: TourCard}) => (
   <TouchableOpacity style={styles.tourCard}>
     <Image source={tour.image} style={styles.tourImage} />
     <View style={styles.tourInfo}>
@@ -75,26 +83,24 @@ const TourCard = ({ tour }: { tour: TourCard }) => (
   </TouchableOpacity>
 );
 
-const MainHome = ({ navigation }: Props) => {
+const MainHome = ({navigation}: Props) => {
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <LinearGradient
           colors={[colors.PRIMARY_COLOR, colors.SECONDARY_COLOR]}
-          style={styles.headerGradient}
-        >
+          style={styles.headerGradient}>
           <Text style={styles.welcomeText}>Discover</Text>
           <Text style={styles.subText}>Beautiful bicycle routes</Text>
         </LinearGradient>
       </View>
 
       {/* Horizontal Scroll Tours */}
-      <ScrollView 
-        horizontal 
+      <ScrollView
+        horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
+        contentContainerStyle={styles.scrollContent}>
         {tourData.map(tour => (
           <TourCard key={tour.id} tour={tour} />
         ))}
@@ -110,24 +116,30 @@ const MainHome = ({ navigation }: Props) => {
 
       {/* Bottom Navigation Bar */}
       <View style={styles.bottomBar}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.iconButton}
           onPress={() => navigation.navigate('MainHome')}>
           <Home2 size={28} color={colors.PRIMARY_COLOR} />
         </TouchableOpacity>
 
-        <TouchableOpacity 
-  style={styles.addButton}
-  onPress={() => navigation.navigate('RideTracking')}>
-  <AddCircle size={48} color={colors.PRIMARY_COLOR} variant="Bold" />
-</TouchableOpacity>
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={() => navigation.navigate('RideTracking')}>
+          <AddCircle size={48} color={colors.PRIMARY_COLOR} variant="Bold" />
+        </TouchableOpacity>
 
-
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.iconButton}
           onPress={() => navigation.navigate('HomeScreen')}>
           <Profile size={28} color={colors.PRIMARY_COLOR} />
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.iconButton}
+          onPress={() => navigation.navigate('MapScreen')}>
+          <Profile size={28} color={colors.PRIMARY_COLOR} />
+        </TouchableOpacity>
+
       </View>
     </SafeAreaView>
   );
@@ -175,7 +187,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.PRIMARY_WHITE,
     elevation: 5,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
   },
@@ -240,7 +252,7 @@ const styles = StyleSheet.create({
   },
   addButton: {
     marginBottom: 20,
-  }
+  },
 });
 
 export default MainHome;
