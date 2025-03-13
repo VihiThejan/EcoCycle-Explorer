@@ -16,7 +16,7 @@ export default function AddressPickup({ placeholderText, fetchAddress }) {
         onPress={onPressAddress}
         fetchDetails={true}
         query={{
-          key: '',
+          key: 'AIzaSyAOeL-fUON761cUmmht44wZNFARhVozfe0',
           language: 'en',
         }}
         styles={{
