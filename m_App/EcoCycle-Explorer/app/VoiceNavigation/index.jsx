@@ -1,19 +1,10 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Dimensions,
-  Modal,
-  Button,
-} from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
+import { View, StyleSheet, TouchableOpacity, Dimensions, Platform } from 'react-native';
 import MapView, { AnimatedRegion, Marker } from 'react-native-maps';
 import MapViewDirections from 'react-native-maps-directions';
-import { fetchLocationDetails, getCurrentLocation, locationPermission } from '../../components/LocationSearch/HelperFunction';
+import * as Location from 'expo-location'; // Use expo-location
 import { useRouter } from 'expo-router';
 import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
-import { useNavigation } from '@react-navigation/native';
 import { useLocation } from '@/components/LocationSearch/LocationContext';
 import { Ionicons } from '@expo/vector-icons'; // Import icon library
 
@@ -44,34 +35,63 @@ const VoiceNavigation = () => {
   const markerRef = useRef();
   const { curLoc, destinationCodes, coordinate } = state;
 
+  const watchSubscription = useRef(null); // Store subscription
+
+  // Request permission and start watching location updates
   useEffect(() => {
-    getLiveLocation();
+    const requestPermission = async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        startWatchingLocation();
+      } else {
+        console.log('Permission denied');
+      }
+    };
+
+    requestPermission();
+
+    // // Cleanup function to stop watching location
+    // return () => {
+    //   if (watchSubscription.current) {
+    //     watchSubscription.current.remove(); // Remove the location watcher
+    //   }
+    // };
   }, []);
 
-  const getLiveLocation = async () => {
-    const locPermissionDenied = await locationPermission();
-    if (locPermissionDenied) {
-      const { latitude, longitude } = await getCurrentLocation();
-      animate(latitude, longitude);
-      setState((prevState) => ({
-        ...prevState,
-        curLoc: { latitude, longitude },
-        coordinate: new AnimatedRegion({
-          latitude,
-          longitude,
-          latitudeDelta: LATITUDE_DELTA,
-          longitudeDelta: LONGITUDE_DELTA,
-        }),
-      }));
-    }
+  // Watch the live location and update curLoc every time
+  const startWatchingLocation = () => {
+    watchSubscription.current = Location.watchPositionAsync(
+      {
+        accuracy: Location.Accuracy.High,
+        timeInterval: 5000, // Update every 5 seconds
+        distanceInterval: 0, // Update even if there's no significant distance change
+      },
+      (location) => {
+        const { latitude, longitude } = location.coords;
+        updateLocation(latitude, longitude);
+      }
+    );
   };
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      getLiveLocation();
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
+  // Update state and animate marker
+  const updateLocation = (latitude, longitude) => {
+    console.log("info", latitude, longitude);
+    setState((prevState) => ({
+      ...prevState,
+      curLoc: { latitude, longitude },
+    }));
+    animate(latitude, longitude);
+  };
+
+  // Animate marker movement
+  const animate = (latitude, longitude) => {
+    const newCoordinate = { latitude, longitude };
+    if (Platform.OS === 'android' && markerRef.current) {
+      markerRef.current.animateMarkerToCoordinate(newCoordinate, 7000); // Adjust speed
+    } else {
+      coordinate.timing(newCoordinate).start(); // Animate the existing coordinate
+    }
+  };
 
   const onPressLocation = () => {
     router.push({
@@ -96,15 +116,6 @@ const VoiceNavigation = () => {
     }
   }, [destination]);
 
-  const animate = (latitude, longitude) => {
-    const newCoordinate = { latitude, longitude };
-    if (Platform.OS === 'android' && markerRef.current) {
-      markerRef.current.animateMarkerToCoordinate(newCoordinate, 7000);
-    } else {
-      coordinate.timing(newCoordinate).start();
-    }
-  };
-
   const onCenter = () => {
     mapRef.current.animateToRegion({
       latitude: curLoc.latitude,
@@ -125,7 +136,7 @@ const VoiceNavigation = () => {
           longitudeDelta: LONGITUDE_DELTA,
         }}
       >
-        <Marker.Animated ref={markerRef} coordinate={coordinate} />
+        <Marker.Animated ref={markerRef} coordinate={curLoc} />
         {destinationCodes.latitude !== 0 && (
           <>
             <Marker coordinate={destinationCodes} />
