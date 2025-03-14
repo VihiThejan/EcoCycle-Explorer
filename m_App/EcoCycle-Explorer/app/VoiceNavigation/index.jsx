@@ -19,19 +19,26 @@ import {
 import { Image } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
+import { useNavigation } from '@react-navigation/native';
+import { useLocation } from '@/components/LocationSearch/LocationContext';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
 const LATITUDE_DELTA = 0.04;
 const LONGITUDE_DELTA = LATITUDE_DELTA * ASPECT_RATIO;
 
-const VoiceNavigation = ({ navigation }) => {
+const VoiceNavigation = () => {
+  const { setDestination, destination } = useLocation();
+
   const [state, setState] = useState({
     curLoc: {
       latitude: 6.906109046691409,
       longitude: 79.96826488246904,
     },
-    destinationCodes: {},
+    destinationCodes: {
+      latitude: 0,
+      longitude: 0,
+    },
     isLoading: false,
     coordinate: new AnimatedRegion({
       latitude: 6.906109046691409,
@@ -48,6 +55,7 @@ const VoiceNavigation = ({ navigation }) => {
   const [selectedLocationInfo, setSelectedLocationInfo] = useState(null);
 
   const router = useRouter();
+  const navigation = useNavigation();
 
   const mapRef = useRef();
   const markerRef = useRef();
@@ -61,7 +69,7 @@ const VoiceNavigation = ({ navigation }) => {
     const locPermissionDenied = await locationPermission();
     if (locPermissionDenied) {
       const { latitude, longitude } = await getCurrentLocation();
-      // console.log('get live location after 4 second', latitude, longitude);
+      console.log('get live location after 4 second', latitude, longitude);
       animate(latitude, longitude);
       setState((prevState) => ({
         ...prevState,
@@ -109,19 +117,35 @@ const VoiceNavigation = ({ navigation }) => {
   //   console.log('Data', data);
   // };
 
+  // const fetchValues = async (data) => {
+  //   const { latitude, longitude } = data.destinationCodes;
+
+  //   const locationInfo = await fetchLocationDetails(latitude, longitude);
+
+  //   setState({
+  //     ...state,
+  //     destinationCodes: { latitude, longitude },
+  //   });
+
+  //   setSelectedLocationInfo(locationInfo);
+  //   setModalVisible(true);
+  // };
+
   const fetchValues = async (data) => {
-    const { latitude, longitude } = data.destinationCodes;
-
-    const locationInfo = await fetchLocationDetails(latitude, longitude);
-
-    setState({
-      ...state,
-      destinationCodes: { latitude, longitude },
-    });
-
-    setSelectedLocationInfo(locationInfo);
-    setModalVisible(true);
+    setDestination(data.destinationCodes);
   };
+
+  useEffect(() => {
+    if (destination) { // Ensure destination is not null or undefined
+      setState((prevState) => ({
+        ...prevState,
+        destinationCodes: {
+          latitude: destination.latitude,
+          longitude: destination.longitude,
+        },
+      }));
+    }
+  }, [destination]);
 
   const animate = (latitude, longitude) => {
     const newCoordinate = { latitude, longitude };

@@ -7,6 +7,8 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { LocationProvider } from '@/components/LocationSearch/LocationContext';
+
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -28,15 +30,17 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="VoiceNavigation/index" options={{ headerTitle: "Voice Navigation" }} />
-        <Stack.Screen name="VoiceNavigation/ChooseLocation" options={{ headerTitle: "Choose Location" }} />
-        <Stack.Screen name="VoiceNavigation/testing" options={{ headerTitle: "Testing" }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <LocationProvider>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="VoiceNavigation/index" options={{ headerTitle: "Voice Navigation" }} />
+          <Stack.Screen name="VoiceNavigation/ChooseLocation" options={{ headerTitle: "Choose Location" }} />
+          <Stack.Screen name="VoiceNavigation/testing" options={{ headerTitle: "Testing" }} />
+          <Stack.Screen name="+not-found" />
+        </Stack>
+        <StatusBar style="auto" />
+      </ThemeProvider>
+    </LocationProvider>
   );
 }

@@ -16,7 +16,7 @@ export async function fetchLocationDetails(latitude, longitude) {
         name: place.name || 'Unknown',
         vicinity: place.vicinity || 'No address available',
         photoUrl: place.photos
-          ? `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photoreference=${place.photos[0].photo_reference}&key=YOUR_GOOGLE_API_KEY`
+          ? `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photoreference=${place.photos[0].photo_reference}&key=${GOOGLE_MAP_KEY}`
           : null,
       };
     } catch (error) {

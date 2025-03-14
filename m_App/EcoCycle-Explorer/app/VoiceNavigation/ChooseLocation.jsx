@@ -12,9 +12,16 @@ import AddressPickup from '../../components/LocationSearch/AddressPickup';
 import CustomBtn from '../../components/LocationSearch/CustomButton';
 import {useNavigation} from '@react-navigation/native';
 import { showError, showSuccess } from '../../components/LocationSearch/HelperFunction';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocation } from '@/components/LocationSearch/LocationContext';
 
-export default function ChooseLocation(props) {
+
+export default function ChooseLocation() {
   const navigation = useNavigation();
+  const router = useRouter();
+  const params = useLocalSearchParams();
+  const { getCordinates } = params;
+  const { setDestination } = useLocation();
 
   const [state, setState] = useState({
     // pickupCodes: {},
@@ -35,22 +42,30 @@ export default function ChooseLocation(props) {
     return true;
   };
 
+  // const onDone = () => {
+  //   // props.route.params.getCordinates({
+  //   //   pickupCodes,
+  //   //   destinationCodes,
+  //   // });
+  //   // navigation.goBack();
+  //   const isValid = checkValid();
+  //   if (isValid) {
+  //     params.getCordinates({
+  //       // pickupCodes,
+  //       destinationCodes,
+  //     });
+  //     showSuccess("Choose your road now..")
+  //     navigation.goBack();
+  //   }
+  // };
+
   const onDone = () => {
-    // props.route.params.getCordinates({
-    //   pickupCodes,
-    //   destinationCodes,
-    // });
-    // navigation.goBack();
-    const isValid = checkValid();
-    if (isValid) {
-      props.route.params.getCordinates({
-        // pickupCodes,
-        destinationCodes,
-      });
-      showSuccess("Choose your road now..")
-      navigation.goBack();
-    }
-  };
+  if (checkValid()) {
+    setDestination(destinationCodes);
+    showSuccess('Choose your road now..');
+    navigation.goBack();
+  }
+};
 
   // const fetchAddressCords = (lat, lng) => {
   //   setState({
@@ -72,7 +87,7 @@ export default function ChooseLocation(props) {
     });
   };
 
-  console.log("Props", props);
+  // console.log("Props", props);
 
   return (
     <View style={styles.container}>
