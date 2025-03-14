@@ -10,17 +10,12 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import MapView, { AnimatedRegion, Marker } from 'react-native-maps';
 import MapViewDirections from 'react-native-maps-directions';
-// import cyclingMarker from '../../assets/images/cyclingMarker.png';
-import {
-  fetchLocationDetails,
-  getCurrentLocation,
-  locationPermission,
-} from '../../components/LocationSearch/HelperFunction';
-import { Image } from 'react-native-svg';
+import { fetchLocationDetails, getCurrentLocation, locationPermission } from '../../components/LocationSearch/HelperFunction';
 import { useRouter } from 'expo-router';
 import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
 import { useNavigation } from '@react-navigation/native';
 import { useLocation } from '@/components/LocationSearch/LocationContext';
+import { Ionicons } from '@expo/vector-icons'; // Import icon library
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
@@ -29,37 +24,25 @@ const LONGITUDE_DELTA = LATITUDE_DELTA * ASPECT_RATIO;
 
 const VoiceNavigation = () => {
   const { setDestination, destination } = useLocation();
-
   const [state, setState] = useState({
     curLoc: {
       latitude: 6.906109046691409,
       longitude: 79.96826488246904,
     },
-    destinationCodes: {
-      latitude: 0,
-      longitude: 0,
-    },
-    isLoading: false,
+    destinationCodes: { latitude: 0, longitude: 0 },
     coordinate: new AnimatedRegion({
       latitude: 6.906109046691409,
       longitude: 79.96826488246904,
       latitudeDelta: LATITUDE_DELTA,
       longitudeDelta: LONGITUDE_DELTA,
     }),
-    time: 0,
-    distance: 0,
-    heading: 0,
   });
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedLocationInfo, setSelectedLocationInfo] = useState(null);
-
   const router = useRouter();
-  const navigation = useNavigation();
-
   const mapRef = useRef();
   const markerRef = useRef();
-  const { curLoc, destinationCodes, isLoading, coordinate } = state;
+  const { curLoc, destinationCodes, coordinate } = state;
 
   useEffect(() => {
     getLiveLocation();
@@ -69,14 +52,13 @@ const VoiceNavigation = () => {
     const locPermissionDenied = await locationPermission();
     if (locPermissionDenied) {
       const { latitude, longitude } = await getCurrentLocation();
-      console.log('get live location after 4 second', latitude, longitude);
       animate(latitude, longitude);
       setState((prevState) => ({
         ...prevState,
         curLoc: { latitude, longitude },
         coordinate: new AnimatedRegion({
-          latitude: latitude,
-          longitude: longitude,
+          latitude,
+          longitude,
           latitudeDelta: LATITUDE_DELTA,
           longitudeDelta: LONGITUDE_DELTA,
         }),
@@ -91,10 +73,6 @@ const VoiceNavigation = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // const onPressLocation = () => {
-  //   navigation.navigate('ChooseLocation', {getCordinates: fetchValues});
-  // };
-
   const onPressLocation = () => {
     router.push({
       pathname: '/VoiceNavigation/ChooseLocation',
@@ -102,41 +80,12 @@ const VoiceNavigation = () => {
     });
   };
 
-  // const fetchValues = async (data) => {
-  //   setState({
-  //     ...state,
-  //     // curLoc: {
-  //     //   latitude: data.pickupCodes.latitude,
-  //     //   longitude: data.pickupCodes.longitude,
-  //     // },
-  //     destinationCodes: {
-  //       latitude: data.destinationCodes.latitude,
-  //       longitude: data.destinationCodes.longitude,
-  //     },
-  //   });
-  //   console.log('Data', data);
-  // };
-
-  // const fetchValues = async (data) => {
-  //   const { latitude, longitude } = data.destinationCodes;
-
-  //   const locationInfo = await fetchLocationDetails(latitude, longitude);
-
-  //   setState({
-  //     ...state,
-  //     destinationCodes: { latitude, longitude },
-  //   });
-
-  //   setSelectedLocationInfo(locationInfo);
-  //   setModalVisible(true);
-  // };
-
   const fetchValues = async (data) => {
     setDestination(data.destinationCodes);
   };
 
   useEffect(() => {
-    if (destination) { // Ensure destination is not null or undefined
+    if (destination) {
       setState((prevState) => ({
         ...prevState,
         destinationCodes: {
@@ -149,10 +98,8 @@ const VoiceNavigation = () => {
 
   const animate = (latitude, longitude) => {
     const newCoordinate = { latitude, longitude };
-    if (Platform.OS == 'android') {
-      if (markerRef.current) {
-        markerRef.current.animateMarkerToCoordinate(newCoordinate, 7000);
-      }
+    if (Platform.OS === 'android' && markerRef.current) {
+      markerRef.current.animateMarkerToCoordinate(newCoordinate, 7000);
     } else {
       coordinate.timing(newCoordinate).start();
     }
@@ -169,138 +116,74 @@ const VoiceNavigation = () => {
 
   return (
     <View style={styles.container}>
-      <View style={{ flex: 1 }}>
-        <MapView
-          ref={mapRef}
-          style={StyleSheet.absoluteFill}
-          initialRegion={{
-            ...curLoc,
-            latitudeDelta: LATITUDE_DELTA,
-            longitudeDelta: LONGITUDE_DELTA,
-          }}
-        >
-          <Marker.Animated ref={markerRef} coordinate={coordinate} />
-          {Object.keys(destinationCodes).length > 0 && (
-            <Marker
-              coordinate={destinationCodes}
-              onPress={() => setModalVisible(true)}
-            />
-          )}
-          {Object.keys(destinationCodes).length > 0 && (
+      <MapView
+        ref={mapRef}
+        style={StyleSheet.absoluteFill}
+        initialRegion={{
+          ...curLoc,
+          latitudeDelta: LATITUDE_DELTA,
+          longitudeDelta: LONGITUDE_DELTA,
+        }}
+      >
+        <Marker.Animated ref={markerRef} coordinate={coordinate} />
+        {destinationCodes.latitude !== 0 && (
+          <>
+            <Marker coordinate={destinationCodes} />
             <MapViewDirections
-              key={`${curLoc.latitude},${curLoc.longitude}`}
               origin={curLoc}
               destination={destinationCodes}
               apikey={GOOGLE_MAP_KEY}
-              strokeWidth={3}
-              strokeColor="#000"
+              strokeWidth={5}
+              strokeColor="#3498db"
               optimizeWaypoints={true}
               onReady={(result) => {
                 mapRef.current.fitToCoordinates(result.coordinates, {
-                  edgePadding: {
-                    right: 30,
-                    bottom: 300,
-                    left: 30,
-                    top: 100,
-                  },
+                  edgePadding: { right: 30, bottom: 300, left: 30, top: 100 },
                 });
               }}
             />
-          )}
-        </MapView>
+          </>
+        )}
+      </MapView>
 
-        <Modal visible={modalVisible} transparent animationType="slide">
-          <View style={styles.modalView}>
-            {selectedLocationInfo ? (
-              <>
-                <Text style={styles.modalTitle}>
-                  {selectedLocationInfo.name}
-                </Text>
+      {/* Floating Button to Center Location */}
+      <TouchableOpacity style={styles.centerButton} onPress={onCenter}>
+        <Ionicons name="locate" size={24} color="#fff" />
+      </TouchableOpacity>
 
-                <Text>{selectedLocationInfo.vicinity}</Text>
-                <Image
-                  source={{
-                    uri:
-                      selectedLocationInfo.photoUrl ||
-                      'https://via.placeholder.com/150',
-                  }}
-                  style={{ width: 200, height: 150, marginVertical: 10 }}
-                />
-              </>
-            ) : (
-              <Text>Loading location details...</Text>
-            )}
-            <Button title="Close" onPress={() => setModalVisible(false)} />
-          </View>
-        </Modal>
-
-        {/* <TouchableOpacity
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            right: 0,
-          }}
-          onPress={onCenter}>
-          <Image source={cyclingMarker} />
-        </TouchableOpacity> */}
-      </View>
-      <View style={styles.bottomCard}>
-        <Text>Where you want to go..?</Text>
-        <TouchableOpacity style={styles.inputStyle} onPress={onPressLocation}>
-          <Text>Choose your destination</Text>
-        </TouchableOpacity>
-      </View>
+      {/* Floating Destination Button */}
+      <TouchableOpacity style={styles.destinationButton} onPress={onPressLocation}>
+        <Ionicons name="navigate" size={24} color="#fff" />
+      </TouchableOpacity>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  modalView: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    color: '#000',
-    padding: 20,
-    margin: 20,
-    borderRadius: 10,
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    color: '#000',
-  },
+  container: { flex: 1, backgroundColor: '#fff' },
   centerButton: {
     position: 'absolute',
-    bottom: 10,
-    right: 10,
-  },
-  bottomCard: {
-    position: 'absolute',
-    bottom: 100,
-    left: 0,
-    right: 0,
+    bottom: 120,
+    right: 20,
     backgroundColor: '#000',
-    padding: 20,
-    borderTopEndRadius: 24,
-    borderTopStartRadius: 24,
-    alignItems: 'center',
-  },
-
-  inputStyle: {
-    backgroundColor: '#000',
-    borderRadius: 4,
-    borderWidth: 2,
-    alignItems: 'center',
-    height: 48,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     justifyContent: 'center',
-    marginTop: 16,
-    borderColor: '#fff',
+    alignItems: 'center',
+    elevation: 5,
+  },
+  destinationButton: {
+    position: 'absolute',
+    bottom: 120,
+    left: 20,
+    backgroundColor: '#000',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5,
   },
 });
 
