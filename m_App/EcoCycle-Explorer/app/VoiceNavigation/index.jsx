@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Modalize } from 'react-native-modalize'; // Import Modalize
 import locationsData from '@/assets/locations.json';
 import { checkProximity } from '@/components/LocationSearch/checkProximity';
+import LocationModal from '@/components/LocationSearch/LocationModal';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
@@ -83,7 +84,7 @@ const VoiceNavigation = () => {
       curLoc: { latitude, longitude },
     }));
     animate(latitude, longitude);
-    focusCurrentLocation(latitude, longitude);
+    // focusCurrentLocation(latitude, longitude);
   };
 
   const animate = (latitude, longitude) => {
@@ -142,6 +143,11 @@ const VoiceNavigation = () => {
     }
   };
 
+  const openModal = (locationData) => {
+    modalizeRef.current?.open();
+    setCurrentLocationInfo(locationData);
+  };
+
   return (
     <View style={styles.container}>
       <MapView
@@ -154,10 +160,10 @@ const VoiceNavigation = () => {
         }}
       >
         <Marker.Animated ref={markerRef} coordinate={state.curLoc} />
-        
+
         {/* User manually triggered marker */}
         <Marker
-          coordinate={{ latitude: 6.905, longitude: 79.968 }}
+          coordinate={{ latitude: 0, longitude: 0 }}
           onPress={() => modalizeRef.current?.open()}
         />
 
@@ -181,27 +187,49 @@ const VoiceNavigation = () => {
         )}
       </MapView>
 
-      <TouchableOpacity style={styles.centerButton} onPress={() => focusCurrentLocation(state.curLoc.latitude, state.curLoc.longitude)}>
+      <TouchableOpacity
+        style={styles.centerButton}
+        onPress={() =>
+          focusCurrentLocation(state.curLoc.latitude, state.curLoc.longitude)
+        }
+      >
         <Ionicons name="locate" size={24} color="#fff" />
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.destinationButton} onPress={onPressLocation}>
+      <TouchableOpacity
+        style={styles.destinationButton}
+        onPress={onPressLocation}
+      >
         <Ionicons name="navigate" size={24} color="#fff" />
       </TouchableOpacity>
 
       {/* Sliding Modal */}
-      <Modalize ref={modalizeRef} snapPoint={300} modalHeight={600}>
+      {/* <Modalize ref={modalizeRef} snapPoint={300} modalHeight={600}>
         <View style={styles.modalContent}>
           {currentLocationInfo ? (
             <>
-              <Text style={styles.modalTitle}>{currentLocationInfo.name}</Text>
+              <Text style={styles.modalTitle}>{currentLocationInfo.title}</Text>
               <Text>{currentLocationInfo.description}</Text>
             </>
           ) : (
             <Text>Loading...</Text>
           )}
         </View>
-      </Modalize>
+      </Modalize> */}
+
+      <TouchableOpacity
+      style={styles.openModalButton}
+        onPress={() =>
+          openModal({
+            name: 'Sample Location',
+            description: 'This is a test location',
+          })
+        }
+      >
+        <Ionicons name="information-circle" size={24} color="#fff" />
+      </TouchableOpacity>
+
+      <LocationModal ref={modalizeRef} location={currentLocationInfo} />
     </View>
   );
 };
@@ -238,6 +266,18 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  openModalButton: {
+    position: 'absolute',
+    bottom: 200,
+    right: 20,
+    backgroundColor: '#000',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5,
   },
 });
 
