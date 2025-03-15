@@ -1,12 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Dimensions, Platform } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Dimensions,
+  Platform,
+  Text,
+} from 'react-native';
 import MapView, { AnimatedRegion, Marker } from 'react-native-maps';
 import MapViewDirections from 'react-native-maps-directions';
-import * as Location from 'expo-location'; // Use expo-location
+import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
 import { useLocation } from '@/components/LocationSearch/LocationContext';
-import { Ionicons } from '@expo/vector-icons'; // Import icon library
+import { Ionicons } from '@expo/vector-icons';
+import { Modalize } from 'react-native-modalize'; // Import Modalize
+import locationsData from '@/assets/locations.json';
+import { checkProximity } from '@/components/LocationSearch/checkProximity';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
@@ -29,15 +39,16 @@ const VoiceNavigation = () => {
     }),
   });
 
-  const [modalVisible, setModalVisible] = useState(false);
+  const [visitedLocations, setVisitedLocations] = useState(new Set());
+  const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
   const router = useRouter();
   const mapRef = useRef();
   const markerRef = useRef();
+  const modalizeRef = useRef(null); // Modal reference
+
   const { curLoc, destinationCodes, coordinate } = state;
+  const watchSubscription = useRef(null);
 
-  const watchSubscription = useRef(null); // Store subscription
-
-  // Request permission and start watching location updates
   useEffect(() => {
     const requestPermission = async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -49,47 +60,51 @@ const VoiceNavigation = () => {
     };
 
     requestPermission();
-
-    // // Cleanup function to stop watching location
-    // return () => {
-    //   if (watchSubscription.current) {
-    //     watchSubscription.current.remove(); // Remove the location watcher
-    //   }
-    // };
   }, []);
 
-  // Watch the live location and update curLoc every time
-  const startWatchingLocation = () => {
-    watchSubscription.current = Location.watchPositionAsync(
+  const startWatchingLocation = async () => {
+    watchSubscription.current = await Location.watchPositionAsync(
       {
         accuracy: Location.Accuracy.High,
-        timeInterval: 5000, // Update every 5 seconds
-        distanceInterval: 0, // Update even if there's no significant distance change
+        timeInterval: 5000,
+        distanceInterval: 0,
       },
       (location) => {
         const { latitude, longitude } = location.coords;
         updateLocation(latitude, longitude);
+        checkLocationMatch(latitude, longitude);
       }
     );
   };
 
-  // Update state and animate marker
   const updateLocation = (latitude, longitude) => {
-    console.log("info", latitude, longitude);
     setState((prevState) => ({
       ...prevState,
       curLoc: { latitude, longitude },
     }));
     animate(latitude, longitude);
+    focusCurrentLocation(latitude, longitude);
   };
 
-  // Animate marker movement
   const animate = (latitude, longitude) => {
     const newCoordinate = { latitude, longitude };
     if (Platform.OS === 'android' && markerRef.current) {
-      markerRef.current.animateMarkerToCoordinate(newCoordinate, 7000); // Adjust speed
+      markerRef.current.animateMarkerToCoordinate(newCoordinate, 7000);
     } else {
-      coordinate.timing(newCoordinate).start(); // Animate the existing coordinate
+      state.coordinate.timing(newCoordinate).start();
+    }
+  };
+
+  const checkLocationMatch = (latitude, longitude) => {
+    const matchedLocation = checkProximity(
+      { latitude, longitude },
+      locationsData
+    );
+
+    if (matchedLocation && !visitedLocations.has(matchedLocation.id)) {
+      setCurrentLocationInfo(matchedLocation);
+      modalizeRef.current?.open(); // Auto open modal
+      setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
     }
   };
 
@@ -116,13 +131,15 @@ const VoiceNavigation = () => {
     }
   }, [destination]);
 
-  const onCenter = () => {
-    mapRef.current.animateToRegion({
-      latitude: curLoc.latitude,
-      longitude: curLoc.longitude,
-      latitudeDelta: LATITUDE_DELTA,
-      longitudeDelta: LONGITUDE_DELTA,
-    });
+  const focusCurrentLocation = (latitude, longitude) => {
+    if (mapRef.current) {
+      mapRef.current.animateToRegion({
+        latitude,
+        longitude,
+        latitudeDelta: LATITUDE_DELTA,
+        longitudeDelta: LONGITUDE_DELTA,
+      });
+    }
   };
 
   return (
@@ -131,18 +148,25 @@ const VoiceNavigation = () => {
         ref={mapRef}
         style={StyleSheet.absoluteFill}
         initialRegion={{
-          ...curLoc,
+          ...state.curLoc,
           latitudeDelta: LATITUDE_DELTA,
           longitudeDelta: LONGITUDE_DELTA,
         }}
       >
-        <Marker.Animated ref={markerRef} coordinate={curLoc} />
-        {destinationCodes.latitude !== 0 && (
+        <Marker.Animated ref={markerRef} coordinate={state.curLoc} />
+        
+        {/* User manually triggered marker */}
+        <Marker
+          coordinate={{ latitude: 6.905, longitude: 79.968 }}
+          onPress={() => modalizeRef.current?.open()}
+        />
+
+        {state.destinationCodes.latitude !== 0 && (
           <>
-            <Marker coordinate={destinationCodes} />
+            <Marker coordinate={state.destinationCodes} />
             <MapViewDirections
-              origin={curLoc}
-              destination={destinationCodes}
+              origin={state.curLoc}
+              destination={state.destinationCodes}
               apikey={GOOGLE_MAP_KEY}
               strokeWidth={5}
               strokeColor="#3498db"
@@ -157,15 +181,27 @@ const VoiceNavigation = () => {
         )}
       </MapView>
 
-      {/* Floating Button to Center Location */}
-      <TouchableOpacity style={styles.centerButton} onPress={onCenter}>
+      <TouchableOpacity style={styles.centerButton} onPress={() => focusCurrentLocation(state.curLoc.latitude, state.curLoc.longitude)}>
         <Ionicons name="locate" size={24} color="#fff" />
       </TouchableOpacity>
 
-      {/* Floating Destination Button */}
       <TouchableOpacity style={styles.destinationButton} onPress={onPressLocation}>
         <Ionicons name="navigate" size={24} color="#fff" />
       </TouchableOpacity>
+
+      {/* Sliding Modal */}
+      <Modalize ref={modalizeRef} snapPoint={300} modalHeight={600}>
+        <View style={styles.modalContent}>
+          {currentLocationInfo ? (
+            <>
+              <Text style={styles.modalTitle}>{currentLocationInfo.name}</Text>
+              <Text>{currentLocationInfo.description}</Text>
+            </>
+          ) : (
+            <Text>Loading...</Text>
+          )}
+        </View>
+      </Modalize>
     </View>
   );
 };
@@ -195,6 +231,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 5,
+  },
+  modalContent: {
+    padding: 20,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
   },
 });
 
