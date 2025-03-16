@@ -1,4 +1,5 @@
 import express from 'express';
+import roadSegmentRoutes from './roadSegment/roadSegmentRoutes.js';
 
 // Routes
 import authController from './auth/authRoutes.js';
@@ -13,5 +14,6 @@ const app = express.Router();
 app.use('/auth', authController);
 app.use('/user', validateToken, userController);
 app.use('/staff', validateToken, staffController);
+app.use('/road-segments', roadSegmentRoutes);
 
 export default app;

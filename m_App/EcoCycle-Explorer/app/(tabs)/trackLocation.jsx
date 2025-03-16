@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, TouchableOpacity, ActivityIndicator, Dimensions, Alert } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator, Dimensions, Alert, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import * as Location from 'expo-location';
@@ -9,11 +9,38 @@ import { ThemedView } from '@/components/ThemedView';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
 import { styles } from '@/styles/trackLocationStyles';
+import sensorDataCollector from '@/utils/sensorDataCollector';
+import { Accelerometer, Gyroscope } from 'expo-sensors';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const TrackLocation = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
   const { destinationName, destinationLat, destinationLng } = params;
+
+  const [upcomingHazard, setUpcomingHazard] = useState(null);
+  const [routeDanger, setRouteDanger] = useState(null);
+  const [lastWarningTime, setLastWarningTime] = useState(0);
+  const [roadSeverity, setRoadSeverity] = useState({ low: 0, medium: 0, high: 0 });
+  const [warningLevel, setWarningLevel] = useState('none');
+  const [dominantCondition, setDominantCondition] = useState('Unknown');
+
+  const getUserId = async () => {
+    try {
+      const userData = await AsyncStorage.getItem('user');
+      if (userData) {
+        const user = JSON.parse(userData);
+        sensorDataCollector.setUserId(user.id);
+        return user.id;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error getting user ID:', error);
+      return null;
+    }
+  };
   
   const [loading, setLoading] = useState(true);
   const [currentLocation, setCurrentLocation] = useState(null);
@@ -22,14 +49,37 @@ const TrackLocation = () => {
   const [duration, setDuration] = useState('');
   const [error, setError] = useState(null);
   const mapRef = useRef(null);
+
+  const checkSensors = async () => {
+    const isAccelerometerAvailable = await Accelerometer.isAvailableAsync();
+    const isGyroscopeAvailable = await Gyroscope.isAvailableAsync();
+    
+    console.log('Accelerometer available:', isAccelerometerAvailable);
+    console.log('Gyroscope available:', isGyroscopeAvailable);
+    
+    if (isAccelerometerAvailable && isGyroscopeAvailable) {
+      console.log('Sensors are available, ready to collect data');
+    } else {
+      console.warn('Some sensors are not available on this device');
+      // Alert.alert(
+      //   "Sensor Warning",
+      //   "Some motion sensors are not available on this device. Tracking may be limited."
+      // );
+    }
+  };
   
-  // New state variables for tracking
+  // Tracking state variables
   const [isTracking, setIsTracking] = useState(false);
   const [trackingPath, setTrackingPath] = useState([]);
   const locationSubscription = useRef(null);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [startTime, setStartTime] = useState(null);
   const timerRef = useRef(null);
+  
+  // New state for sensor data visualization
+  const [currentSpeed, setCurrentSpeed] = useState(0);
+  const [sensorDataCount, setSensorDataCount] = useState(0);
+  const [lastRoadCondition, setLastRoadCondition] = useState('Unknown');
 
   // Debug params
   useEffect(() => {
@@ -37,7 +87,152 @@ const TrackLocation = () => {
     console.log("Destination:", destinationName);
     console.log("Lat:", destinationLat);
     console.log("Lng:", destinationLng);
+    
+    // Check sensors availability
+    checkSensors();
+    
+    // Setup sensor data callback with enhanced logging
+    sensorDataCollector.setOnDataCollectedCallback((data) => {
+      console.log('New sensor reading:', data);
+      console.log('Accelerometer:', data.accelerometer);
+      console.log('Gyroscope:', data.gyroscope);
+      console.log('Location:', data.location);
+      
+      setSensorDataCount(prev => prev + 1);
+      
+      // Existing road condition detection logic...
+      const accelMagnitude = Math.sqrt(
+        Math.pow(data.accelerometer.x, 2) + 
+        Math.pow(data.accelerometer.y, 2) + 
+        Math.pow(data.accelerometer.z, 2)
+      );
+      
+      // Simple threshold-based condition detection (placeholder)
+      if (accelMagnitude > 1.5) {
+        setLastRoadCondition('Bumpy');
+      } else if (accelMagnitude > 1.2) {
+        setLastRoadCondition('Rough');
+      } else {
+        setLastRoadCondition('Smooth');
+      }
+    });
   }, [params]);
+
+  useEffect(() => {
+    // Get user ID when component mounts
+    getUserId();
+    
+    // Set up road condition detection callback
+    sensorDataCollector.setOnRoadConditionDetectedCallback((pointData) => {
+      console.log('Road condition detected:', pointData);
+      
+      // Check if this is a hazardous condition
+      const hazardousConditions = [
+        'Potholes Road', 
+        'Bump Road', 
+        'Hazardous Roads (Severe)'
+      ];
+      
+      if (hazardousConditions.includes(pointData.condition)) {
+        setUpcomingHazard({
+          type: pointData.condition,
+          distance: 0 // We're already on it
+        });
+        
+        // Show alert for hazardous road
+        Alert.alert(
+          "Road Condition Alert",
+          `You are now on a ${pointData.condition.toLowerCase()}. Please proceed with caution.`,
+          [{ text: "OK" }],
+          { cancelable: true }
+        );
+      }
+    });
+    
+    // Check for upcoming hazards periodically
+    const checkHazardsInterval = setInterval(async () => {
+      if (isTracking && currentLocation) {
+        try {
+          const nearbyData = await sensorDataCollector.getNearbyRoadConditions(
+            currentLocation.latitude,
+            currentLocation.longitude,
+            100 // Check within 100 meters
+          );
+          
+          // Update state with road condition data
+          setRoadSeverity(nearbyData.severityPercentages);
+          setWarningLevel(nearbyData.warningLevel);
+          setDominantCondition(nearbyData.dominantCondition);
+          
+          // Only show warning if it exists and we haven't shown one recently
+          if (nearbyData.warning && 
+              (nearbyData.warningLevel !== 'none') && 
+              (!upcomingHazard || Date.now() - lastWarningTime > 30000)) {
+            
+            setUpcomingHazard({
+              type: nearbyData.dominantCondition,
+              distance: 100,
+              warningLevel: nearbyData.warningLevel
+            });
+            
+            setLastWarningTime(Date.now());
+            
+            // Show alert for upcoming hazard with different icons based on severity
+            Alert.alert(
+              nearbyData.warningLevel === 'severe' ? "⚠️ DANGER AHEAD!" : 
+              nearbyData.warningLevel === 'high' ? "⚠️ Warning!" : 
+              nearbyData.warningLevel === 'medium' ? "⚠️ Caution!" : "ℹ️ Road Info",
+              nearbyData.warning,
+              [{ text: "OK" }],
+              { cancelable: true }
+            );
+          }
+        } catch (error) {
+          console.error('Error checking for upcoming hazards:', error);
+        }
+      }
+    }, 15000); // Check every 15 seconds (reduced from 30s for more responsive warnings)
+    
+    return () => {
+      // Clean up
+      clearInterval(checkHazardsInterval);
+      setUpcomingHazard(null);
+    };
+  }, [isTracking, currentLocation]);
+
+  useEffect(() => {
+    const checkRouteForDangers = async () => {
+      if (directions && directions.length > 0) {
+        try {
+          console.log('Checking route for dangers...');
+          console.log('Directions:', directions);
+          
+          // Get token for debugging
+          const userData = await AsyncStorage.getItem('user');
+          const user = userData ? JSON.parse(userData) : null;
+          console.log('User authenticated:', !!user?.token);
+          
+          const danger = await sensorDataCollector.checkRouteDanger(directions);
+          console.log('Route danger check result:', danger);
+          
+          setRouteDanger(danger);
+          
+          // If route is dangerous, show warning
+          if (danger.isDangerous) {
+            Alert.alert(
+              "Route Warning",
+              `This route contains ${danger.hazardousPercentage.toFixed(0)}% hazardous road conditions. Consider an alternative path.`,
+              [{ text: "OK" }]
+            );
+          }
+        } catch (error) {
+          console.error('Error checking route danger:', error);
+        }
+      }
+    };
+    
+    checkRouteForDangers();
+  }, [directions]);
 
   // Get current location
   useEffect(() => {
@@ -57,6 +252,9 @@ const TrackLocation = () => {
         setCurrentLocation({
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
+          speed: location.coords.speed,
+          altitude: location.coords.altitude,
+          accuracy: location.coords.accuracy,
         });
 
         // If we have a destination, fetch directions
@@ -76,6 +274,27 @@ const TrackLocation = () => {
       }
     })();
     
+    // Setup sensor data callback
+    sensorDataCollector.setOnDataCollectedCallback((data) => {
+      setSensorDataCount(prev => prev + 1);
+      
+      // Simulate road condition detection (will be replaced by ML model)
+      const accelMagnitude = Math.sqrt(
+        Math.pow(data.accelerometer.x, 2) + 
+        Math.pow(data.accelerometer.y, 2) + 
+        Math.pow(data.accelerometer.z, 2)
+      );
+      
+      // Simple threshold-based condition detection (placeholder)
+      if (accelMagnitude > 1.5) {
+        setLastRoadCondition('Bumpy');
+      } else if (accelMagnitude > 1.2) {
+        setLastRoadCondition('Rough');
+      } else {
+        setLastRoadCondition('Smooth');
+      }
+    });
+    
     // Cleanup function
     return () => {
       if (locationSubscription.current) {
@@ -84,12 +303,19 @@ const TrackLocation = () => {
       if (timerRef.current) {
         clearInterval(timerRef.current);
       }
+      sensorDataCollector.stopCollection();
     };
   }, [destinationLat, destinationLng]);
 
   // Start tracking function
   const startTracking = async () => {
     try {
+      setUpcomingHazard(null);
+
+      console.log('Starting sensor data collection...');
+      sensorDataCollector.startCollection();
+      console.log('Sensor data collection started');
+      
       // Request background location permissions for better tracking
       const { status: backgroundStatus } = await Location.requestBackgroundPermissionsAsync();
       if (backgroundStatus !== 'granted') {
@@ -121,10 +347,21 @@ const TrackLocation = () => {
           const newCoordinate = {
             latitude: location.coords.latitude,
             longitude: location.coords.longitude,
+            speed: location.coords.speed,
+            altitude: location.coords.altitude,
+            accuracy: location.coords.accuracy,
           };
+          
+          // Update current speed (convert from m/s to km/h)
+          if (location.coords.speed) {
+            setCurrentSpeed((location.coords.speed * 3.6).toFixed(1));
+          }
           
           setCurrentLocation(newCoordinate);
           setTrackingPath(prevPath => [...prevPath, newCoordinate]);
+          
+          // Add location data to sensor readings
+          sensorDataCollector.addLocationData(newCoordinate);
           
           // Center map on user's current location
           if (mapRef.current) {
@@ -167,12 +404,18 @@ const TrackLocation = () => {
               timerRef.current = null;
             }
             
+            // Stop sensor data collection and get the collected data
+            const sensorData = sensorDataCollector.stopCollection();
+            console.log(`Collected ${sensorData.length} sensor readings`);
+            
+            // Here you would typically send the data to your server or process it
+            
             setIsTracking(false);
             
-            // Here you could save the tracking data or show a summary
+            // Show journey summary
             Alert.alert(
               "Journey Complete",
-              `You've completed your journey!\nDistance: ${calculateDistance(trackingPath)} km\nTime: ${formatTime(elapsedTime)}`,
+              `You've completed your journey!\nDistance: ${calculateDistance(trackingPath)} km\nTime: ${formatTime(elapsedTime)}\nSensor readings: ${sensorData.length}`,
               [{ text: "OK" }]
             );
             
@@ -314,6 +557,129 @@ const TrackLocation = () => {
     return points;
   };
 
+  // Update the renderHazardWarning function to show different styles based on severity
+  const renderHazardWarning = () => {
+    if (!upcomingHazard) return null;
+    
+    // Determine colors based on warning level
+    const getWarningColors = () => {
+      switch (upcomingHazard.warningLevel) {
+        case 'severe':
+          return ['#FF0000', '#CC0000']; // Red gradient
+        case 'high':
+          return ['#FF9500', '#FF6A00']; // Orange gradient
+        case 'medium':
+          return ['#FFCC00', '#FFB100']; // Yellow gradient
+        case 'low':
+          return ['#4CAF50', '#2E7D32']; // Green gradient
+        default:
+          return ['#FF9500', '#FF6A00']; // Default orange
+      }
+    };
+    
+    // Determine icon based on warning level
+    const getWarningIcon = () => {
+      switch (upcomingHazard.warningLevel) {
+        case 'severe':
+          return 'alert-circle';
+        case 'high':
+          return 'warning';
+        case 'medium':
+          return 'information-circle';
+        case 'low':
+          return 'information';
+        default:
+          return 'warning';
+      }
+    };
+    
+    return (
+      <LinearGradient
+        colors={getWarningColors()}
+        style={styles.hazardWarning}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+      >
+        <Ionicons 
+          name={getWarningIcon()} 
+          size={24} 
+          color="#FFFFFF" 
+        />
+        <ThemedText style={styles.hazardText}>
+          {upcomingHazard.distance > 0 
+            ? `${upcomingHazard.type} ahead in ${upcomingHazard.distance}m` 
+            : `${upcomingHazard.type} detected`}
+        </ThemedText>
+      </LinearGradient>
+    );
+  };
+  
+  // Add a new component to show road condition statistics
+  const RoadConditionStats = () => {
+    if (!isTracking) return null;
+    
+    return (
+      <View style={styles.roadStatsContainer}>
+        <ThemedText style={styles.roadStatsTitle}>Road Condition (Next 100m)</ThemedText>
+        <View style={styles.roadStatsBar}>
+          <View 
+            style={[
+              styles.roadStatsSegment, 
+              styles.roadStatsSmooth,
+              { flex: roadSeverity.low / 100 }
+            ]} 
+          />
+          <View 
+            style={[
+              styles.roadStatsSegment, 
+              styles.roadStatsMedium,
+              { flex: roadSeverity.medium / 100 }
+            ]} 
+          />
+          <View 
+            style={[
+              styles.roadStatsSegment, 
+              styles.roadStatsRough,
+              { flex: roadSeverity.high / 100 }
+            ]} 
+          />
+        </View>
+        <View style={styles.roadStatsLegend}>
+          <View style={styles.roadStatsLegendItem}>
+            <View style={[styles.roadStatsLegendColor, styles.roadStatsSmooth]} />
+            <ThemedText style={styles.roadStatsLegendText}>Smooth ({Math.round(roadSeverity.low)}%)</ThemedText>
+          </View>
+          <View style={styles.roadStatsLegendItem}>
+            <View style={[styles.roadStatsLegendColor, styles.roadStatsMedium]} />
+            <ThemedText style={styles.roadStatsLegendText}>Medium ({Math.round(roadSeverity.medium)}%)</ThemedText>
+          </View>
+          <View style={styles.roadStatsLegendItem}>
+            <View style={[styles.roadStatsLegendColor, styles.roadStatsRough]} />
+            <ThemedText style={styles.roadStatsLegendText}>Rough ({Math.round(roadSeverity.high)}%)</ThemedText>
+          </View>
+        </View>
+      </View>
+    );
+  };
+  
+  // Add this to render route danger warning
+  const renderRouteDangerWarning = () => {
+    if (!routeDanger || !routeDanger.isDangerous) return null;
+    
+    return (
+      <View style={styles.routeDangerWarning}>
+        <Ionicons 
+          name="alert-circle" 
+          size={24} 
+          color="#FF4500" 
+        />
+        <ThemedText style={styles.routeDangerText}>
+          {`This route has ${routeDanger.hazardousPercentage.toFixed(0)}% hazardous roads`}
+        </ThemedText>
+      </View>
+    );
+  };
+
   // Fit map to show all coordinates
   const fitMapToCoordinates = (coordinates) => {
     if (mapRef.current && coordinates.length > 0) {
@@ -360,6 +726,45 @@ const TrackLocation = () => {
           <ActivityIndicator size="large" color={Colors.light.tint} />
         )}
         
+        {/* Sensor data and speed display */}
+        {isTracking && (
+          <View style={styles.sensorDataContainer}>
+            <View style={styles.speedometer}>
+              <ThemedText style={styles.speedValue}>{currentSpeed}</ThemedText>
+              <ThemedText style={styles.speedUnit}>km/h</ThemedText>
+            </View>
+            
+            <View style={styles.roadConditionIndicator}>
+              <Ionicons 
+                name={
+                  lastRoadCondition === 'Bumpy' ? 'warning' : 
+                  lastRoadCondition === 'Rough' ? 'alert-circle' : 'checkmark-circle'
+                } 
+                size={24} 
+                color={
+                  lastRoadCondition === 'Bumpy' ? '#FFA500' : 
+                  lastRoadCondition === 'Rough' ? '#FF4500' : '#4CAF50'
+                } 
+              />
+              <ThemedText style={styles.roadConditionText}>
+                {lastRoadCondition} Road
+              </ThemedText>
+            </View>
+            
+            <View style={styles.dataStats}>
+              <ThemedText style={styles.dataStatsText}>
+                Readings: {sensorDataCount}
+              </ThemedText>
+              <ThemedText style={styles.dataStatsText}>
+                Time: {formatTime(elapsedTime)}
+              </ThemedText>
+            </View>
+          </View>
+        )}
+        
+        {/* Road condition statistics */}
+        {isTracking && <RoadConditionStats />}
+        
         {/* Tracking indicator */}
         {isTracking && (
           <View style={styles.trackingIndicator}>
@@ -392,6 +797,8 @@ const TrackLocation = () => {
           </View>
         )}
         
+        {isTracking && renderHazardWarning()}
+        
         <TouchableOpacity 
           style={styles.backButton}
           onPress={() => router.back()}
@@ -405,7 +812,7 @@ const TrackLocation = () => {
   if (loading) {
     return (
       <ThemedView style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={Colors.light.tint} />
+                <ActivityIndicator size="large" color={Colors.light.tint} />
         <ThemedText style={styles.loadingText}>Loading directions...</ThemedText>
       </ThemedView>
     );
@@ -480,15 +887,44 @@ const TrackLocation = () => {
         </MapView>
       )}
       
-      {/* Tracking indicator */}
+      {/* Sensor data and speed display */}
       {isTracking && (
-        <View style={styles.trackingIndicator}>
-          <Ionicons name="navigate-circle" size={18} color="#FF9500" />
-          <ThemedText style={styles.trackingText}>
-            Tracking: {formatTime(elapsedTime)}
-          </ThemedText>
+        <View style={styles.sensorDataContainer}>
+          <View style={styles.speedometer}>
+            <ThemedText style={styles.speedValue}>{currentSpeed}</ThemedText>
+            <ThemedText style={styles.speedUnit}>km/h</ThemedText>
+          </View>
+          
+          <View style={styles.roadConditionIndicator}>
+            <Ionicons 
+              name={
+                lastRoadCondition === 'Bumpy' ? 'warning' : 
+                lastRoadCondition === 'Rough' ? 'alert-circle' : 'checkmark-circle'
+              } 
+              size={24} 
+              color={
+                lastRoadCondition === 'Bumpy' ? '#FFA500' : 
+                lastRoadCondition === 'Rough' ? '#FF4500' : '#4CAF50'
+              } 
+            />
+            <ThemedText style={styles.roadConditionText}>
+              {lastRoadCondition} Road
+            </ThemedText>
+          </View>
+          
+          <View style={styles.dataStats}>
+            <ThemedText style={styles.dataStatsText}>
+              Readings: {sensorDataCount}
+            </ThemedText>
+            <ThemedText style={styles.dataStatsText}>
+              Time: {formatTime(elapsedTime)}
+            </ThemedText>
+          </View>
         </View>
       )}
+      
+      {/* Road condition statistics */}
+      {isTracking && <RoadConditionStats />}
       
       {/* Navigation info panel */}
       {distance && duration && (
@@ -512,6 +948,9 @@ const TrackLocation = () => {
           </View>
         </View>
       )}
+      
+      {isTracking && renderHazardWarning()}
+      {!isTracking && renderRouteDangerWarning()}
       
       {/* Start/Stop Tracking Button */}
       {currentLocation && (
@@ -547,4 +986,3 @@ const TrackLocation = () => {
 };
 
 export default TrackLocation;
-
