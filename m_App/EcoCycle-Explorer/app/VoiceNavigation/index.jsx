@@ -14,10 +14,16 @@ import { useRouter } from 'expo-router';
 import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
 import { useLocation } from '@/components/LocationSearch/LocationContext';
 import { Ionicons } from '@expo/vector-icons';
-import { Modalize } from 'react-native-modalize'; // Import Modalize
+import { Modalize } from 'react-native-modalize';
 import locationsData from '@/assets/locations.json';
-import { checkProximity } from '@/components/LocationSearch/checkProximity';
 import LocationModal from '@/components/LocationSearch/LocationModal';
+import {
+  requestLocationPermission,
+  getCurrentLocation,
+  startWatchingLocation,
+  findNearbyLocations,
+  checkLocationMatch,
+} from '@/components/LocationSearch/locationUtils';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
@@ -42,41 +48,44 @@ const VoiceNavigation = () => {
 
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
+  const [nearbyLocations, setNearbyLocations] = useState([]);
   const router = useRouter();
   const mapRef = useRef();
   const markerRef = useRef();
-  const modalizeRef = useRef(null); // Modal reference
+  const modalizeRef = useRef(null);
 
   const { curLoc, destinationCodes, coordinate } = state;
   const watchSubscription = useRef(null);
 
+  // useEffect(() => {
+  //   requestLocationPermission().then((granted) => {
+  //     if (granted) {
+  //       startWatchingLocation(updateLocation, checkLocationMatch);
+  //     } else {
+  //       console.log('Permission denied');
+  //     }
+  //   });
+  // }, []);
+
   useEffect(() => {
-    const requestPermission = async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status === 'granted') {
-        startWatchingLocation();
-      } else {
-        console.log('Permission denied');
+    const initLocation = async () => {
+      if (await requestLocationPermission()) {
+        const location = await getCurrentLocation();
+        updateLocation(location.coords.latitude, location.coords.longitude);
+        watchSubscription.current = await startWatchingLocation(updateLocation);
       }
     };
 
-    requestPermission();
+    initLocation();
   }, []);
 
-  const startWatchingLocation = async () => {
-    watchSubscription.current = await Location.watchPositionAsync(
-      {
-        accuracy: Location.Accuracy.High,
-        timeInterval: 5000,
-        distanceInterval: 0,
-      },
-      (location) => {
-        const { latitude, longitude } = location.coords;
-        updateLocation(latitude, longitude);
-        checkLocationMatch(latitude, longitude);
-      }
-    );
-  };
+  // const updateLocation = (latitude, longitude) => {
+  //   setState((prevState) => ({
+  //     ...prevState,
+  //     curLoc: { latitude, longitude },
+  //   }));
+  //   animate(latitude, longitude);
+  // };
 
   const updateLocation = (latitude, longitude) => {
     setState((prevState) => ({
@@ -84,7 +93,16 @@ const VoiceNavigation = () => {
       curLoc: { latitude, longitude },
     }));
     animate(latitude, longitude);
-    // focusCurrentLocation(latitude, longitude);
+    const matchedLocation = checkLocationMatch(
+      latitude,
+      longitude,
+      visitedLocations
+    );
+    if (matchedLocation) {
+      setCurrentLocationInfo(matchedLocation);
+      modalizeRef.current?.open();
+      setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
+    }
   };
 
   const animate = (latitude, longitude) => {
@@ -93,19 +111,6 @@ const VoiceNavigation = () => {
       markerRef.current.animateMarkerToCoordinate(newCoordinate, 7000);
     } else {
       state.coordinate.timing(newCoordinate).start();
-    }
-  };
-
-  const checkLocationMatch = (latitude, longitude) => {
-    const matchedLocation = checkProximity(
-      { latitude, longitude },
-      locationsData
-    );
-
-    if (matchedLocation && !visitedLocations.has(matchedLocation.id)) {
-      setCurrentLocationInfo(matchedLocation);
-      modalizeRef.current?.open(); // Auto open modal
-      setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
     }
   };
 
@@ -120,15 +125,25 @@ const VoiceNavigation = () => {
     setDestination(data.destinationCodes);
   };
 
+  // useEffect(() => {
+  //   if (destination) {
+  //     setState((prevState) => ({
+  //       ...prevState,
+  //       destinationCodes: {
+  //         latitude: destination.latitude,
+  //         longitude: destination.longitude,
+  //       },
+  //     }));
+  //   }
+  // }, [destination]);
+
   useEffect(() => {
     if (destination) {
       setState((prevState) => ({
         ...prevState,
-        destinationCodes: {
-          latitude: destination.latitude,
-          longitude: destination.longitude,
-        },
+        destinationCodes: destination,
       }));
+      setNearbyLocations(findNearbyLocations(state.curLoc, destination));
     }
   }, [destination]);
 
@@ -143,11 +158,6 @@ const VoiceNavigation = () => {
     }
   };
 
-  const openModal = (locationData) => {
-    modalizeRef.current?.open();
-    setCurrentLocationInfo(locationData);
-  };
-
   return (
     <View style={styles.container}>
       <MapView
@@ -160,12 +170,6 @@ const VoiceNavigation = () => {
         }}
       >
         <Marker.Animated ref={markerRef} coordinate={state.curLoc} />
-
-        {/* User manually triggered marker */}
-        <Marker
-          coordinate={{ latitude: 0, longitude: 0 }}
-          onPress={() => modalizeRef.current?.open()}
-        />
 
         {state.destinationCodes.latitude !== 0 && (
           <>
@@ -185,6 +189,18 @@ const VoiceNavigation = () => {
             />
           </>
         )}
+        {nearbyLocations.map((location) => (
+          <Marker
+            key={location.id}
+            coordinate={{
+              latitude: location.latitude,
+              longitude: location.longitude,
+            }}
+            title={location.title}
+            description={location.description}
+            onPress={() => modalizeRef.current?.open()}
+          />
+        ))}
       </MapView>
 
       <TouchableOpacity
@@ -203,28 +219,9 @@ const VoiceNavigation = () => {
         <Ionicons name="navigate" size={24} color="#fff" />
       </TouchableOpacity>
 
-      {/* Sliding Modal */}
-      {/* <Modalize ref={modalizeRef} snapPoint={300} modalHeight={600}>
-        <View style={styles.modalContent}>
-          {currentLocationInfo ? (
-            <>
-              <Text style={styles.modalTitle}>{currentLocationInfo.title}</Text>
-              <Text>{currentLocationInfo.description}</Text>
-            </>
-          ) : (
-            <Text>Loading...</Text>
-          )}
-        </View>
-      </Modalize> */}
-
       <TouchableOpacity
-      style={styles.openModalButton}
-        onPress={() =>
-          openModal({
-            name: 'Sample Location',
-            description: 'This is a test location',
-          })
-        }
+        style={styles.openModalButton}
+        onPress={() => modalizeRef.current?.open()}
       >
         <Ionicons name="information-circle" size={24} color="#fff" />
       </TouchableOpacity>
@@ -259,13 +256,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 5,
-  },
-  modalContent: {
-    padding: 20,
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
   },
   openModalButton: {
     position: 'absolute',
