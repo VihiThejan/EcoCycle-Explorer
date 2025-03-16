@@ -22,17 +22,19 @@ interface AttractionItem {
   name: string;
   distance: string;
   image: string;
+  latitude: number;
+  longitude: number;
 }
 
 // Mock data for featured routes
 const featuredRoutes: RouteItem[] = [
   {
     id: '1',
-  name: 'Colombo Coastal Ride',
-  distance: '12 km',
-  difficulty: 'Easy',
-  image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
-  description: "Scenic coastal ride along Colombo's beautiful beaches and landmarks."
+    name: 'Colombo Coastal Ride',
+    distance: '12 km',
+    difficulty: 'Easy',
+    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    description: "Scenic coastal ride along Colombo's beautiful beaches and landmarks."
   },
   {
     id: '2',
@@ -59,19 +61,41 @@ const nearbyAttractions: AttractionItem[] = [
     name: 'Temple of the Tooth',
     distance: '2.5 km',
     image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    latitude: 7.2936,
+    longitude: 80.6413,
   },
   {
     id: '2',
     name: 'Sigiriya Rock Fortress',
     distance: '15 km',
     image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    latitude: 7.9570,
+    longitude: 80.7603,
   },
   {
     id: '3',
     name: 'Yala National Park',
     distance: '8 km',
     image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    latitude: 6.3698,
+    longitude: 81.5046,
   },
+  {
+    id: '4',
+    name: 'Galle Fort',
+    distance: '12 km',
+    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    latitude: 6.0269,
+    longitude: 80.2167,
+  },
+  {
+    id: '5',
+    name: 'Pinnawala Elephant Orphanage',
+    distance: '20 km',
+    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    latitude: 7.3000,
+    longitude: 80.3833,
+  }
 ];
 
 export default function Home() {
@@ -112,10 +136,22 @@ export default function Home() {
     </TouchableOpacity>
   );
 
+  // Updated renderAttractionItem function
   const renderAttractionItem = ({ item }: { item: AttractionItem }) => (
     <TouchableOpacity 
       style={styles.attractionCard}
-      onPress={() => router.push(`/attraction-details/${item.id}` as any)}
+      onPress={() => {
+        console.log("Navigating to:", item.name, item.latitude, item.longitude);
+        // Navigate to trackLocation with destination parameters
+        router.push({
+          pathname: '/(tabs)/trackLocation',
+          params: {
+            destinationName: item.name,
+            destinationLat: item.latitude.toString(), // Convert to string for URL params
+            destinationLng: item.longitude.toString(),
+          }
+        });
+      }}
     >
       <Image source={{ uri: item.image }} style={styles.attractionImage} />
       <View style={styles.attractionInfo}>
