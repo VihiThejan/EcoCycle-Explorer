@@ -62,5 +62,33 @@
       "https://images.unsplash.com/photo-1507750661290-a8e4f2935d3d?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHNyaSUyMGxhbmthfGVufDB8fDB8fHww"
       
     ]
+  },
+  {
+    "id": 6,
+    "latitude": 6.895677287609237,
+    "longitude": 80.87299664512265,
+    "title": "Dambulla Cave Temple",
+    "description": "Hey..! You're reached to the new destination. The Dambulla Cave Temple, also known as the Golden Temple of Dambulla, is a UNESCO World Heritage Site and one of the most significant Buddhist temples in Sri Lanka. The temple consists of five main caves filled with ancient statues and murals depicting the life of Buddha. Dating back to the 1st century BCE, it remains a place of active worship and a major pilgrimage site. The Dambulla Cave Temple, also known as the Golden Temple of Dambulla, is a UNESCO World Heritage Site and one of the most significant Buddhist temples in Sri Lanka. The temple consists of five main caves filled with ancient statues and murals depicting the life of Buddha. Dating back to the 1st century BCE, it remains a place of active worship and a major pilgrimage site. The Dambulla Cave Temple, also known as the Golden Temple of Dambulla, is a UNESCO World Heritage Site and one of the most significant Buddhist temples in Sri Lanka. The temple consists of five main caves filled with ancient statues and murals depicting the life of Buddha. Dating back to the 1st century BCE, it remains a place of active worship and a major pilgrimage site.",
+    "images": [
+      "https://images.unsplash.com/photo-1580794749460-76f97b7180d8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8c3JpJTIwbGFua2F8ZW58MHx8MHx8fDA%3D",
+      "https://images.unsplash.com/photo-1580794749460-76f97b7180d8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8c3JpJTIwbGFua2F8ZW58MHx8MHx8fDA%3D",
+      "https://images.unsplash.com/photo-1507750661290-a8e4f2935d3d?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHNyaSUyMGxhbmthfGVufDB8fDB8fHww",
+      "https://images.unsplash.com/photo-1507750661290-a8e4f2935d3d?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHNyaSUyMGxhbmthfGVufDB8fDB8fHww"
+      
+    ]
+  },
+  {
+    "id": 7,
+    "latitude": 6.9019286067365915,
+    "longitude": 80.89456658494177,
+    "title": "Dambulla Cave Temple",
+    "description": "Hey..! You're reached to the new destination. The Dambulla Cave Temple, also known as the Golden Temple of Dambulla, is a UNESCO World Heritage Site and one of the most significant Buddhist temples in Sri Lanka. The temple consists of five main caves filled with ancient statues and murals depicting the life of Buddha. Dating back to the 1st century BCE, it remains a place of active worship and a major pilgrimage site. The Dambulla Cave Temple, also known as the Golden Temple of Dambulla, is a UNESCO World Heritage Site and one of the most significant Buddhist temples in Sri Lanka. The temple consists of five main caves filled with ancient statues and murals depicting the life of Buddha. Dating back to the 1st century BCE, it remains a place of active worship and a major pilgrimage site. The Dambulla Cave Temple, also known as the Golden Temple of Dambulla, is a UNESCO World Heritage Site and one of the most significant Buddhist temples in Sri Lanka. The temple consists of five main caves filled with ancient statues and murals depicting the life of Buddha. Dating back to the 1st century BCE, it remains a place of active worship and a major pilgrimage site.",
+    "images": [
+      "https://images.unsplash.com/photo-1580794749460-76f97b7180d8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8c3JpJTIwbGFua2F8ZW58MHx8MHx8fDA%3D",
+      "https://images.unsplash.com/photo-1580794749460-76f97b7180d8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8c3JpJTIwbGFua2F8ZW58MHx8MHx8fDA%3D",
+      "https://images.unsplash.com/photo-1507750661290-a8e4f2935d3d?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHNyaSUyMGxhbmthfGVufDB8fDB8fHww",
+      "https://images.unsplash.com/photo-1507750661290-a8e4f2935d3d?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHNyaSUyMGxhbmthfGVufDB8fDB8fHww"
+      
+    ]
   }
 ]
