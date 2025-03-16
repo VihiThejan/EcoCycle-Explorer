@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "latitude": 6.8611233,
+    "longitude": 80.8770383,
+    "title": "Dambulla Cave Temple",
+    "description": "Hey..! You're reached to the new destination. The Dambulla Cave Temple, also known as the Golden Temple of Dambulla, is a UNESCO World Heritage Site and one of the most significant Buddhist temples in Sri Lanka. The temple consists of five main caves filled with ancient statues and murals depicting the life of Buddha. Dating back to the 1st century BCE, it remains a place of active worship and a major pilgrimage site. The Dambulla Cave Temple, also known as the Golden Temple of Dambulla, is a UNESCO World Heritage Site and one of the most significant Buddhist temples in Sri Lanka. The temple consists of five main caves filled with ancient statues and murals depicting the life of Buddha. Dating back to the 1st century BCE, it remains a place of active worship and a major pilgrimage site. The Dambulla Cave Temple, also known as the Golden Temple of Dambulla, is a UNESCO World Heritage Site and one of the most significant Buddhist temples in Sri Lanka. The temple consists of five main caves filled with ancient statues and murals depicting the life of Buddha. Dating back to the 1st century BCE, it remains a place of active worship and a major pilgrimage site.",
+    "images": [
+      "https://images.unsplash.com/photo-1580794749460-76f97b7180d8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8c3JpJTIwbGFua2F8ZW58MHx8MHx8fDA%3D",
+      "https://images.unsplash.com/photo-1580794749460-76f97b7180d8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8c3JpJTIwbGFua2F8ZW58MHx8MHx8fDA%3D",
+      "https://images.unsplash.com/photo-1507750661290-a8e4f2935d3d?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHNyaSUyMGxhbmthfGVufDB8fDB8fHww",
+      "https://images.unsplash.com/photo-1507750661290-a8e4f2935d3d?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHNyaSUyMGxhbmthfGVufDB8fDB8fHww"
+      
+    ]
+  },
+  {
+    "id": 2,
+    "latitude": 6.907000,
+    "longitude": 79.969200,
+    "title": "Galle Fort",
+    "description": "A historic Dutch fort with colonial architecture, museums, and ocean views.",
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/e/e5/Galle_Fort.jpg",
+      "https://lp-cms-production.imgix.net/2021-02/shutterstockRF_166905008.jpg",
+      "https://www.travellankaconnection.com/storage/tour_images/1608370130.jpg"
+    ]
+  },
+  {
+    "id": 3,
+    "latitude": 7.8731,
+    "longitude": 80.7718,
+    "title": "Sigiriya Rock Fortress",
+    "description": "An ancient rock fortress with frescoes, gardens, and breathtaking views.",
+    "images": [
+      "https://www.srilanka.travel/uploads/locations/sigiriya.jpg",
+      "https://www.planetware.com/wpimages/2020/03/sri-lanka-sigiriya-top-attractions-rock-fortress.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Sigiriya_-_Lion_Rock.jpg/1200px-Sigiriya_-_Lion_Rock.jpg"
+    ]
+  },
+  {
+    "id": 4,
+    "latitude": 7.2915,
+    "longitude": 80.6365,
+    "title": "Temple of the Tooth Relic",
+    "description": "A sacred Buddhist temple in Kandy, home to a revered relic of the Buddha.",
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/5/55/Temple_of_the_Tooth_Kandy_Sri_Lanka.jpg",
+      "https://www.lovesrilanka.org/wp-content/uploads/2020/03/Temple-of-the-Tooth-Relic.jpg",
+      "https://s3.amazonaws.com/images.seroundtable.com/temple-of-tooth-relic-1472157324.jpg"
+    ]
+  }
+]
