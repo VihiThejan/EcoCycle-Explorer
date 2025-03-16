@@ -1,41 +1,236 @@
-import { Image, StyleSheet, Platform, Text, Button} from 'react-native';
-
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
+import React, { useState, useEffect } from 'react';
+import { View, Text, Image, ScrollView, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { ThemedView } from '@/components/ThemedView';
-import { Link } from 'expo-router';
+import { ThemedText } from '@/components/ThemedText';
+import { Colors } from '@/constants/Colors';
+import { styles } from '@/styles/homeStyles';
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#A1CEDC' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedText>Hello</ThemedText>
-    </ParallaxScrollView>
-  );
+// Define types for our data
+interface RouteItem {
+  id: string;
+  name: string;
+  distance: string;
+  difficulty: string;
+  image: string;
+  description: string;
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+interface AttractionItem {
+  id: string;
+  name: string;
+  distance: string;
+  image: string;
+}
+
+// Mock data for featured routes
+const featuredRoutes: RouteItem[] = [
+  {
+    id: '1',
+  name: 'Colombo Coastal Ride',
+  distance: '12 km',
+  difficulty: 'Easy',
+  image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+  description: "Scenic coastal ride along Colombo's beautiful beaches and landmarks."
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  {
+    id: '2',
+    name: 'Kandy Hill Country',
+    distance: '25 km',
+    difficulty: 'Moderate',
+    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    description: 'Explore the lush green hills and tea plantations around Kandy.'
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  {
+    id: '3',
+    name: 'Galle Fort Explorer',
+    distance: '8 km',
+    difficulty: 'Easy',
+    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    description: 'Discover the historic Galle Fort and surrounding coastal areas.'
   },
-});
+];
+
+// Mock data for nearby attractions
+const nearbyAttractions: AttractionItem[] = [
+  {
+    id: '1',
+    name: 'Temple of the Tooth',
+    distance: '2.5 km',
+    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+  },
+  {
+    id: '2',
+    name: 'Sigiriya Rock Fortress',
+    distance: '15 km',
+    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+  },
+  {
+    id: '3',
+    name: 'Yala National Park',
+    distance: '8 km',
+    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+  },
+];
+
+export default function Home() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [weatherData, setWeatherData] = useState({ temp: '28°C', condition: 'Sunny' });
+  const [userName, setUserName] = useState('Traveler');
+
+  useEffect(() => {
+    // Here you would fetch user data and weather information
+    // For now, we'll use mock data
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+    }, 1000);
+  }, []);
+
+  const renderRouteItem = ({ item }: { item: RouteItem }) => (
+    <TouchableOpacity 
+      style={styles.routeCard}
+      onPress={() => router.push(`/route-details/${item.id}` as any)}
+    >
+      <Image source={{ uri: item.image }} style={styles.routeImage} />
+      <View style={styles.routeInfo}>
+        <ThemedText type="subtitle" style={styles.routeName}>{item.name}</ThemedText>
+        <View style={styles.routeDetails}>
+          <View style={styles.routeDetail}>
+            <Ionicons name="bicycle" size={16} color={Colors.light.tint} />
+            <ThemedText style={styles.routeDetailText}>{item.distance}</ThemedText>
+          </View>
+          <View style={styles.routeDetail}>
+            <Ionicons name="trending-up" size={16} color={Colors.light.tint} />
+            <ThemedText style={styles.routeDetailText}>{item.difficulty}</ThemedText>
+          </View>
+        </View>
+        <ThemedText style={styles.routeDescription}>{item.description}</ThemedText>
+      </View>
+    </TouchableOpacity>
+  );
+
+  const renderAttractionItem = ({ item }: { item: AttractionItem }) => (
+    <TouchableOpacity 
+      style={styles.attractionCard}
+      onPress={() => router.push(`/attraction-details/${item.id}` as any)}
+    >
+      <Image source={{ uri: item.image }} style={styles.attractionImage} />
+      <View style={styles.attractionInfo}>
+        <ThemedText type="subtitle" style={styles.attractionName}>{item.name}</ThemedText>
+        <View style={styles.attractionDetail}>
+          <Ionicons name="location" size={14} color={Colors.light.tint} />
+          <ThemedText style={styles.attractionDistance}>{item.distance}</ThemedText>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
+  if (loading) {
+    return (
+      <ThemedView style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={Colors.light.tint} />
+      </ThemedView>
+    );
+  }
+
+  return (
+    <ThemedView style={styles.container}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <ThemedText style={styles.greeting}>Hello, {userName}!</ThemedText>
+            <ThemedText type="title" style={styles.title}>Discover Sri Lanka</ThemedText>
+          </View>
+          <View style={styles.weatherWidget}>
+            <Ionicons name="sunny" size={24} color="#FFD700" />
+            <ThemedText style={styles.weatherText}>{weatherData.temp}</ThemedText>
+          </View>
+        </View>
+
+        {/* Quick Actions */}
+        <View style={styles.quickActions}>
+          <TouchableOpacity 
+            style={styles.actionButton}
+            onPress={() => router.push('/VoiceNavigation' as any)}
+          >
+            <View style={styles.actionIcon}>
+              <Ionicons name="mic" size={24} color="#fff" />
+            </View>
+            <ThemedText style={styles.actionText}>Voice Navigation</ThemedText>
+          </TouchableOpacity>
+          
+          <TouchableOpacity 
+            style={styles.actionButton}
+            onPress={() => router.push('/map' as any)}
+          >
+            <View style={[styles.actionIcon, { backgroundColor: '#4CAF50' }]}>
+              <Ionicons name="map" size={24} color="#fff" />
+            </View>
+            <ThemedText style={styles.actionText}>Explore Map</ThemedText>
+          </TouchableOpacity>
+          
+          <TouchableOpacity 
+            style={styles.actionButton}
+            onPress={() => router.push('/scan' as any)}
+          >
+            <View style={[styles.actionIcon, { backgroundColor: '#9C27B0' }]}>
+              <Ionicons name="scan" size={24} color="#fff" />
+            </View>
+            <ThemedText style={styles.actionText}>Scan QR</ThemedText>
+          </TouchableOpacity>
+        </View>
+
+        {/* Featured Routes */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <ThemedText type="subtitle" style={styles.sectionTitle}>Featured Cycling Routes</ThemedText>
+            <TouchableOpacity onPress={() => router.push('/all-routes' as any)}>
+              <ThemedText style={styles.seeAllText}>See All</ThemedText>
+            </TouchableOpacity>
+          </View>
+          <FlatList
+            data={featuredRoutes}
+            renderItem={renderRouteItem}
+            keyExtractor={item => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.routesList}
+          />
+        </View>
+
+        {/* Nearby Attractions */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <ThemedText type="subtitle" style={styles.sectionTitle}>Nearby Attractions</ThemedText>
+            <TouchableOpacity onPress={() => router.push('/all-attractions' as any)}>
+              <ThemedText style={styles.seeAllText}>See All</ThemedText>
+            </TouchableOpacity>
+          </View>
+          <FlatList
+            data={nearbyAttractions}
+            renderItem={renderAttractionItem}
+            keyExtractor={item => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.attractionsList}
+          />
+        </View>
+
+        {/* Eco Tips */}
+        <View style={[styles.section, styles.ecoTipsSection]}>
+          <ThemedText type="subtitle" style={styles.sectionTitle}>Eco-Friendly Tip</ThemedText>
+          <View style={styles.ecoTipCard}>
+            <Ionicons name="leaf" size={24} color="#4CAF50" style={styles.ecoTipIcon} />
+            <ThemedText style={styles.ecoTipText}>
+              Bring a reusable water bottle on your cycling adventures to reduce plastic waste. Sri Lanka has many refill stations available!
+            </ThemedText>
+          </View>
+        </View>
+      </ScrollView>
+    </ThemedView>
+  );
+}
