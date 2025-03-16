@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { View, TouchableOpacity, ActivityIndicator, Dimensions } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, TouchableOpacity, ActivityIndicator, Dimensions, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import * as Location from 'expo-location';
@@ -21,7 +21,15 @@ const TrackLocation = () => {
   const [distance, setDistance] = useState('');
   const [duration, setDuration] = useState('');
   const [error, setError] = useState(null);
-  const mapRef = React.useRef(null);
+  const mapRef = useRef(null);
+  
+  // New state variables for tracking
+  const [isTracking, setIsTracking] = useState(false);
+  const [trackingPath, setTrackingPath] = useState([]);
+  const locationSubscription = useRef(null);
+  const [elapsedTime, setElapsedTime] = useState(0);
+  const [startTime, setStartTime] = useState(null);
+  const timerRef = useRef(null);
 
   // Debug params
   useEffect(() => {
@@ -67,59 +75,204 @@ const TrackLocation = () => {
         setLoading(false);
       }
     })();
+    
+    // Cleanup function
+    return () => {
+      if (locationSubscription.current) {
+        locationSubscription.current.remove();
+      }
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
   }, [destinationLat, destinationLng]);
 
-  // Fetch directions from Google Maps API
-  // In the fetchDirections function, modify the URL to use "walking" mode instead of "bicycling"
-const fetchDirections = async (startLat, startLng, destLat, destLng) => {
-  try {
-    console.log("Fetching directions from:", startLat, startLng);
-    console.log("To:", destLat, destLng);
-    
-    // Change mode from bicycling to walking (which is more widely available)
-    const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${startLat},${startLng}&destination=${destLat},${destLng}&mode=walking&key=${GOOGLE_MAP_KEY}`;
-    console.log("Request URL:", url);
-    
-    const response = await fetch(url);
-    const data = await response.json();
-    
-    console.log("API Response status:", data.status);
-    
-    if (data.status === 'OK') {
-      // Decode polyline points
-      const points = decodePolyline(data.routes[0].overview_polyline.points);
-      setDirections(points);
-      
-      // Get distance and duration
-      const route = data.routes[0].legs[0];
-      setDistance(route.distance.text);
-      setDuration(route.duration.text);
-      
-      // Fit map to show the entire route
-      fitMapToCoordinates([
-        { latitude: startLat, longitude: startLng },
-        { latitude: destLat, longitude: destLng },
-        ...points
-      ]);
-    } else {
-      console.error("Directions API error:", data);
-      // Add more detailed error handling
-      if (data.status === 'ZERO_RESULTS') {
-        setError('No route found between these locations. Try a closer destination.');
-      } else if (data.status === 'INVALID_REQUEST') {
-        setError('Invalid request. Please check the destination coordinates.');
-      } else {
-        setError('Directions request failed: ' + data.status + (data.error_message ? ' - ' + data.error_message : ''));
+  // Start tracking function
+  const startTracking = async () => {
+    try {
+      // Request background location permissions for better tracking
+      const { status: backgroundStatus } = await Location.requestBackgroundPermissionsAsync();
+      if (backgroundStatus !== 'granted') {
+        Alert.alert(
+          "Limited Tracking",
+          "Background location permission not granted. Tracking will only work when the app is open."
+        );
       }
+      
+      // Initialize tracking path with current location
+      if (currentLocation) {
+        setTrackingPath([currentLocation]);
+      }
+      
+      // Start timer
+      setStartTime(new Date());
+      timerRef.current = setInterval(() => {
+        setElapsedTime(prev => prev + 1);
+      }, 1000);
+      
+      // Subscribe to location updates
+      locationSubscription.current = await Location.watchPositionAsync(
+        {
+          accuracy: Location.Accuracy.BestForNavigation,
+          distanceInterval: 10, // Update every 10 meters
+          timeInterval: 5000,   // Or at least every 5 seconds
+        },
+        (location) => {
+          const newCoordinate = {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          };
+          
+          setCurrentLocation(newCoordinate);
+          setTrackingPath(prevPath => [...prevPath, newCoordinate]);
+          
+          // Center map on user's current location
+          if (mapRef.current) {
+            mapRef.current.animateToRegion({
+              ...newCoordinate,
+              latitudeDelta: 0.005,
+              longitudeDelta: 0.005,
+            });
+          }
+        }
+      );
+      
+      setIsTracking(true);
+      
+    } catch (err) {
+      Alert.alert("Error", "Failed to start tracking: " + err.message);
     }
-  } catch (err) {
-    console.error("Fetch error:", err);
-    setError('Error fetching directions: ' + err.message);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
+  // Stop tracking function
+  const stopTracking = () => {
+    Alert.alert(
+      "Stop Tracking",
+      "Are you sure you want to stop tracking your journey?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel"
+        },
+        {
+          text: "Stop",
+          onPress: () => {
+            if (locationSubscription.current) {
+              locationSubscription.current.remove();
+              locationSubscription.current = null;
+            }
+            
+            if (timerRef.current) {
+              clearInterval(timerRef.current);
+              timerRef.current = null;
+            }
+            
+            setIsTracking(false);
+            
+            // Here you could save the tracking data or show a summary
+            Alert.alert(
+              "Journey Complete",
+              `You've completed your journey!\nDistance: ${calculateDistance(trackingPath)} km\nTime: ${formatTime(elapsedTime)}`,
+              [{ text: "OK" }]
+            );
+            
+            // Reset timer
+            setElapsedTime(0);
+          },
+          style: "destructive"
+        }
+      ]
+    );
+  };
+
+  // Helper function to calculate distance from path
+  const calculateDistance = (path) => {
+    if (!path || path.length < 2) return "0.0";
+    
+    let totalDistance = 0;
+    for (let i = 0; i < path.length - 1; i++) {
+      const lat1 = path[i].latitude;
+      const lon1 = path[i].longitude;
+      const lat2 = path[i + 1].latitude;
+      const lon2 = path[i + 1].longitude;
+      
+      // Haversine formula to calculate distance between two points
+      const R = 6371; // Radius of the earth in km
+      const dLat = deg2rad(lat2 - lat1);
+      const dLon = deg2rad(lon2 - lon1);
+      const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2); 
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+      const distance = R * c; // Distance in km
+      
+      totalDistance += distance;
+    }
+    
+    return totalDistance.toFixed(2);
+  };
+
+  const deg2rad = (deg) => {
+    return deg * (Math.PI/180);
+  };
+
+  // Format seconds to MM:SS
+  const formatTime = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
+  // Fetch directions from Google Maps API
+  const fetchDirections = async (startLat, startLng, destLat, destLng) => {
+    try {
+      console.log("Fetching directions from:", startLat, startLng);
+      console.log("To:", destLat, destLng);
+      
+      // Use walking mode which is more widely available
+      const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${startLat},${startLng}&destination=${destLat},${destLng}&mode=walking&key=${GOOGLE_MAP_KEY}`;
+      console.log("Request URL:", url);
+      
+      const response = await fetch(url);
+      const data = await response.json();
+      
+      console.log("API Response status:", data.status);
+      
+      if (data.status === 'OK') {
+        // Decode polyline points
+        const points = decodePolyline(data.routes[0].overview_polyline.points);
+        setDirections(points);
+        
+        // Get distance and duration
+        const route = data.routes[0].legs[0];
+        setDistance(route.distance.text);
+        setDuration(route.duration.text);
+        
+        // Fit map to show the entire route
+        fitMapToCoordinates([
+          { latitude: startLat, longitude: startLng },
+          { latitude: destLat, longitude: destLng },
+          ...points
+        ]);
+      } else {
+        console.error("Directions API error:", data);
+        // Add more detailed error handling
+        if (data.status === 'ZERO_RESULTS') {
+          setError('No route found between these locations. Try a closer destination.');
+        } else if (data.status === 'INVALID_REQUEST') {
+          setError('Invalid request. Please check the destination coordinates.');
+        } else {
+          setError('Directions request failed: ' + data.status + (data.error_message ? ' - ' + data.error_message : ''));
+        }
+      }
+    } catch (err) {
+      console.error("Fetch error:", err);
+      setError('Error fetching directions: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Decode Google Maps polyline
   const decodePolyline = (encoded) => {
@@ -193,10 +346,52 @@ const fetchDirections = async (startLat, startLng, destLat, destLng) => {
               title="Your Location"
               pinColor="blue"
             />
+            
+            {/* Show tracking path if tracking is active */}
+            {isTracking && trackingPath.length > 1 && (
+              <Polyline
+                coordinates={trackingPath}
+                strokeWidth={5}
+                strokeColor="#FF9500"
+              />
+            )}
           </MapView>
         ) : (
           <ActivityIndicator size="large" color={Colors.light.tint} />
         )}
+        
+        {/* Tracking indicator */}
+        {isTracking && (
+          <View style={styles.trackingIndicator}>
+            <Ionicons name="navigate-circle" size={18} color="#FF9500" />
+            <ThemedText style={styles.trackingText}>
+              Tracking: {formatTime(elapsedTime)}
+            </ThemedText>
+          </View>
+        )}
+        
+        {/* Start/Stop Tracking Button */}
+        {currentLocation && (
+          <View style={styles.startButtonContainer}>
+            <TouchableOpacity 
+              style={[
+                styles.startButton,
+                isTracking && styles.stopButton
+              ]}
+              onPress={isTracking ? stopTracking : startTracking}
+            >
+              <Ionicons 
+                name={isTracking ? "stop-circle" : "play-circle"} 
+                size={24} 
+                color="#fff" 
+              />
+              <ThemedText style={styles.startButtonText}>
+                {isTracking ? "Stop" : "Start"} Tracking
+              </ThemedText>
+            </TouchableOpacity>
+          </View>
+        )}
+        
         <TouchableOpacity 
           style={styles.backButton}
           onPress={() => router.back()}
@@ -273,7 +468,26 @@ const fetchDirections = async (startLat, startLng, destLat, destLng) => {
               strokeColor="#0066ff"
             />
           )}
+          
+          {/* Show tracking path if tracking is active */}
+          {isTracking && trackingPath.length > 1 && (
+            <Polyline
+              coordinates={trackingPath}
+              strokeWidth={5}
+              strokeColor="#FF9500"
+            />
+          )}
         </MapView>
+      )}
+      
+      {/* Tracking indicator */}
+      {isTracking && (
+        <View style={styles.trackingIndicator}>
+          <Ionicons name="navigate-circle" size={18} color="#FF9500" />
+          <ThemedText style={styles.trackingText}>
+            Tracking: {formatTime(elapsedTime)}
+          </ThemedText>
+        </View>
       )}
       
       {/* Navigation info panel */}
@@ -287,15 +501,37 @@ const fetchDirections = async (startLat, startLng, destLat, destLng) => {
           </View>
           
           <View style={styles.routeInfo}>
-          <View style={styles.infoItem}>
-  <Ionicons name="walk" size={20} color={Colors.light.tint} />
-  <ThemedText style={styles.infoText}>{distance}</ThemedText>
-</View>
+            <View style={styles.infoItem}>
+              <Ionicons name="walk" size={20} color={Colors.light.tint} />
+              <ThemedText style={styles.infoText}>{distance}</ThemedText>
+            </View>
             <View style={styles.infoItem}>
               <Ionicons name="time" size={20} color={Colors.light.tint} />
               <ThemedText style={styles.infoText}>{duration}</ThemedText>
             </View>
           </View>
+        </View>
+      )}
+      
+      {/* Start/Stop Tracking Button */}
+      {currentLocation && (
+        <View style={styles.startButtonContainer}>
+          <TouchableOpacity 
+            style={[
+              styles.startButton,
+              isTracking && styles.stopButton
+            ]}
+            onPress={isTracking ? stopTracking : startTracking}
+          >
+            <Ionicons 
+              name={isTracking ? "stop-circle" : "play-circle"} 
+              size={24} 
+              color="#fff" 
+            />
+            <ThemedText style={styles.startButtonText}>
+              {isTracking ? "Stop" : "Start"} Tracking
+            </ThemedText>
+          </TouchableOpacity>
         </View>
       )}
       
@@ -311,3 +547,4 @@ const fetchDirections = async (startLat, startLng, destLat, destLng) => {
 };
 
 export default TrackLocation;
+

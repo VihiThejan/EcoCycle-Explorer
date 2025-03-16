@@ -95,4 +95,56 @@ export const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
   },
+  // New styles for the start button
+  startButtonContainer: {
+    position: 'absolute',
+    bottom: 120,
+    alignSelf: 'center',
+  },
+  startButton: {
+    backgroundColor: '#4CAF50', // Green color for start
+    paddingVertical: 15,
+    paddingHorizontal: 40,
+    borderRadius: 30,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  startButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 18,
+    marginLeft: 8,
+  },
+  // Styles for tracking mode
+  trackingIndicator: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  trackingText: {
+    marginLeft: 5,
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  // Style for the stop button (when tracking is active)
+  stopButton: {
+    backgroundColor: '#FF3B30', // Red color for stop
+  }
 });
