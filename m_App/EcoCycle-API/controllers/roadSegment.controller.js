@@ -159,22 +159,52 @@ export const reportRoadCondition = expressAsyncHandler(async (req, res) => {
 });
 
 // Report road condition for a specific GPS point
+// Update the reportPointCondition function to better handle sensor data
 export const reportPointCondition = expressAsyncHandler(async (req, res) => {
   const { 
     userId, 
     latitude,
     longitude,
     accelerometerData,
-    gyroscopeData
+    gyroscopeData,
+    timestamp
   } = req.body;
 
   try {
     // Find or create the road point
     const point = await findOrCreateRoadPoint(latitude, longitude);
     
-    // Get road condition (random until ML model is ready)
-    // In the future, this would call the ML model with accelerometer and gyroscope data
-    const roadCondition = getRandomRoadCondition();
+    // Calculate magnitudes for better condition detection
+    const accelMagnitude = Math.sqrt(
+      Math.pow(accelerometerData.x, 2) + 
+      Math.pow(accelerometerData.y, 2) + 
+      Math.pow(accelerometerData.z, 2)
+    );
+    
+    const gyroMagnitude = gyroscopeData ? Math.sqrt(
+      Math.pow(gyroscopeData.x, 2) + 
+      Math.pow(gyroscopeData.y, 2) + 
+      Math.pow(gyroscopeData.z, 2)
+    ) : 0;
+    
+    // Determine road condition based on sensor data
+    let roadCondition;
+    
+    if (accelMagnitude < 1.0 && gyroMagnitude < 0.3) {
+      roadCondition = 'Smooth Asphalt';
+    } else if (accelMagnitude < 1.5 && gyroMagnitude < 0.5) {
+      roadCondition = 'Slightly Rough Asphalt';
+    } else if (accelMagnitude < 2.0 && gyroMagnitude < 0.8) {
+      roadCondition = 'Gravel Road';
+    } else if (accelMagnitude < 2.5 && gyroMagnitude < 1.0) {
+      roadCondition = 'Rough Gravel & Cobblestone';
+    } else if (accelMagnitude < 3.0 || gyroMagnitude < 1.5) {
+      roadCondition = 'Potholes Road';
+    } else if (accelMagnitude < 4.0 || gyroMagnitude < 2.0) {
+      roadCondition = 'Bump Road';
+    } else {
+      roadCondition = 'Hazardous Roads (Severe)';
+    }
     
     // Update the count for this condition
     const conditionField = roadCondition.replace(/\s+/g, '_').replace(/[&()]/g, '');
@@ -215,6 +245,7 @@ export const reportPointCondition = expressAsyncHandler(async (req, res) => {
     res.status(500).json({ message: 'Failed to report road point condition' });
   }
 });
+
 
 // Get road segments along a route (legacy method)
 export const getRoadSegmentsAlongRoute = expressAsyncHandler(async (req, res) => {

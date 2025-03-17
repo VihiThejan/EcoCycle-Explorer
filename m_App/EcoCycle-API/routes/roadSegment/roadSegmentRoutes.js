@@ -23,5 +23,8 @@ router.post('/route-points', validateToken, getRoutePointConditions);
 
 // Public route
 router.get('/nearby', getNearbyRoadConditions);
+// Add a navigation-specific route
+router.get('/navigation-conditions', getNearbyPointConditions);
+
 
 export default router;

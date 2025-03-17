@@ -16,6 +16,7 @@ export const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 16,
   },
+  
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -145,7 +146,25 @@ export const styles = StyleSheet.create({
   },
   // Style for the stop button (when tracking is active)
   stopButton: {
-    backgroundColor: '#FF3B30', // Red color for stop
+    backgroundColor: '#F44336',  // Red color for stop
+  },
+
+  floatingActionButton: {
+    position: 'absolute',
+    left: 20, // Changed from right: 20 to left: 20
+    bottom: 135,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#1E88E5', // Google Maps blue color
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    zIndex: 999,
   },
   // Sensor data display styles
   sensorDataContainer: {
