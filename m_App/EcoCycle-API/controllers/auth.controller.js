@@ -12,26 +12,34 @@ import UserModel from '../Models/UserModel.js'
 
 // @POST("/token")
 export const generateTokenHandler = expressAsyncHandler(async (req, res) => {
-      const { email, password } = req.body;
-  
-      const user = await UserModel.findOne({ email });
-  
-      if (user) {
-        if (user.isVerifiedUser == false) {
-          return res.status(400)
-            .send({ message: 'Please Verify your account first' });
+  const { email, password } = req.body;
+
+  const user = await UserModel.findOne({ email });
+
+  if (user) {
+    if (user.isVerifiedUser == false) {
+      return res.status(400)
+        .send({ message: 'Please Verify your account first' });
+    }
+
+    if (bcrypt.compareSync(password, user.password)) {
+      return res.send({
+        token: generateToken(user),
+        user: {
+          _id: user._id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+          mobile: user.mobile,
+          profile_pic: user.profile_pic
         }
-  
-        if (bcrypt.compareSync(password, user.password)) {
-          return res.send({
-            token: generateToken(user),
-          });
-        } else {
-          res.status(400).send({ message: 'Invalid username or password' });
-        }
-      } else {
-        res.status(400).send({ message: 'Invalid username or password' });
-      }
+      });
+    } else {
+      res.status(400).send({ message: 'Invalid username or password' });
+    }
+  } else {
+    res.status(400).send({ message: 'Invalid username or password' });
+  }
 });
 
 
@@ -148,5 +156,4 @@ export const resendOtpForVerification = async(req,res) => {
 
   await sendEmail(email, 'EcoCycle | OTP', `Your OTP is ${token}`);
   return res.send({ message: 'SUCCESS' });
-
 };

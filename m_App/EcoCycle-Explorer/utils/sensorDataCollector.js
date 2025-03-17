@@ -327,55 +327,66 @@ class SensorDataCollector {
   }
   
   // Check if a route is dangerous
-  async checkRouteDanger(route) {
-    try {
-      // Get authentication token
-      const token = await this.getAuthToken();
-      
-      console.log('Checking route danger for', route.length, 'points');
-      
-      const response = await fetch(`${this.apiBaseUrl}/road-segments/route-points`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': token ? `Bearer ${token}` : ''
-        },
-        body: JSON.stringify({ route })
-      });
-      
-      if (!response.ok) {
-        const responseText = await response.text();
-        console.error('API Error Response:', responseText);
-        throw new Error(`API responded with status: ${response.status} - ${response.statusText}`);
-      }
-      
-      const data = await response.json();
+  // Update the checkRouteDanger method to handle errors better
+async checkRouteDanger(route) {
+  try {
+    // Get authentication token
+    const token = await this.getAuthToken();
+    
+    console.log('Checking route danger for', route.length, 'points');
+    
+    if (!token) {
+      console.warn('No authentication token available');
+      // Return fallback data when no token is available
       return {
-        isDangerous: data.routeStats?.isDangerous || false,
-        hazardousPercentage: data.routeStats?.hazardousPercentage || 0,
-        severityPercentages: data.severityPercentages || { low: 0, medium: 0, high: 0 },
-        points: data.points || [],
-        warning: data.warning,
-        warningLevel: data.routeStats?.warningLevel || 'none'
-      };
-    } catch (error) {
-      console.error('Error checking route danger:', error);
-      
-      // If API fails, do a simple client-side check using random conditions
-      // This is just a fallback until the API is working
-      const hazardousPercentage = Math.random() * 100;
-      const isDangerous = hazardousPercentage > 90;
-      
-      return {
-        isDangerous,
-        hazardousPercentage,
+        isDangerous: false,
+        hazardousPercentage: 0,
         severityPercentages: { low: 30, medium: 30, high: 40 },
         points: [],
-        warning: isDangerous ? '🚨 This route is unsafe for cycling. Consider an alternative path.' : null,
-        warningLevel: isDangerous ? 'high' : 'none'
+        warning: null,
+        warningLevel: 'none'
       };
     }
+    
+    const response = await fetch(`${this.apiBaseUrl}/road-segments/route-points`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ route })
+    });
+    
+    if (!response.ok) {
+      const responseText = await response.text();
+      console.error('API Error Response:', responseText);
+      throw new Error(`API responded with status: ${response.status} - ${response.statusText}`);
+    }
+    
+    const data = await response.json();
+    return {
+      isDangerous: data.routeStats?.isDangerous || false,
+      hazardousPercentage: data.routeStats?.hazardousPercentage || 0,
+      severityPercentages: data.severityPercentages || { low: 0, medium: 0, high: 0 },
+      points: data.points || [],
+      warning: data.warning,
+      warningLevel: data.routeStats?.warningLevel || 'none'
+    };
+  } catch (error) {
+    console.error('Error checking route danger:', error);
+    
+    // Return fallback data
+    return {
+      isDangerous: false,
+      hazardousPercentage: 0,
+      severityPercentages: { low: 30, medium: 30, high: 40 },
+      points: [],
+      warning: null,
+      warningLevel: 'none'
+    };
   }
+}
+
   
   // Get area road condition statistics
   async getAreaRoadConditionStats(latitude, longitude, radius = 500) {

@@ -5,6 +5,7 @@ import { signUp, signIn } from '../../controllers/staff.controller.js';
 const router = express.Router();
 
 router.post('/token', generateTokenHandler);
+router.post('/login', generateTokenHandler);
 router.post('/register', registerUserHandler); 
 router.post('/verify-otp', sendOtpForVerification);
 router.post('/resend-otp', resendOtpForVerification);
