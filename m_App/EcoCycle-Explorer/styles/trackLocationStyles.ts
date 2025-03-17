@@ -146,5 +146,150 @@ export const styles = StyleSheet.create({
   // Style for the stop button (when tracking is active)
   stopButton: {
     backgroundColor: '#FF3B30', // Red color for stop
+  },
+  // Sensor data display styles
+  sensorDataContainer: {
+    position: 'absolute',
+    top: 100,
+    right: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 12,
+    padding: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  speedometer: {
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  speedValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+  },
+  speedUnit: {
+    fontSize: 14,
+  },
+  roadConditionIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  roadConditionText: {
+    marginLeft: 5,
+    fontSize: 14,
+  },
+  dataStats: {
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0, 0, 0, 0.1)',
+    paddingTop: 10,
+  },
+  dataStatsText: {
+    fontSize: 12,
+    marginBottom: 2,
+  },
+  // New styles for hazard warnings
+  hazardWarning: {
+    position: 'absolute',
+    top: 100,
+    left: 20,
+    right: 20,
+    backgroundColor: 'rgba(255, 149, 0, 0.9)',
+    borderRadius: 12,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  hazardText: {
+    marginLeft: 10,
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  routeDangerWarning: {
+    position: 'absolute',
+    top: 100,
+    left: 20,
+    right: 20,
+    backgroundColor: 'rgba(255, 69, 0, 0.9)',
+    borderRadius: 12,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  routeDangerText: {
+    marginLeft: 10,
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  // Add these new styles for road condition statistics
+  roadStatsContainer: {
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    borderRadius: 10,
+    padding: 10,
+    margin: 10,
+    position: 'absolute',
+    bottom: 150,
+    left: 10,
+    right: 10,
+  },
+  roadStatsTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginBottom: 5,
+    textAlign: 'center',
+    color: '#fff',
+  },
+  roadStatsBar: {
+    height: 15,
+    flexDirection: 'row',
+    borderRadius: 7.5,
+    overflow: 'hidden',
+    marginBottom: 5,
+  },
+  roadStatsSegment: {
+    height: '100%',
+    minWidth: 5,
+  },
+  roadStatsSmooth: {
+    backgroundColor: '#4CAF50', // Green
+  },
+  roadStatsMedium: {
+    backgroundColor: '#FFCC00', // Yellow
+  },
+  roadStatsRough: {
+    backgroundColor: '#FF4500', // Red-orange
+  },
+  roadStatsLegend: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  roadStatsLegendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  roadStatsLegendColor: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginRight: 5,
+  },
+  roadStatsLegendText: {
+    fontSize: 10,
+    color: '#fff',
   }
 });

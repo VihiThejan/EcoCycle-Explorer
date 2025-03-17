@@ -80,14 +80,14 @@ const nearbyAttractions: AttractionItem[] = [
     latitude: 6.3698,
     longitude: 81.5046,
   },
-  {
-    id: '4',
-    name: 'Galle Fort',
-    distance: '12 km',
-    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
-    latitude: 6.0269,
-    longitude: 80.2167,
-  },
+  // {
+  //   id: '4',
+  //   name: 'Galle Fort',
+  //   distance: '12 km',
+  //   image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+  //   latitude: 6.0269,
+  //   longitude: 80.2167,
+  // },
   {
     id: '5',
     name: 'Pinnawala Elephant Orphanage',
