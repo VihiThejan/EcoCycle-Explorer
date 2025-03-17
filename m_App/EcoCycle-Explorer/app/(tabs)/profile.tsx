@@ -194,12 +194,15 @@ export default function Profile() {
         <View style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>Fitness</ThemedText>
           <View style={styles.badgesContainer}>
-            <View style={styles.badgeItem}>
+            <TouchableOpacity 
+              style={styles.badgeItem}
+              onPress={() => router.push('/health_data' as any)}
+            >
               <View style={styles.badgeIcon}>
                 <Ionicons name="fitness-outline" size={24} color="#fff" />
               </View>
-              <ThemedText style={styles.badgeName}>Fitness Tracker</ThemedText>
-            </View>
+            <ThemedText style={styles.badgeName}>Fitness Tracker</ThemedText>
+            </TouchableOpacity>
           </View>
         </View>
 
