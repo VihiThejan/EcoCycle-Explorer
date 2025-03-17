@@ -46,7 +46,7 @@ export default function Profile() {
       { id: 1, name: 'Explorer', icon: 'compass-outline' },
       { id: 2, name: 'Eco Warrior', icon: 'leaf-outline' },
       { id: 3, name: 'Mountain Climber', icon: 'trending-up-outline' }
-    ]
+    ],
   });
 
   useEffect(() => {
@@ -187,6 +187,19 @@ export default function Profile() {
                 <ThemedText style={styles.badgeName}>{badge.name}</ThemedText>
               </View>
             ))}
+          </View>
+        </View>
+        
+        {/*  Fitness details section */}
+        <View style={styles.section}>
+          <ThemedText type="subtitle" style={styles.sectionTitle}>Fitness</ThemedText>
+          <View style={styles.badgesContainer}>
+            <View style={styles.badgeItem}>
+              <View style={styles.badgeIcon}>
+                <Ionicons name="fitness-outline" size={24} color="#fff" />
+              </View>
+              <ThemedText style={styles.badgeName}>Fitness Tracker</ThemedText>
+            </View>
           </View>
         </View>
 
