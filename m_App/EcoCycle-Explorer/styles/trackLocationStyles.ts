@@ -151,19 +151,20 @@ export const styles = StyleSheet.create({
 
   floatingActionButton: {
     position: 'absolute',
-    bottom: 30,
-    right: 30,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    left: 20, // Changed from right: 20 to left: 20
+    bottom: 135,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: '#1E88E5', // Google Maps blue color
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 5,
+    elevation: 6,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
-    shadowRadius: 3,
+    shadowRadius: 4,
+    zIndex: 999,
   },
   // Sensor data display styles
   sensorDataContainer: {
