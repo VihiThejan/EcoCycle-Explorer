@@ -211,12 +211,12 @@ export default function Home() {
           
           <TouchableOpacity 
             style={styles.actionButton}
-            onPress={() => router.push('/scan' as any)}
+            onPress={() => router.push('/(tabs)/trackLocation')}
           >
-            <View style={[styles.actionIcon, { backgroundColor: '#9C27B0' }]}>
-              <Ionicons name="scan" size={24} color="#fff" />
+            <View style={[styles.actionIcon, { backgroundColor: '#1E88E5' }]}>
+              <Ionicons name="navigate" size={24} color="#fff" />
             </View>
-            <ThemedText style={styles.actionText}>Scan QR</ThemedText>
+            <ThemedText style={styles.actionText}>Navigate</ThemedText>
           </TouchableOpacity>
         </View>
 

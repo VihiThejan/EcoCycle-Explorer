@@ -777,25 +777,20 @@ const TrackLocation = () => {
         
         {/* Start/Stop Tracking Button */}
         {currentLocation && (
-          <View style={styles.startButtonContainer}>
-            <TouchableOpacity 
-              style={[
-                styles.startButton,
-                isTracking && styles.stopButton
-              ]}
-              onPress={isTracking ? stopTracking : startTracking}
-            >
-              <Ionicons 
-                name={isTracking ? "stop-circle" : "play-circle"} 
-                size={24} 
-                color="#fff" 
-              />
-              <ThemedText style={styles.startButtonText}>
-                {isTracking ? "Stop" : "Start"} Tracking
-              </ThemedText>
-            </TouchableOpacity>
-          </View>
-        )}
+  <TouchableOpacity 
+    style={[
+      styles.floatingActionButton,
+      isTracking && styles.stopButton
+    ]}
+    onPress={isTracking ? stopTracking : startTracking}
+  >
+    <Ionicons 
+      name={isTracking ? "stop-circle" : "navigation"} 
+      size={28} 
+      color="#fff" 
+    />
+  </TouchableOpacity>
+)}
         
         {isTracking && renderHazardWarning()}
         

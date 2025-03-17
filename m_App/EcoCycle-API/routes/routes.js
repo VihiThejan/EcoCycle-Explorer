@@ -15,5 +15,6 @@ app.use('/auth', authController);
 app.use('/user', validateToken, userController);
 app.use('/staff', validateToken, staffController);
 app.use('/road-segments', roadSegmentRoutes);
+app.use('/navigation', roadSegmentRoutes);
 
 export default app;
