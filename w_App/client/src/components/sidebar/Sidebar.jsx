@@ -82,6 +82,10 @@ const Sidebar = ({ open, handleDrawerClose, handleLogout }) => {
     { text: "User Management", icon: <PersonIcon />, path: "/user-management" },
     { text: "Admin Management", icon: <AdminPanelSettingsIcon />, path: "/admin-management" },
     { text: "Staff Management", icon: <PersonIcon />, path: "/addNewStaff" },
+    { text: "Cultural Event", icon: <PersonIcon />, path: "/add-cultural-event" },
+    { text: "Cycling Route", icon: <PersonIcon />, path: "/add-cycling-route" },
+
+
   
   ];
 
