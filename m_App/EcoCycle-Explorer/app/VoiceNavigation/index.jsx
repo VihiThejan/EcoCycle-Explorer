@@ -32,23 +32,23 @@ const ASPECT_RATIO = screen.width / screen.height;
 const LATITUDE_DELTA = 0.04;
 const LONGITUDE_DELTA = LATITUDE_DELTA * ASPECT_RATIO;
 
-// Haversine formula to calculate distance between two coordinates (in kilometers)
+// Haversine formula for distance calculation
 const getDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371; // Earth's radius in kilometers
   const dLat = (lat2 - lat1) * (Math.PI / 180);
   const dLon = (lon2 - lon1) * (Math.PI / 180);
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    Math.cos(lat1 * (Math.PI / 180)) *
+      Math.cos(lat2 * (Math.PI / 180)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c; // Distance in kilometers
 };
 
-// Function to find nearby locations along the entire route
+// Find nearby locations along the route
 const findNearbyAlongRoute = (routeCoordinates, allLocations, radius = 2) => {
   const nearby = new Set();
-  
   routeCoordinates.forEach((routePoint) => {
     allLocations.forEach((location) => {
       const distance = getDistance(
@@ -62,15 +62,27 @@ const findNearbyAlongRoute = (routeCoordinates, allLocations, radius = 2) => {
       }
     });
   });
-
   return Array.from(nearby);
 };
 
-// Function to find a location within 50 meters of current position
-const findLocationWithinRange = (latitude, longitude, visitedLocations) => {
+// Find a location within 50 meters of current position
+const findLocationWithinRange = (
+  latitude,
+  longitude,
+  visitedLocations,
+  currentActiveLocationId
+) => {
   return locationsData.find((location) => {
-    const distance = getDistance(latitude, longitude, location.latitude, location.longitude);
-    return distance < 0.05 && !visitedLocations.has(location.id); // 0.05 km = 50 meters
+    const distance = getDistance(
+      latitude,
+      longitude,
+      location.latitude,
+      location.longitude
+    );
+    const isNewLocation =
+      !visitedLocations.has(location.id) &&
+      location.id !== currentActiveLocationId;
+    return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
   });
 };
 
@@ -97,9 +109,12 @@ const VoiceNavigation = () => {
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
   const [nearbyLocations, setNearbyLocations] = useState([]);
+  const [currentActiveLocationId, setCurrentActiveLocationId] = useState(null);
+  const [routeMode, setRouteMode] = useState('BICYCLING'); // Default to bicycle mode
   const watchSubscription = useRef(null);
 
   const { curLoc, destinationCodes, coordinate } = state;
+
 
   const fetchWeatherData = async (latitude, longitude) => {
     try {
@@ -119,6 +134,7 @@ const VoiceNavigation = () => {
   };
 
   // Geocoding function to convert place names to coordinates
+
   const geocodeLocation = async (locationName) => {
     try {
       const response = await fetch(
@@ -140,14 +156,14 @@ const VoiceNavigation = () => {
     }
   };
 
-  // Handle route data from RouteDetailsScreen
+  // Handle route data from params
   useEffect(() => {
     const fetchRouteCoordinates = async () => {
       if (params.routeData) {
         try {
           const route = JSON.parse(params.routeData);
           if (route.mainCitiesCovered) {
-            const cities = route.mainCitiesCovered.split(',').map(city => city.trim());
+            const cities = route.mainCitiesCovered.split(',').map((city) => city.trim());
             const startCity = cities[0];
             const endCity = cities[cities.length - 1];
 
@@ -166,7 +182,7 @@ const VoiceNavigation = () => {
             }
           }
         } catch (error) {
-          console.error('Error parsing route data or fetching coordinates:', error);
+          console.error('Error parsing route data:', error);
           showError('Failed to load route');
         }
       }
@@ -175,12 +191,11 @@ const VoiceNavigation = () => {
     fetchRouteCoordinates();
   }, [params.routeData]);
 
-  // Initialize live location tracking
+  // Initialize location tracking
   useEffect(() => {
     const initLocation = async () => {
       if (await requestLocationPermission()) {
         const location = await getCurrentLocation();
-        console.log('Initial location:', location.coords);
         if (!params.routeData) {
           updateLocation(location.coords.latitude, location.coords.longitude, destination);
           setNearbyLocations(findNearbyLocations(location.coords, destination));
@@ -188,13 +203,10 @@ const VoiceNavigation = () => {
           fetchWeatherData(location.coords.latitude, location.coords.longitude);
         }
         watchSubscription.current = await startWatchingLocation((lat, lon) => {
-          console.log('Location update:', { lat, lon });
           updateLocation(lat, lon, destination);
           // Fetch weather on location update
           fetchWeatherData(lat, lon);
         });
-      } else {
-        console.error('Location permission denied');
       }
     };
 
@@ -216,17 +228,34 @@ const VoiceNavigation = () => {
 
     if (!dest) return;
 
-    const matchedLocation = findLocationWithinRange(latitude, longitude, visitedLocations);
+    if (currentActiveLocationId) {
+      const activeLocation = locationsData.find(
+        (loc) => loc.id === currentActiveLocationId
+      );
+      if (activeLocation) {
+        const distanceFromActive = getDistance(
+          latitude,
+          longitude,
+          activeLocation.latitude,
+          activeLocation.longitude
+        );
+        if (distanceFromActive > 0.05) {
+          setCurrentActiveLocationId(null);
+        }
+      }
+    }
+
+    const matchedLocation = findLocationWithinRange(
+      latitude,
+      longitude,
+      visitedLocations,
+      currentActiveLocationId
+    );
     if (matchedLocation) {
-      console.log('Matched location:', matchedLocation);
       setCurrentLocationInfo(matchedLocation);
       modalizeRef.current?.open();
-      setVisitedLocations((prev) => {
-        const newVisited = new Set(prev);
-        newVisited.add(matchedLocation.id);
-        console.log('Visited locations:', Array.from(newVisited));
-        return newVisited;
-      });
+      setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
+      setCurrentActiveLocationId(matchedLocation.id);
     }
   };
 
@@ -239,7 +268,8 @@ const VoiceNavigation = () => {
     }
   };
 
-  const onPressLocation = () => {
+  const onPressLocation = (event) => {
+    event.persist(); // Persist the event to prevent pooling issues
     router.push({
       pathname: '/VoiceNavigation/ChooseLocation',
       params: { getCordinates: fetchValues },
@@ -271,7 +301,8 @@ const VoiceNavigation = () => {
     }
   };
 
-  const clearDestination = () => {
+  const clearDestination = (event) => {
+    event.persist(); // Persist the event
     setDestination(null);
     setState((prevState) => ({
       ...prevState,
@@ -279,6 +310,27 @@ const VoiceNavigation = () => {
     }));
     setNearbyLocations([]);
     setVisitedLocations(new Set());
+    setCurrentActiveLocationId(null);
+    setRouteMode('BICYCLING'); // Reset to default
+  };
+
+  const openModal = (event) => {
+    event.persist(); // Persist the event
+    if (destination) {
+      modalizeRef.current?.open();
+    } else {
+      showError('Please select a destination first.');
+    }
+  };
+
+  const handleRouteError = (errorMessage) => {
+    console.error('MapViewDirections Error:', errorMessage);
+    if (routeMode === 'BICYCLING') {
+      console.log('Falling back to DRIVING mode');
+      setRouteMode('DRIVING'); // Fallback to driving if bicycling fails
+    } else {
+      showError('Unable to load route. Please try again.');
+    }
   };
 
   return (
@@ -291,17 +343,19 @@ const VoiceNavigation = () => {
           latitudeDelta: LATITUDE_DELTA,
           longitudeDelta: LONGITUDE_DELTA,
         }}
+        showsUserLocation={true}
       >
         <Marker.Animated ref={markerRef} coordinate={state.curLoc} />
         {state.destinationCodes.latitude !== 0 && (
           <>
-            <Marker coordinate={state.destinationCodes} />
+            <Marker coordinate={state.destinationCodes} pinColor="green" />
             <MapViewDirections
               origin={state.curLoc}
               destination={state.destinationCodes}
               apikey={GOOGLE_MAP_KEY}
               strokeWidth={5}
-              strokeColor="#3498db"
+              strokeColor={routeMode === 'BICYCLING' ? '#00CC00' : '#3498db'} // Green for bike, blue for driving
+              mode={routeMode}
               optimizeWaypoints={true}
               onReady={(result) => {
                 const routeCoordinates = result.coordinates;
@@ -310,7 +364,13 @@ const VoiceNavigation = () => {
                 mapRef.current.fitToCoordinates(routeCoordinates, {
                   edgePadding: { right: 30, bottom: 300, left: 30, top: 100 },
                 });
+                console.log('Route loaded successfully:', {
+                  mode: routeMode,
+                  distance: result.distance,
+                  duration: result.duration,
+                });
               }}
+              onError={handleRouteError}
             />
           </>
         )}
@@ -320,7 +380,8 @@ const VoiceNavigation = () => {
             coordinate={{ latitude: location.latitude, longitude: location.longitude }}
             title={location.title}
             description={location.description}
-            onPress={() => {
+            onPress={(event) => {
+              event.persist(); // Persist the event
               setCurrentLocationInfo(location);
               modalizeRef.current?.open();
             }}
@@ -340,31 +401,16 @@ const VoiceNavigation = () => {
         </View>
       )}
 
-      <TouchableOpacity
-        style={styles.centerButton}
-        onPress={focusCurrentLocation}
-      >
+      <TouchableOpacity style={styles.centerButton} onPress={focusCurrentLocation}>
         <Ionicons name="locate" size={24} color="#fff" />
       </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.destinationButton}
-        onPress={onPressLocation}
-      >
+      <TouchableOpacity style={styles.destinationButton} onPress={onPressLocation}>
         <Ionicons name="navigate" size={24} color="#fff" />
       </TouchableOpacity>
 
       {destination && (
-        <TouchableOpacity
-          style={styles.openModalButton}
-          onPress={() => {
-            if (destination) {
-              modalizeRef.current?.open();
-            } else {
-              showError('Please select a destination first.');
-            }
-          }}
-        >
+        <TouchableOpacity style={styles.openModalButton} onPress={openModal}>
           <Ionicons name="information-circle" size={24} color="#fff" />
         </TouchableOpacity>
       )}
