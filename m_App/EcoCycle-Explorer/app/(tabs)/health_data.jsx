@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, ScrollView, ActivityIndicator, TouchableOpacity, RefreshControl, Alert, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { LineChart } from 'react-native-chart-kit';
@@ -130,6 +130,48 @@ const styles = {
     fontWeight: 'bold',
     color: Colors.light.tint,
   },
+  emergencySection: {
+    backgroundColor: '#FFEEEE',
+    borderRadius: 15,
+    padding: 15,
+    marginBottom: 25,
+    borderWidth: 1,
+    borderColor: '#FFCCCC',
+  },
+  emergencyTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#D32F2F',
+    marginBottom: 10,
+  },
+  emergencyButton: {
+    backgroundColor: '#D32F2F',
+    padding: 15,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
+  },
+  emergencyButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginLeft: 10,
+  },
+  abnormalWarning: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFEBEE',
+    padding: 10,
+    borderRadius: 8,
+    marginVertical: 10,
+  },
+  abnormalWarningText: {
+    color: '#D32F2F',
+    marginLeft: 10,
+    flex: 1,
+  },
 };
 
 export default function FitnessTracker() {
@@ -138,14 +180,23 @@ export default function FitnessTracker() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [healthData, setHealthData] = useState([]);
-  const [timeframe, setTimeframe] = useState('hour'); // 'hour', 'day', 'week'
+  const [timeframe, setTimeframe] = useState('day'); // 'hour', 'day', 'week'
   const [error, setError] = useState(null);
+  const [abnormalDetected, setAbnormalDetected] = useState(false);
+  const [abnormalType, setAbnormalType] = useState('');
 
   const windowWidth = Dimensions.get('window').width;
+  const EMERGENCY_NUMBER = '911';
 
   useEffect(() => {
     fetchHealthData();
   }, []);
+
+  useEffect(() => {
+    if (healthData.length > 0) {
+      checkForAbnormalHeartRate();
+    }
+  }, [healthData]);
 
   const fetchHealthData = async () => {
     setLoading(true);
@@ -159,7 +210,6 @@ export default function FitnessTracker() {
         },
       });
       
-      console.log('Response status:', response.status);
       const responseText = await response.text();
       console.log('Response text:', responseText);
       
@@ -183,31 +233,141 @@ export default function FitnessTracker() {
     fetchHealthData();
   };
 
+  const checkForAbnormalHeartRate = () => {
+    const filteredData = getFilteredData();
+    console.log(filteredData);
+    
+    if (filteredData.length < 2) return;
+
+    const validReadings = filteredData.filter(item => 
+      item.bpm > 30 && item.bpm < 220 && isFinite(item.bpm)
+    );
+
+    if (validReadings.length < 2) return;
+
+    // Sort by timestamp to ensure chronological order
+    const sortedReadings = [...validReadings].sort((a, b) => 
+      parseInt(a.timestamp) - parseInt(b.timestamp)
+    );
+
+    // Check for abnormally high heart rate (above 180 BPM)
+    const highHeartRate = sortedReadings.some(reading => reading.bpm > 180);
+    
+    // Check for abnormally low heart rate (below 40 BPM)
+    const lowHeartRate = sortedReadings.some(reading => reading.bpm < 40);
+    
+    // Check for sudden changes in heart rate (more than 40 BPM difference between consecutive readings)
+    let suddenChange = false;
+    for (let i = 1; i < sortedReadings.length; i++) {
+      const change = Math.abs(sortedReadings[i].bpm - sortedReadings[i-1].bpm);
+      if (change > 40) {
+        suddenChange = true;
+        break;
+      }
+    }
+
+    // Check for sustained high heart rate (above 150 BPM for multiple consecutive readings)
+    let sustainedHighHR = false;
+    let highHRCount = 0;
+    for (let i = 0; i < sortedReadings.length; i++) {
+      if (sortedReadings[i].bpm > 150) {
+        highHRCount++;
+        if (highHRCount >= 3) { // 3 consecutive high readings
+          sustainedHighHR = true;
+          break;
+        }
+      } else {
+        highHRCount = 0;
+      }
+    }
+
+    if (highHeartRate) {
+      setAbnormalDetected(true);
+      setAbnormalType('High heart rate detected (>180 BPM)');
+    } else if (lowHeartRate) {
+      setAbnormalDetected(true);
+      setAbnormalType('Low heart rate detected (<40 BPM)');
+    } else if (suddenChange) {
+      setAbnormalDetected(true);
+      setAbnormalType('Sudden heart rate change detected');
+    } else if (sustainedHighHR) {
+      setAbnormalDetected(true);
+      setAbnormalType('Sustained high heart rate detected');
+    } else {
+      setAbnormalDetected(false);
+      setAbnormalType('');
+    }
+  };
+
+  // Function to contact emergency support
+  const contactEmergencySupport = () => {
+    Alert.alert(
+      "Contact Emergency Support",
+      "Are you sure you want to contact emergency support? This will call " + EMERGENCY_NUMBER,
+      [
+        {
+          text: "Cancel",
+          style: "cancel"
+        },
+        { 
+          text: "Call", 
+          onPress: () => {
+            Linking.openURL(`tel:${EMERGENCY_NUMBER}`);
+          }
+        }
+      ]
+    );
+  };
+
+  // Function to send emergency SMS
+  const sendEmergencySMS = () => {
+    const message = `EMERGENCY: Abnormal heart rate detected (${abnormalType}). Please check on me.`;
+    
+    Alert.alert(
+      "Send Emergency SMS",
+      "Send an emergency SMS with your current health status?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel"
+        },
+        { 
+          text: "Send", 
+          onPress: () => {
+            Linking.openURL(`sms:${EMERGENCY_NUMBER}?body=${encodeURIComponent(message)}`);
+          }
+        }
+      ]
+    );
+  };
+
   // Function to filter data based on selected timeframe
   const getFilteredData = () => {
     if (!healthData || healthData.length === 0) return [];
-    
+      
     const now = new Date();
     let threshold;
-    
+      
     switch (timeframe) {
       case 'hour':
-        threshold = new Date(now.getTime() - 1 * 60 * 60 * 1000); // 1 hour ago
+        threshold = new Date(now.getTime() - 1 * 60 * 60 * 1000);
         break;
       case 'day':
-        threshold = new Date(now.getTime() - 24 * 60 * 60 * 1000); // 24 hours ago
+        threshold = new Date(now.getTime() - 24 * 60 * 60 * 1000);
         break;
       case 'week':
-        threshold = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); // 7 days ago
+        threshold = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
         break;
       default:
-        threshold = new Date(now.getTime() - 24 * 60 * 60 * 1000); // Default to day
+        threshold = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     }
-    
-    return healthData.filter(item => {
-      const itemDate = new Date(item.date);
+
+    const filtered = healthData.filter(item => {
+      const itemDate = new Date(parseInt(item.timestamp) * 1000);
       return itemDate >= threshold;
     });
+    
+    return filtered;
   };
 
   const sanitizeDataForChart = (dataArray) => {
@@ -327,60 +487,98 @@ export default function FitnessTracker() {
       >
         {/* Header */}
         <View style={styles.headerContainer}>
-      <TouchableOpacity
-        style={styles.backButton}
-        onPress={() => router.back()}
-      >
-        <Ionicons name="arrow-back" size={22} color="#fff" />
-        <ThemedText style={styles.backButtonText}>Back</ThemedText>
-      </TouchableOpacity>
-      <ThemedText style={styles.headerTitle}>Fitness Tracker</ThemedText>
-      <ThemedText style={{ color: '#fff' }}>
-        Monitor your heart rate and fitness activity
-      </ThemedText>
-    </View>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Ionicons name="arrow-back" size={22} color="#fff" />
+            <ThemedText style={styles.backButtonText}>Back</ThemedText>
+          </TouchableOpacity>
+          <ThemedText style={styles.headerTitle}>Fitness Tracker</ThemedText>
+          <ThemedText style={{ color: '#fff' }}>
+            Monitor your heart rate and fitness activity
+          </ThemedText>
+        </View>
 
-    <View style={styles.contentContainer}>
-      {/* Stats Overview */}
-      <View style={styles.statsContainer}>
-        <View style={styles.statItem}>
-          <ThemedText type="subtitle" style={styles.statValue}>{stats.average}</ThemedText>
-          <ThemedText style={styles.statLabel}>Avg BPM</ThemedText>
-        </View>
-        <View style={styles.statItem}>
-          <ThemedText type="subtitle" style={styles.statValue}>{stats.max}</ThemedText>
-          <ThemedText style={styles.statLabel}>Max BPM</ThemedText>
-        </View>
-        <View style={styles.statItem}>
-          <ThemedText type="subtitle" style={styles.statValue}>{stats.min}</ThemedText>
-          <ThemedText style={styles.statLabel}>Min BPM</ThemedText>
-        </View>
-      </View>
-
-      {/* Heart Rate Chart Section */}
-      <View style={styles.section}>
-        <ThemedText type="subtitle" style={styles.sectionTitle}>Heart Rate Monitoring</ThemedText>
-        
-        {/* Timeframe selector */}
-        <View style={styles.timeframeContainer}>
-          {['hour', 'day', 'week'].map((period) => (
-            <TouchableOpacity
-              key={period}
-              style={[
-                styles.timeframeButton,
-                timeframe === period && styles.timeframeButtonActive
-              ]}
-              onPress={() => setTimeframe(period)}
-            >
-              <ThemedText style={[
-                styles.timeframeText,
-                timeframe === period && styles.timeframeTextActive
-              ]}>
-                {period.charAt(0).toUpperCase() + period.slice(1)}
+        <View style={styles.contentContainer}>
+          {/* Emergency Alert Section (Only shown when abnormal heart rate is detected) */}
+          {abnormalDetected && (
+            <View style={styles.emergencySection}>
+              <ThemedText style={styles.emergencyTitle}>⚠️ Abnormal Heart Rate Detected</ThemedText>
+              
+              <View style={styles.abnormalWarning}>
+                <Ionicons name="warning-outline" size={24} color="#D32F2F" />
+                <ThemedText style={styles.abnormalWarningText}>
+                  {abnormalType}
+                </ThemedText>
+              </View>
+              
+              <ThemedText style={{ marginBottom: 10 }}>
+                If you're feeling unwell or this is an emergency, please contact emergency services immediately.
               </ThemedText>
-            </TouchableOpacity>
-          ))}
-        </View>
+              
+              <TouchableOpacity 
+                style={styles.emergencyButton}
+                onPress={contactEmergencySupport}
+              >
+                <Ionicons name="call" size={20} color="white" />
+                <ThemedText style={styles.emergencyButtonText}>
+                  Contact Emergency Support
+                </ThemedText>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={[styles.emergencyButton, { backgroundColor: '#F44336', marginTop: 10 }]}
+                onPress={sendEmergencySMS}
+              >
+                <Ionicons name="chatbox-ellipses" size={20} color="white" />
+                <ThemedText style={styles.emergencyButtonText}>
+                  Send Emergency SMS
+                </ThemedText>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* Stats Overview */}
+          <View style={styles.statsContainer}>
+            <View style={styles.statItem}>
+              <ThemedText type="subtitle" style={styles.statValue}>{stats.average}</ThemedText>
+              <ThemedText style={styles.statLabel}>Avg BPM</ThemedText>
+            </View>
+            <View style={styles.statItem}>
+              <ThemedText type="subtitle" style={styles.statValue}>{stats.max}</ThemedText>
+              <ThemedText style={styles.statLabel}>Max BPM</ThemedText>
+            </View>
+            <View style={styles.statItem}>
+              <ThemedText type="subtitle" style={styles.statValue}>{stats.min}</ThemedText>
+              <ThemedText style={styles.statLabel}>Min BPM</ThemedText>
+            </View>
+          </View>
+
+          {/* Heart Rate Chart Section */}
+          <View style={styles.section}>
+            <ThemedText type="subtitle" style={styles.sectionTitle}>Heart Rate Monitoring</ThemedText>
+            
+            {/* Timeframe selector */}
+            <View style={styles.timeframeContainer}>
+              {['hour', 'day', 'week'].map((period) => (
+                <TouchableOpacity
+                  key={period}
+                  style={[
+                    styles.timeframeButton,
+                    timeframe === period && styles.timeframeButtonActive
+                  ]}
+                  onPress={() => setTimeframe(period)}
+                >
+                  <ThemedText style={[
+                    styles.timeframeText,
+                    timeframe === period && styles.timeframeTextActive
+                  ]}>
+                    {period.charAt(0).toUpperCase() + period.slice(1)}
+                  </ThemedText>
+                </TouchableOpacity>
+              ))}
+            </View>
 
             {error ? (
               <View style={styles.noDataContainer}>
@@ -428,8 +626,8 @@ export default function FitnessTracker() {
             )}
           </View>
 
-         {/* Health Insights Section */}
-         <View style={styles.section}>
+          {/* Health Insights Section */}
+          <View style={styles.section}>
             <ThemedText type="subtitle" style={styles.sectionTitle}>Health Insights</ThemedText>
             
             <View style={styles.infoItem}>
@@ -478,6 +676,35 @@ export default function FitnessTracker() {
                 </ThemedText>
               </ThemedText>
             </View>
+          </View>
+          
+          {/* Emergency Contacts Section */}
+          <View style={styles.section}>
+            <ThemedText type="subtitle" style={styles.sectionTitle}>Emergency Settings</ThemedText>
+            
+            <View style={styles.infoItem}>
+              <Ionicons name="call-outline" size={22} color={Colors.light.tint} />
+              <ThemedText style={styles.infoText}>
+                Emergency number: <ThemedText style={styles.infoValue}>{EMERGENCY_NUMBER}</ThemedText>
+              </ThemedText>
+            </View>
+            
+            <View style={styles.infoItem}>
+              <Ionicons name="alert-circle-outline" size={22} color={Colors.light.tint} />
+              <ThemedText style={styles.infoText}>
+                Abnormal heart rate alerts: <ThemedText style={styles.infoValue}>Enabled</ThemedText>
+              </ThemedText>
+            </View>
+            
+            <TouchableOpacity 
+              style={[styles.emergencyButton, { backgroundColor: Colors.light.tint }]}
+              onPress={() => router.push('/emergency-contacts')}
+            >
+              <Ionicons name="people" size={20} color="white" />
+              <ThemedText style={styles.emergencyButtonText}>
+                Manage Emergency Contacts
+              </ThemedText>
+            </TouchableOpacity>
           </View>
           
           {/* Fitness Recommendations Section */}
