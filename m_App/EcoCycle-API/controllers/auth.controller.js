@@ -157,3 +157,4 @@ export const resendOtpForVerification = async(req,res) => {
   await sendEmail(email, 'EcoCycle | OTP', `Your OTP is ${token}`);
   return res.send({ message: 'SUCCESS' });
 };
+// new one
