@@ -1,34 +1,77 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Platform } from 'react-native';
 import { Modalize } from 'react-native-modalize';
 import * as Speech from 'expo-speech';
 import { Ionicons } from '@expo/vector-icons';
 
-const LocationModal = React.forwardRef(({ location, onClose }, ref) => {
+const LocationModal = React.forwardRef(({ location }, ref) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [currentWordIndex, setCurrentWordIndex] = useState(-1); // Tracks the highlighted word
+  const scrollViewRef = useRef(null); // For auto-scrolling to the highlighted text
 
   useEffect(() => {
     if (location) {
       startSpeech();
     }
+    return () => {
+      Speech.stop(); // Clean up on unmount
+    };
   }, [location]);
 
   const startSpeech = () => {
     if (location?.description) {
+      const words = location.description.split(' ');
+      let wordIndex = 0;
+
       Speech.speak(location.description, {
         language: 'en',
         pitch: 1.0,
         rate: 1.0,
-        onDone: () => setIsSpeaking(false),
-        onStopped: () => setIsSpeaking(false),
+        onStart: () => {
+          setIsSpeaking(true);
+          setCurrentWordIndex(0); // Start with the first word
+        },
+        onBoundary: (event) => {
+          // This works better on iOS; Android support is limited
+          if (event.charIndex) {
+            const spokenText = location.description.substring(0, event.charIndex);
+            const spokenWords = spokenText.split(' ').length - 1;
+            setCurrentWordIndex(spokenWords);
+            scrollToHighlightedWord();
+          }
+        },
+        onDone: () => {
+          setIsSpeaking(false);
+          setCurrentWordIndex(-1); // Reset highlighting
+        },
+        onStopped: () => {
+          setIsSpeaking(false);
+          setCurrentWordIndex(-1); // Reset highlighting
+        },
       });
-      setIsSpeaking(true);
+
+      // Fallback: Approximate timing if onBoundary isn’t reliable
+      if (Platform.OS === 'android') {
+        const avgWordDuration = (location.description.length / words.length / 0.13) * 1000; // Rough estimate: 130 wpm
+        const interval = setInterval(() => {
+          if (wordIndex < words.length) {
+            setCurrentWordIndex(wordIndex);
+            scrollToHighlightedWord();
+            wordIndex++;
+          } else {
+            clearInterval(interval);
+          }
+        }, avgWordDuration / words.length); // Adjust timing per word
+
+        return () => clearInterval(interval); // Cleanup interval
+      }
     }
   };
 
   const stopSpeech = () => {
     Speech.stop();
     setIsSpeaking(false);
+    setCurrentWordIndex(-1);
   };
 
   const toggleSpeech = () => {
@@ -39,28 +82,61 @@ const LocationModal = React.forwardRef(({ location, onClose }, ref) => {
     }
   };
 
-  const handleClose = () => {
-    stopSpeech(); // Stop speech when closing
-    if (onClose) onClose(); // Notify parent component
+  const scrollToHighlightedWord = () => {
+    if (scrollViewRef.current && currentWordIndex >= 0) {
+      scrollViewRef.current.scrollTo({
+        y: currentWordIndex * 24, // Approximate line height (adjust as needed)
+        animated: true,
+      });
+    }
+  };
+
+  const renderDescription = () => {
+    if (!location?.description) return null;
+
+    const words = location.description.split(' ');
+    return words.map((word, index) => (
+      <Text
+        key={index}
+        style={[
+          styles.word,
+          currentWordIndex === index ? styles.highlightedWord : null,
+        ]}
+      >
+        {word}{' '}
+      </Text>
+    ));
   };
 
   return (
-    <Modalize
-      ref={ref}
-      snapPoint={500}
-      modalHeight={700}
-      onClosed={handleClose} // Call handleClose when modal is closed
-    >
+    <Modalize ref={ref} snapPoint={500} modalHeight={700}>
       <View style={styles.modalContent}>
+        {/* Large Image */}
         <Image source={{ uri: location?.images[0] }} style={styles.largeImage} />
+
+        {/* Title and Speech Button Row */}
         <View style={styles.titleRow}>
           <Text style={styles.modalTitle}>{location?.title}</Text>
           <TouchableOpacity onPress={toggleSpeech}>
-            <Ionicons name={isSpeaking ? "stop-circle" : "play-circle"} size={50} color="#000" />
+            <Ionicons
+              name={isSpeaking ? 'stop-circle' : 'play-circle'}
+              size={50}
+              color={isSpeaking ? '#FF4444' : '#000'}
+            />
           </TouchableOpacity>
         </View>
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          <Text style={styles.modalDescription}>{location?.description}</Text>
+
+        {/* Scrollable Content */}
+        <ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={true}
+        >
+          <View style={styles.descriptionContainer}>
+            {renderDescription()}
+          </View>
+
+          {/* Image Gallery */}
           <View style={styles.imageGallery}>
             {location?.images?.map((img, index) => (
               <Image key={index} source={{ uri: img }} style={styles.galleryImage} />
@@ -98,10 +174,19 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingBottom: 20,
   },
-  modalDescription: {
+  descriptionContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  word: {
     fontSize: 16,
     lineHeight: 24,
     color: '#444',
+  },
+  highlightedWord: {
+    backgroundColor: '#FFFF99', // Light yellow highlight
+    paddingHorizontal: 4,
+    borderRadius: 4,
   },
   imageGallery: {
     flexDirection: 'row',
