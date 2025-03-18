@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 16,
   },
-  
+
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -146,7 +146,7 @@ export const styles = StyleSheet.create({
   },
   // Style for the stop button (when tracking is active)
   stopButton: {
-    backgroundColor: '#F44336',  // Red color for stop
+    backgroundColor: '#F44336', // Red color for stop
   },
 
   floatingActionButton: {
@@ -310,5 +310,17 @@ export const styles = StyleSheet.create({
   roadStatsLegendText: {
     fontSize: 10,
     color: '#fff',
-  }
+  },
+  destinationButton: {
+    position: 'absolute',
+    bottom: 50,
+    right: 20,
+    backgroundColor: '#4CAF50',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5,
+  },
 });

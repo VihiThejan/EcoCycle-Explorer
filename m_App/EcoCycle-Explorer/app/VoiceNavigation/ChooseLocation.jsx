@@ -20,14 +20,9 @@ export default function ChooseLocation() {
   const navigation = useNavigation();
   const router = useRouter();
   const params = useLocalSearchParams();
-  const { getCordinates } = params;
   const { setDestination } = useLocation();
 
-  const [state, setState] = useState({
-    destinationCodes: {},
-  });
-
-  const { destinationCodes } = state;
+  const [destinationCodes, setDestinationCodes] = useState({});
 
   const checkValid = () => {
     if (Object.keys(destinationCodes).length === 0) {
@@ -46,13 +41,7 @@ export default function ChooseLocation() {
   };
 
   const fetchDestinationCords = (lat, lng) => {
-    setState({
-      ...state,
-      destinationCodes: {
-        latitude: lat,
-        longitude: lng,
-      },
-    });
+    setDestinationCodes({ latitude: lat, longitude: lng });
   };
 
   return (
@@ -61,10 +50,7 @@ export default function ChooseLocation() {
         style={styles.keyboardAvoidingView}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView
-          style={styles.scrollView}
-          keyboardShouldPersistTaps="handled"
-        >
+        <ScrollView style={styles.scrollView} keyboardShouldPersistTaps="handled">
           <View style={styles.innerContainer}>
             <Text style={styles.title}>Where are you headed?</Text>
             <View style={styles.inputContainer}>
@@ -73,11 +59,7 @@ export default function ChooseLocation() {
                 fetchAddress={fetchDestinationCords}
               />
             </View>
-            <CustomBtn
-              btnText="Done"
-              btnStyle={styles.doneButton}
-              onPress={onDone}
-            />
+            <CustomBtn btnText="Done" btnStyle={styles.doneButton} onPress={onDone} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -88,39 +70,53 @@ export default function ChooseLocation() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#E8F5E9',
     paddingTop: 50,
+    paddingHorizontal: 20,
   },
   keyboardAvoidingView: {
     flex: 1,
   },
   scrollView: {
-    backgroundColor: '#fff',
-    paddingHorizontal: 24,
     flex: 1,
   },
   innerContainer: {
     flex: 1,
     justifyContent: 'center',
-    paddingTop: 20,
+    alignItems: 'center',
+    paddingVertical: 30,
   },
   title: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
     marginBottom: 20,
-    color: '#333',
+    color: '#2E7D32',
     textAlign: 'center',
   },
   inputContainer: {
-    marginBottom: 40,
+    width: '100%',
+    backgroundColor: '#C8E6C9',
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 30,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 3,
   },
   doneButton: {
-    marginTop: 24,
-    backgroundColor: '#c3c3c3',
+    width: '100%',
+    backgroundColor: '#4CAF50',
     height: 50,
     borderRadius: 25,
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 5,
+  },
+  doneButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
   },
 });
