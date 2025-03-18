@@ -65,11 +65,10 @@ const findNearbyAlongRoute = (routeCoordinates, allLocations, radius = 2) => {
 };
 
 // Function to find a location within 50 meters of current position
-const findLocationWithinRange = (latitude, longitude, visitedLocations, currentActiveLocationId) => {
+const findLocationWithinRange = (latitude, longitude, visitedLocations) => {
   return locationsData.find((location) => {
     const distance = getDistance(latitude, longitude, location.latitude, location.longitude);
-    const isNewLocation = !visitedLocations.has(location.id) && location.id !== currentActiveLocationId;
-    return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
+    return distance < 0.05 && !visitedLocations.has(location.id); // 0.05 km = 50 meters
   });
 };
 
@@ -95,7 +94,6 @@ const VoiceNavigation = () => {
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
   const [nearbyLocations, setNearbyLocations] = useState([]);
-  const [currentActiveLocationId, setCurrentActiveLocationId] = useState(null); // Track the active location
   const watchSubscription = useRef(null);
 
   const { curLoc, destinationCodes, coordinate } = state;
@@ -192,24 +190,7 @@ const VoiceNavigation = () => {
 
     if (!dest) return;
 
-    // Check if we've moved away from the current active location
-    if (currentActiveLocationId) {
-      const activeLocation = locationsData.find(loc => loc.id === currentActiveLocationId);
-      if (activeLocation) {
-        const distanceFromActive = getDistance(
-          latitude,
-          longitude,
-          activeLocation.latitude,
-          activeLocation.longitude
-        );
-        if (distanceFromActive > 0.05) { // Moved more than 50 meters away
-          setCurrentActiveLocationId(null);
-          console.log('Moved away from active location:', currentActiveLocationId);
-        }
-      }
-    }
-
-    const matchedLocation = findLocationWithinRange(latitude, longitude, visitedLocations, currentActiveLocationId);
+    const matchedLocation = findLocationWithinRange(latitude, longitude, visitedLocations);
     if (matchedLocation) {
       console.log('Matched location:', matchedLocation);
       setCurrentLocationInfo(matchedLocation);
@@ -220,7 +201,6 @@ const VoiceNavigation = () => {
         console.log('Visited locations:', Array.from(newVisited));
         return newVisited;
       });
-      setCurrentActiveLocationId(matchedLocation.id); // Set as active
     }
   };
 
@@ -273,7 +253,6 @@ const VoiceNavigation = () => {
     }));
     setNearbyLocations([]);
     setVisitedLocations(new Set());
-    setCurrentActiveLocationId(null); // Reset active location
   };
 
   return (
