@@ -14,38 +14,45 @@ import UserModel from '../Models/UserModel.js'
 export const generateTokenHandler = expressAsyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
-  const user = await UserModel.findOne({ email });
+  try {
+    const user = await UserModel.findOne({ email });
 
-  if (user) {
-    if (user.isVerifiedUser == false) {
-      return res.status(400)
-        .send({ message: 'Please Verify your account first' });
+    if (!user) {
+      return res.status(400).json({ message: 'Invalid email or password' });
     }
 
-    if (bcrypt.compareSync(password, user.password)) {
-      return res.send({
-        token: generateToken(user),
-        user: {
-          _id: user._id,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          mobile: user.mobile,
-          profile_pic: user.profile_pic
-        }
-      });
-    } else {
-      res.status(400).send({ message: 'Invalid username or password' });
+    if (user.isVerifiedUser === false) {
+      return res.status(400).json({ message: 'Please verify your account first' });
     }
-  } else {
-    res.status(400).send({ message: 'Invalid username or password' });
+
+    const isPasswordMatch = await bcrypt.compare(password, user.password);
+    if (!isPasswordMatch) {
+      return res.status(400).json({ message: 'Invalid email or password' });
+    }
+
+    // Generate JWT token
+    const token = generateToken(user);
+
+    return res.status(200).json({
+      token,
+      user: {
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        mobile: user.mobile,
+        profile_pic: user.profile_pic
+      }
+    });
+  } catch (error) {
+    console.error('Login error:', error);
+    return res.status(500).json({ message: 'Server error during login' });
   }
 });
 
-
-//Register  User
+//Register User
 export const registerUserHandler = expressAsyncHandler(async(req,res) => {
-    const { firstName,middleName, lastName, mobile, email, password } = req.body;
+    const { firstName, middleName, lastName, mobile, email, password } = req.body;
 
     try{
       const secret = speakeasy.generateSecret();
@@ -103,58 +110,77 @@ export const registerUserHandler = expressAsyncHandler(async(req,res) => {
     }
 });
 
-export const sendOtpForVerification = async(req,res) => {
+export const sendOtpForVerification = expressAsyncHandler(async(req,res) => {
   const { email, otp } = req.body;
   
-  const user = await UserModel.findOne({ email: email });
+  try {
+    const user = await UserModel.findOne({ email: email });
+    
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
 
-  var tokenValidates = speakeasy.totp.verify({
-    secret: user.twoFactorAuthSecret,
-    encoding: 'base32',
-    token: otp,
-    step: 60,
-    window: 1,
-  });
-  
-  if (tokenValidates) {
+    var tokenValidates = speakeasy.totp.verify({
+      secret: user.twoFactorAuthSecret,
+      encoding: 'base32',
+      token: otp,
+      step: 60,
+      window: 1,
+    });
+    
+    if (tokenValidates) {
+      const filter = { email: email };
+
+      const updateDoc = {
+        $set: {
+          isVerifiedUser: true,
+        },
+      };
+
+      await UserModel.updateOne(filter, updateDoc);
+
+      res.status(200).send({ message: 'SUCCESS' });
+    } else {
+      res.status(400).send({ message: 'Otp code expired or invalid! ' });
+    }
+  } catch (error) {
+    console.error('OTP verification error:', error);
+    return res.status(500).json({ message: 'Server error during OTP verification' });
+  }
+});
+
+export const resendOtpForVerification = expressAsyncHandler(async(req,res) => {
+  const { email } = req.body;
+
+  try {
+    const user = await UserModel.findOne({ email });
+    
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const secret = speakeasy.generateSecret();
+
+    const token = speakeasy.totp({
+      secret: secret.base32,
+      encoding: 'base32',
+      step: 60,
+    });
+
     const filter = { email: email };
 
     const updateDoc = {
       $set: {
-        isVerifiedUser: true,
+        twoFactorAuthSecret: secret.base32,
       },
     };
 
     await UserModel.updateOne(filter, updateDoc);
 
-    res.status(200).send({ message: 'SUCCESS' });
-  } else {
-    res.status(400).send({ message: 'Otp code expired or invalid! ' });
+    await sendEmail(email, 'EcoCycle | OTP', `Your OTP is ${token}`);
+    return res.send({ message: 'SUCCESS' });
+  } catch (error) {
+    console.error('Resend OTP error:', error);
+    return res.status(500).json({ message: 'Server error during OTP resend' });
   }
-};
-
-export const resendOtpForVerification = async(req,res) => {
-  const { email } = req.body;
-
-  const secret = speakeasy.generateSecret();
-
-  const token = speakeasy.totp({
-    secret: secret.base32,
-    encoding: 'base32',
-    step: 60,
-  });
-
-  const filter = { email: email };
-
-  const updateDoc = {
-    $set: {
-      twoFactorAuthSecret: secret.base32,
-    },
-  };
-
-  await UserModel.updateOne(filter, updateDoc);
-
-  await sendEmail(email, 'EcoCycle | OTP', `Your OTP is ${token}`);
-  return res.send({ message: 'SUCCESS' });
-};
-// new one
+});

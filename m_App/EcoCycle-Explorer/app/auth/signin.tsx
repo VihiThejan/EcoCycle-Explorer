@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, TextInput, TouchableOpacity, ActivityIndicator, Alert, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,9 +7,11 @@ import { ThemedView } from '@/components/ThemedView';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
 import { styles } from '@/styles/authStyles';
+import { AuthContext } from '../_layout';
 
 export default function SignIn() {
   const router = useRouter();
+  const { setIsAuthenticated } = useContext(AuthContext);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -24,7 +26,8 @@ export default function SignIn() {
 
     setLoading(true);
     try {
-      const response = await fetch('http://178.128.27.126/auth/login', {
+      // Use your local IP address instead of localhost when testing with Expo Go on a physical device
+      const response = await fetch('http://192.168.114.175:4000/api/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -49,7 +52,10 @@ export default function SignIn() {
         name: `${data.user.firstName} ${data.user.lastName}`,
       }));
 
-      // Navigate to home screen
+      // Update authentication state
+      setIsAuthenticated(true);
+      
+      // Explicitly navigate to the tabs/index page
       router.replace('/(tabs)');
     } catch (error : any) {
       Alert.alert('Error', error.message || 'Failed to sign in');
@@ -118,7 +124,7 @@ export default function SignIn() {
 
         <View style={styles.switchAuthContainer}>
           <ThemedText>Don't have an account? </ThemedText>
-          <TouchableOpacity onPress={() => router.push('signup' as any)}>
+          <TouchableOpacity onPress={() => router.push('/auth/signup')}>
             <ThemedText style={styles.switchAuthText}>Sign Up</ThemedText>
           </TouchableOpacity>
         </View>

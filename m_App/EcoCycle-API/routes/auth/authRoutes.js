@@ -5,15 +5,17 @@ import validateToken from '../../middleware/validateTokenHandler.js';
 
 const router = express.Router();
 
-router.post('/token', generateTokenHandler);
+// User authentication routes
 router.post('/login', generateTokenHandler);
 router.post('/register', registerUserHandler); 
 router.post('/verify-otp', sendOtpForVerification);
 router.post('/resend-otp', resendOtpForVerification);
+
+// Staff authentication routes
 router.post('/staffregister', signUp);
 router.post('/stafflogin', signIn);
 
-// Add a token validation route
+// Token validation route - still needed for API calls after login
 router.post('/validate-token', validateToken, (req, res) => {
   res.status(200).json({ 
     valid: true, 

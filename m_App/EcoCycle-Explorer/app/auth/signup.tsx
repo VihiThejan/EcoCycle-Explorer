@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, TextInput, TouchableOpacity, ActivityIndicator, Alert, Image, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemedView } from '@/components/ThemedView';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
@@ -20,6 +21,18 @@ export default function SignUp() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [otp, setOtp] = useState('');
   const [showOtpInput, setShowOtpInput] = useState(false);
+
+  // Check if user is already authenticated
+  useEffect(() => {
+    const checkAuth = async () => {
+      const userData = await AsyncStorage.getItem('user');
+      if (userData) {
+        router.replace('/(tabs)');
+      }
+    };
+    
+    checkAuth();
+  }, []);
 
   const validateForm = () => {
     if (!firstName || !lastName || !email || !mobile || !password || !confirmPassword) {
@@ -52,7 +65,8 @@ export default function SignUp() {
 
     setLoading(true);
     try {
-      const response = await fetch('http://178.128.27.126/auth/register', {
+      // Use your local IP address instead of localhost when testing with Expo Go on a physical device
+      const response = await fetch('http://192.168.114.175:4000/api/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -93,7 +107,7 @@ export default function SignUp() {
 
     setLoading(true);
     try {
-      const response = await fetch('http://178.128.27.126/auth/verify-otp', {
+      const response = await fetch('http://192.168.114.175:4000/api/auth/verify-otp', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -110,8 +124,16 @@ export default function SignUp() {
         throw new Error(data.message || 'Failed to verify OTP');
       }
 
-      Alert.alert('Success', 'Account verified successfully. Please sign in.');
-      router.replace('signin' as any);
+      Alert.alert(
+        'Success', 
+        'Account verified successfully. Please sign in.',
+        [
+          {
+            text: 'OK',
+            onPress: () => router.replace('/auth/signin')
+          }
+        ]
+      );
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to verify OTP');
     } finally {
@@ -270,7 +292,7 @@ export default function SignUp() {
           {!showOtpInput && (
             <View style={styles.switchAuthContainer}>
               <ThemedText>Already have an account? </ThemedText>
-              <TouchableOpacity onPress={() => router.push('signin' as any)}>
+              <TouchableOpacity onPress={() => router.push('/auth/signin')}>
                 <ThemedText style={styles.switchAuthText}>Sign In</ThemedText>
               </TouchableOpacity>
             </View>

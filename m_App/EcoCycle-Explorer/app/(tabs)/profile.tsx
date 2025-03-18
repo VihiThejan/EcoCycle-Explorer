@@ -1,11 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { View, Image, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { styles } from '@/styles/profileStyles';
+
+import { AuthContext } from '../_layout';
+
+
+
+
+
+interface AuthContextType {
+  isAuthenticated: boolean;
+  setIsAuthenticated: React.Dispatch<React.SetStateAction<boolean>>;
+}
 
 // Define types for badge data
 interface Badge {
@@ -30,6 +42,8 @@ interface UserData {
 
 export default function Profile() {
   const router = useRouter();
+  // Use type assertion to tell TypeScript what the context type is
+  const { setIsAuthenticated } = useContext(AuthContext) as AuthContextType;
   const [loading, setLoading] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userData, setUserData] = useState<UserData>({
@@ -64,19 +78,22 @@ export default function Profile() {
       "Logout",
       "Are you sure you want to logout?",
       [
-        {
-          text: "Cancel",
-          style: "cancel"
-        },
+        { text: "Cancel", style: "cancel" },
         { 
           text: "Logout", 
-          onPress: () => {
+          onPress: async () => {
             setLoading(true);
-            // Simulate logout process
-            setTimeout(() => {
-              setIsLoggedIn(false);
+            try {
+              await AsyncStorage.removeItem('user');
+              // Use the auth context
+              setIsAuthenticated(false);
+              // Router will automatically redirect to sign-in
+              router.replace('/auth/signin');
+            } catch (error) {
+              console.error('Error logging out:', error);
+            } finally {
               setLoading(false);
-            }, 1000);
+            }
           },
           style: "destructive"
         }
@@ -85,12 +102,10 @@ export default function Profile() {
   };
 
   const handleLogin = () => {
-    // Cast to any to fix TypeScript router path error
-    router.push('/login' as any);
+    router.push('/auth/signin');
   };
 
   const handleEditProfile = () => {
-    // Cast to any to fix TypeScript router path error
     router.push('/edit-profile' as any);
   };
 

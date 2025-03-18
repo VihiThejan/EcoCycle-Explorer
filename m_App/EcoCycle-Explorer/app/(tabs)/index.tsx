@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Image, ScrollView, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemedView } from '@/components/ThemedView';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
@@ -80,14 +81,6 @@ const nearbyAttractions: AttractionItem[] = [
     latitude: 6.3698,
     longitude: 81.5046,
   },
-  // {
-  //   id: '4',
-  //   name: 'Galle Fort',
-  //   distance: '12 km',
-  //   image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
-  //   latitude: 6.0269,
-  //   longitude: 80.2167,
-  // },
   {
     id: '5',
     name: 'Pinnawala Elephant Orphanage',
@@ -105,8 +98,30 @@ export default function Home() {
   const [userName, setUserName] = useState('Traveler');
 
   useEffect(() => {
-    // Here you would fetch user data and weather information
-    // For now, we'll use mock data
+    // Check if user is logged in
+    const checkAuth = async () => {
+      try {
+        const userData = await AsyncStorage.getItem('user');
+        if (!userData) {
+          // If no user data, redirect to signin
+          router.replace('/auth/signin');
+          return;
+        }
+        
+        // Parse user data to get name
+        const user = JSON.parse(userData);
+        if (user.name) {
+          setUserName(user.name);
+        }
+      } catch (error) {
+        console.error('Error checking auth:', error);
+        router.replace('/auth/signin');
+      }
+    };
+    
+    checkAuth();
+    
+    // Load other data
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -189,15 +204,15 @@ export default function Home() {
 
         {/* Quick Actions */}
         <View style={styles.quickActions}>
-        <TouchableOpacity 
-  style={styles.actionButton}
-  onPress={() => router.push('/(tabs)/routes/PreferanceScreen' as any)} // Navigate to the new tab view
->
-  <View style={[styles.actionIcon, { backgroundColor: '#FF9800' }]}>
-    <Ionicons name="heart" size={24} color="#fff" />
-  </View>
-  <ThemedText style={styles.actionText}>Find Routes You Love</ThemedText>
-</TouchableOpacity>
+          <TouchableOpacity 
+            style={styles.actionButton}
+            onPress={() => router.push('/(tabs)/routes/PreferanceScreen' as any)}
+          >
+            <View style={[styles.actionIcon, { backgroundColor: '#FF9800' }]}>
+              <Ionicons name="heart" size={24} color="#fff" />
+            </View>
+            <ThemedText style={styles.actionText}>Find Routes You Love</ThemedText>
+          </TouchableOpacity>
           <TouchableOpacity 
             style={styles.actionButton}
             onPress={() => router.push('/VoiceNavigation' as any)}
