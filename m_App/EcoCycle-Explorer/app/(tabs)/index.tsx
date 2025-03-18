@@ -33,7 +33,7 @@ const featuredRoutes: RouteItem[] = [
     name: 'Colombo Coastal Ride',
     distance: '12 km',
     difficulty: 'Easy',
-    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    image: '../../assets/images/image1.png',
     description: "Scenic coastal ride along Colombo's beautiful beaches and landmarks."
   },
   {
@@ -41,7 +41,7 @@ const featuredRoutes: RouteItem[] = [
     name: 'Kandy Hill Country',
     distance: '25 km',
     difficulty: 'Moderate',
-    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    image: '../../assets/images/image2.png',
     description: 'Explore the lush green hills and tea plantations around Kandy.'
   },
   {

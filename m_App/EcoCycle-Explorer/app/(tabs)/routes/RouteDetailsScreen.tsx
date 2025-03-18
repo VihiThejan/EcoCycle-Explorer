@@ -74,10 +74,17 @@ const RouteDetailsScreen = () => {
   const [weatherData, setWeatherData] = useState<any>(null);
   const [forecastData, setForecastData] = useState<any[]>([]);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const [trafficData, setTrafficData] = useState({
+    congestion: "Low",          // Default congestion level
+    duration: "Unknown",        // Default duration
+    bestTimeToStart: "7:00 AM", // Default best time to start
+  });
 
   // OpenWeather API key (replace with your own)
   const API_KEY = "2a6a6470635eba7b2b7c94cb528ee610";
   const BASE_URL = "https://api.openweathermap.org/data/2.5";
+  const GOOGLE_MAPS_API_KEY = "AIzaSyAOeL-fUON761cUmmht44wZNFARhVozfe0";
+  const GOOGLE_DIRECTIONS_URL = "https://maps.googleapis.com/maps/api/directions/json"; // Google Directions API endpoint
 
   // Fetch weather data when component mounts or route changes
   useEffect(() => {
@@ -85,6 +92,14 @@ const RouteDetailsScreen = () => {
       const cities = route.mainCitiesCovered.split(",").map(city => city.trim());
       fetchWeatherData(cities[0]); // Using first city 
       fetchForecastData(cities[0]);
+      const updateTrafficData = async () => {
+        const startCity = cities[0];              // Origin city for traffic data
+        const endCity = cities[cities.length - 1]; // Destination city for traffic data
+        await fetchTrafficData(startCity, endCity); // Fetch real-time traffic data
+        
+      
+      };
+      updateTrafficData();
     }
   }, [route?.mainCitiesCovered]);
 
@@ -125,6 +140,112 @@ const RouteDetailsScreen = () => {
       setForecastData([]);
     }
   };
+
+  // Fetch traffic data from Google Maps Directions API
+  // Fetch traffic data from Google Maps Directions API
+const fetchTrafficData = async (origin: string, destination: string) => {
+  try {
+    console.log("Fetching traffic data for origin:", origin, "destination:", destination); // Debug log
+    // Construct API URL with origin, destination, current time, and bicycling mode
+    let url = `${GOOGLE_DIRECTIONS_URL}?origin=${encodeURIComponent(origin)},Sri Lanka&destination=${encodeURIComponent(destination)},Sri Lanka&departure_time=now&traffic_model=best_guess&mode=bicycling&key=${GOOGLE_MAPS_API_KEY}`;
+    let response = await axios.get(url);
+
+    if (response.data.status === "OK") {
+      const routeLeg = response.data.routes[0].legs[0]; // First route, first leg
+      const duration = routeLeg.duration.text;          // Duration without traffic
+      const durationInTraffic = routeLeg.duration_in_traffic?.text || duration; // Duration with traffic
+
+      // Calculate congestion level based on duration differences
+      const durationSeconds = routeLeg.duration.value;
+      const durationInTrafficSeconds = routeLeg.duration_in_traffic?.value || durationSeconds;
+      let congestion = "Low";
+      if (durationInTrafficSeconds > durationSeconds * 1.5) {
+        congestion = "High";
+      } else if (durationInTrafficSeconds > durationSeconds * 1.2) {
+        congestion = "Medium";
+      }
+
+      // Update traffic data state with fetched values
+      setTrafficData({
+        congestion,
+        duration: durationInTraffic,
+        bestTimeToStart: "7:00 AM",
+      });
+    } else if (response.data.status === "ZERO_RESULTS") {
+      console.warn("No bicycling route found, trying driving mode...");
+      // Fallback to driving mode if bicycling fails
+      url = `${GOOGLE_DIRECTIONS_URL}?origin=${encodeURIComponent(origin)},Sri Lanka&destination=${encodeURIComponent(destination)},Sri Lanka&departure_time=now&traffic_model=best_guess&mode=driving&key=${GOOGLE_MAPS_API_KEY}`;
+      response = await axios.get(url);
+
+      if (response.data.status === "OK") {
+        const routeLeg = response.data.routes[0].legs[0];
+        const duration = routeLeg.duration.text;
+        const durationInTraffic = routeLeg.duration_in_traffic?.text || duration;
+        const durationSeconds = routeLeg.duration.value;
+        const durationInTrafficSeconds = routeLeg.duration_in_traffic?.value || durationSeconds;
+        let congestion = "Low";
+        if (durationInTrafficSeconds > durationSeconds * 1.5) {
+          congestion = "High";
+        } else if (durationInTrafficSeconds > durationSeconds * 1.2) {
+          congestion = "Medium";
+        }
+
+        setTrafficData({
+          congestion,
+          duration: durationInTraffic,
+          bestTimeToStart: "7:00 AM",
+        });
+      } else {
+        console.error("Google API Error (driving mode):", response.data.status);
+        setTrafficData({
+          congestion: details?.trafficInfo?.congestion || "Low",
+          duration: details?.trafficInfo?.duration || "Unknown",
+          bestTimeToStart: "7:00 AM",
+        });
+      }
+    } else {
+      console.error("Google API Error:", response.data.status);
+      setTrafficData({
+        congestion: details?.trafficInfo?.congestion || "Low",
+        duration: details?.trafficInfo?.duration || "Unknown",
+        bestTimeToStart: "7:00 AM",
+      });
+    }
+  } catch (error) {
+    console.error("Error fetching traffic data:", error);
+    setTrafficData({
+      congestion: details?.trafficInfo?.congestion || "Low",
+      duration: details?.trafficInfo?.duration || "Unknown",
+      bestTimeToStart: "7:00 AM",
+    });
+  }
+};
+
+  // Optional: Calculate the best departure time by checking future durations
+  const findBestTimeToStart = async (origin: string, destination: string) => {
+    const now = Math.floor(Date.now() / 1000); // Current time in seconds since epoch
+    const timesToCheck = [0, 3600, 7200, 10800]; // Check now, +1h, +2h, +3h
+    let bestTime = "7:00 AM"; // Default fallback
+    let shortestDuration = Infinity; // Track shortest duration found
+
+    for (const offset of timesToCheck) {
+      const departureTime = now + offset; // Future departure time in seconds
+      const url = `${GOOGLE_DIRECTIONS_URL}?origin=${origin},Sri Lanka&destination=${destination},Sri Lanka&departure_time=${departureTime}&traffic_model=best_guess&mode=bicycling&key=${GOOGLE_MAPS_API_KEY}`;
+      const response = await axios.get(url);
+
+      if (response.data.status === "OK") {
+        const durationInTraffic = response.data.routes[0].legs[0].duration_in_traffic.value; // Duration in seconds
+        if (durationInTraffic < shortestDuration) {
+          shortestDuration = durationInTraffic; // Update shortest duration
+          bestTime = new Date(departureTime * 1000).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }); // Convert to readable time (e.g., "08:30 AM")
+        }
+      }
+    }
+    return bestTime; // Return the best time found
+  };
   
   const headerHeight = scrollY.interpolate({
     inputRange: [0, HEADER_SCROLL_DISTANCE],
@@ -152,12 +273,12 @@ const RouteDetailsScreen = () => {
 
   
 
-  // Traffic data from details or defaults
-  const trafficData = {
-    congestion: details?.trafficInfo?.congestion || "Low",
-    duration: details?.trafficInfo?.duration || "Unknown",
-    bestTimeToStart: "7:00 AM",
-  };
+  // // Traffic data from details or defaults
+  // const trafficData = {
+  //   congestion: details?.trafficInfo?.congestion || "Low",
+  //   duration: details?.trafficInfo?.duration || "Unknown",
+  //   bestTimeToStart: "7:00 AM",
+  // };
 
   const shareRoute = async () => {
     try {
