@@ -4,7 +4,7 @@ import { Modalize } from 'react-native-modalize';
 import * as Speech from 'expo-speech';
 import { Ionicons } from '@expo/vector-icons';
 
-const LocationModal = React.forwardRef(({ location }, ref) => {
+const LocationModal = React.forwardRef(({ location, onClose }, ref) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   useEffect(() => {
@@ -39,25 +39,28 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
     }
   };
 
-  return (
-    <Modalize ref={ref} snapPoint={500} modalHeight={700}>
-      <View style={styles.modalContent}>
-        {/* Large Image */}
-        <Image source={{ uri: location?.images[0] }} style={styles.largeImage} />
+  const handleClose = () => {
+    stopSpeech(); // Stop speech when closing
+    if (onClose) onClose(); // Notify parent component
+  };
 
-        {/* Title and Speech Button Row */}
+  return (
+    <Modalize
+      ref={ref}
+      snapPoint={500}
+      modalHeight={700}
+      onClosed={handleClose} // Call handleClose when modal is closed
+    >
+      <View style={styles.modalContent}>
+        <Image source={{ uri: location?.images[0] }} style={styles.largeImage} />
         <View style={styles.titleRow}>
           <Text style={styles.modalTitle}>{location?.title}</Text>
           <TouchableOpacity onPress={toggleSpeech}>
             <Ionicons name={isSpeaking ? "stop-circle" : "play-circle"} size={50} color="#000" />
           </TouchableOpacity>
         </View>
-
-        {/* Scrollable Content */}
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <Text style={styles.modalDescription}>{location?.description}</Text>
-
-          {/* Image Gallery */}
           <View style={styles.imageGallery}>
             {location?.images?.map((img, index) => (
               <Image key={index} source={{ uri: img }} style={styles.galleryImage} />
@@ -83,7 +86,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    flex: 1, // Ensures text doesn't overlap button
+    flex: 1,
   },
   largeImage: {
     width: '100%',

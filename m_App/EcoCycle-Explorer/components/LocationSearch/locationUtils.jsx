@@ -13,7 +13,7 @@ export const getCurrentLocation = async () => {
 
 export const startWatchingLocation = async (callback) => {
   return await Location.watchPositionAsync(
-    { accuracy: Location.Accuracy.High, timeInterval: 5000, distanceInterval: 0 },
+    { accuracy: Location.Accuracy.High, timeInterval: 10000, distanceInterval: 50 },
     (location) => callback(location.coords.latitude, location.coords.longitude)
   );
 };
@@ -26,9 +26,16 @@ export const findNearbyLocations = (curLoc, destination, maxDistance = 2000) => 
   });
 };
 
+// export const checkLocationMatch = (latitude, longitude, visitedLocations) => {
+//   return locationsData.find((location) => {
+//     const distance = getDistance({ latitude, longitude }, { latitude: location.latitude, longitude: location.longitude });
+//     return distance < 50 && !visitedLocations.has(location.id);
+//   });
+// };
+
 export const checkLocationMatch = (latitude, longitude, visitedLocations) => {
   return locationsData.find((location) => {
     const distance = getDistance({ latitude, longitude }, { latitude: location.latitude, longitude: location.longitude });
-    return distance < 50 && !visitedLocations.has(location.id);
+    return distance < 1 && !visitedLocations.has(location.id);
   });
 };
