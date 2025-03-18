@@ -293,16 +293,29 @@ const fetchTrafficData = async (origin: string, destination: string) => {
     }
   };
 
+  // const openInMaps = () => {
+  //   if (route && route.mainCitiesCovered) {
+  //     const cities = route.mainCitiesCovered.split(",").map(city => city.trim());
+  //     const startCity = cities[0];
+  //     const endCity = cities[cities.length - 1];
+      
+  //     const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${startCity}, Sri Lanka&destination=${endCity}, Sri Lanka&travelmode=bicycling`;
+
+  //     Linking.openURL(mapUrl).catch(() => {
+  //       alert("Could not open maps application");
+  //     });
+  //   } else {
+  //     alert("Route information not available");
+  //   }
+  // };
+
   const openInMaps = () => {
     if (route && route.mainCitiesCovered) {
-      const cities = route.mainCitiesCovered.split(",").map(city => city.trim());
-      const startCity = cities[0];
-      const endCity = cities[cities.length - 1];
-      
-      const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${startCity}, Sri Lanka&destination=${endCity}, Sri Lanka&travelmode=bicycling`;
-
-      Linking.openURL(mapUrl).catch(() => {
-        alert("Could not open maps application");
+      router.push({
+        pathname: '/VoiceNavigation', // Adjust the pathname based on your routing setup
+        params: {
+          routeData: JSON.stringify(route), // Pass the entire route object
+        },
       });
     } else {
       alert("Route information not available");

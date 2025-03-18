@@ -10,7 +10,7 @@ import {
 import MapView, { AnimatedRegion, Marker } from 'react-native-maps';
 import MapViewDirections from 'react-native-maps-directions';
 import * as Location from 'expo-location';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
 import { useLocation } from '@/components/LocationSearch/LocationContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,7 +22,6 @@ import {
   getCurrentLocation,
   startWatchingLocation,
   findNearbyLocations,
-  checkLocationMatch,
 } from '@/components/LocationSearch/locationUtils';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 
@@ -31,13 +30,59 @@ const ASPECT_RATIO = screen.width / screen.height;
 const LATITUDE_DELTA = 0.04;
 const LONGITUDE_DELTA = LATITUDE_DELTA * ASPECT_RATIO;
 
+// Haversine formula to calculate distance between two coordinates (in kilometers)
+const getDistance = (lat1, lon1, lat2, lon2) => {
+  const R = 6371; // Earth's radius in kilometers
+  const dLat = (lat2 - lat1) * (Math.PI / 180);
+  const dLon = (lon2 - lon1) * (Math.PI / 180);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in kilometers
+};
+
+// Function to find nearby locations along the entire route
+const findNearbyAlongRoute = (routeCoordinates, allLocations, radius = 2) => {
+  const nearby = new Set();
+  
+  routeCoordinates.forEach((routePoint) => {
+    allLocations.forEach((location) => {
+      const distance = getDistance(
+        routePoint.latitude,
+        routePoint.longitude,
+        location.latitude,
+        location.longitude
+      );
+      if (distance <= radius) {
+        nearby.add(location);
+      }
+    });
+  });
+
+  return Array.from(nearby);
+};
+
+// Function to find a location within 50 meters of current position
+const findLocationWithinRange = (latitude, longitude, visitedLocations, currentActiveLocationId) => {
+  return locationsData.find((location) => {
+    const distance = getDistance(latitude, longitude, location.latitude, location.longitude);
+    const isNewLocation = !visitedLocations.has(location.id) && location.id !== currentActiveLocationId;
+    return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
+  });
+};
+
 const VoiceNavigation = () => {
   const { setDestination, destination } = useLocation();
+  const params = useLocalSearchParams();
+  const router = useRouter();
+  const mapRef = useRef();
+  const markerRef = useRef();
+  const modalizeRef = useRef(null);
+
   const [state, setState] = useState({
-    curLoc: {
-      latitude: 6.906109046691409,
-      longitude: 79.96826488246904,
-    },
+    curLoc: { latitude: 6.906109046691409, longitude: 79.96826488246904 },
     destinationCodes: { latitude: 0, longitude: 0 },
     coordinate: new AnimatedRegion({
       latitude: 6.906109046691409,
@@ -50,116 +95,132 @@ const VoiceNavigation = () => {
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
   const [nearbyLocations, setNearbyLocations] = useState([]);
-  const router = useRouter();
-  const mapRef = useRef();
-  const markerRef = useRef();
-  const modalizeRef = useRef(null);
-
-  const { curLoc, destinationCodes, coordinate } = state;
+  const [currentActiveLocationId, setCurrentActiveLocationId] = useState(null); // Track the active location
   const watchSubscription = useRef(null);
 
-  // useEffect(() => {
-  //   requestLocationPermission().then((granted) => {
-  //     if (granted) {
-  //       startWatchingLocation(updateLocation, checkLocationMatch);
-  //     } else {
-  //       console.log('Permission denied');
-  //     }
-  //   });
-  // }, []);
+  const { curLoc, destinationCodes, coordinate } = state;
 
-  // useEffect(() => {
-  //   const initLocation = async () => {
-  //     if (await requestLocationPermission()) {
-  //       const location = await getCurrentLocation();
-  //       updateLocation(location.coords.latitude, location.coords.longitude);
-  //       watchSubscription.current = await startWatchingLocation(updateLocation);
-  //     }
-  //   };
+  // Geocoding function to convert place names to coordinates
+  const geocodeLocation = async (locationName) => {
+    try {
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
+          locationName + ', Sri Lanka'
+        )}&key=${GOOGLE_MAP_KEY}`
+      );
+      const data = await response.json();
+      if (data.results.length > 0) {
+        const { lat, lng } = data.results[0].geometry.location;
+        return { latitude: lat, longitude: lng };
+      } else {
+        throw new Error('Location not found');
+      }
+    } catch (error) {
+      console.error('Geocoding error:', error);
+      showError('Could not find location');
+      return null;
+    }
+  };
 
-  //   initLocation();
-  // }, []);
+  // Handle route data from RouteDetailsScreen
+  useEffect(() => {
+    const fetchRouteCoordinates = async () => {
+      if (params.routeData) {
+        try {
+          const route = JSON.parse(params.routeData);
+          if (route.mainCitiesCovered) {
+            const cities = route.mainCitiesCovered.split(',').map(city => city.trim());
+            const startCity = cities[0];
+            const endCity = cities[cities.length - 1];
 
-  // const updateLocation = (latitude, longitude) => {
-  //   setState((prevState) => ({
-  //     ...prevState,
-  //     curLoc: { latitude, longitude },
-  //   }));
-  //   animate(latitude, longitude);
-  // };
+            const startCoords = await geocodeLocation(startCity);
+            const endCoords = await geocodeLocation(endCity);
 
-  // const updateLocation = (latitude, longitude) => {
-  //   setState((prevState) => ({
-  //     ...prevState,
-  //     curLoc: { latitude, longitude },
-  //   }));
-  //   animate(latitude, longitude);
-  //   const matchedLocation = checkLocationMatch(
-  //     latitude,
-  //     longitude,
-  //     visitedLocations
-  //   );
-  //   if (matchedLocation) {
-  //     setCurrentLocationInfo(matchedLocation);
-  //       modalizeRef.current?.open();
-  //     setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
-  //   }
-  // };
+            if (startCoords && endCoords) {
+              setState((prevState) => ({
+                ...prevState,
+                curLoc: startCoords,
+                destinationCodes: endCoords,
+              }));
+              setDestination(endCoords);
+            }
+          }
+        } catch (error) {
+          console.error('Error parsing route data or fetching coordinates:', error);
+          showError('Failed to load route');
+        }
+      }
+    };
 
+    fetchRouteCoordinates();
+  }, [params.routeData]);
+
+  // Initialize live location tracking
   useEffect(() => {
     const initLocation = async () => {
       if (await requestLocationPermission()) {
         const location = await getCurrentLocation();
-        updateLocation(
-          location.coords.latitude,
-          location.coords.longitude,
-          destination
-        );
-        watchSubscription.current = await startWatchingLocation((lat, lon) =>
-          updateLocation(lat, lon, destination)
-        );
+        console.log('Initial location:', location.coords);
+        if (!params.routeData) {
+          updateLocation(location.coords.latitude, location.coords.longitude, destination);
+          setNearbyLocations(findNearbyLocations(location.coords, destination));
+        }
+        watchSubscription.current = await startWatchingLocation((lat, lon) => {
+          console.log('Location update:', { lat, lon });
+          updateLocation(lat, lon, destination);
+        });
+      } else {
+        console.error('Location permission denied');
       }
     };
 
     initLocation();
-  }, [destination]); // Ensure it re-subscribes when destination changes
 
-  // const updateLocation = (latitude, longitude) => {
-  //   setState((prevState) => ({
-  //     ...prevState,
-  //     curLoc: { latitude, longitude },
-  //   }));
-  //   animate(latitude, longitude);
+    return () => {
+      if (watchSubscription.current) {
+        watchSubscription.current.remove();
+      }
+    };
+  }, [destination]);
 
-  //   if (!destination) return; // Ensure modal only opens if a destination is selected
-
-  //   const matchedLocation = checkLocationMatch(latitude, longitude, visitedLocations, destination);
-  //   if (matchedLocation) {
-  //     setCurrentLocationInfo(matchedLocation);
-  //     modalizeRef.current?.open();
-  //     setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
-  //   }
-  // };
-
-  const updateLocation = (latitude, longitude, destination) => {
+  const updateLocation = (latitude, longitude, dest) => {
     setState((prevState) => ({
       ...prevState,
       curLoc: { latitude, longitude },
     }));
     animate(latitude, longitude);
 
-    if (!destination) return; // Ensure modal only opens if a destination is selected
+    if (!dest) return;
 
-    const matchedLocation = checkLocationMatch(
-      latitude,
-      longitude,
-      visitedLocations,
-      destination
-    );
+    // Check if we've moved away from the current active location
+    if (currentActiveLocationId) {
+      const activeLocation = locationsData.find(loc => loc.id === currentActiveLocationId);
+      if (activeLocation) {
+        const distanceFromActive = getDistance(
+          latitude,
+          longitude,
+          activeLocation.latitude,
+          activeLocation.longitude
+        );
+        if (distanceFromActive > 0.05) { // Moved more than 50 meters away
+          setCurrentActiveLocationId(null);
+          console.log('Moved away from active location:', currentActiveLocationId);
+        }
+      }
+    }
+
+    const matchedLocation = findLocationWithinRange(latitude, longitude, visitedLocations, currentActiveLocationId);
     if (matchedLocation) {
+      console.log('Matched location:', matchedLocation);
       setCurrentLocationInfo(matchedLocation);
       modalizeRef.current?.open();
-      setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
+      setVisitedLocations((prev) => {
+        const newVisited = new Set(prev);
+        newVisited.add(matchedLocation.id);
+        console.log('Visited locations:', Array.from(newVisited));
+        return newVisited;
+      });
+      setCurrentActiveLocationId(matchedLocation.id); // Set as active
     }
   };
 
@@ -168,7 +229,7 @@ const VoiceNavigation = () => {
     if (Platform.OS === 'android' && markerRef.current) {
       markerRef.current.animateMarkerToCoordinate(newCoordinate, 7000);
     } else {
-      state.coordinate.timing(newCoordinate).start();
+      coordinate.timing(newCoordinate).start();
     }
   };
 
@@ -183,20 +244,8 @@ const VoiceNavigation = () => {
     setDestination(data.destinationCodes);
   };
 
-  // useEffect(() => {
-  //   if (destination) {
-  //     setState((prevState) => ({
-  //       ...prevState,
-  //       destinationCodes: {
-  //         latitude: destination.latitude,
-  //         longitude: destination.longitude,
-  //       },
-  //     }));
-  //   }
-  // }, [destination]);
-
   useEffect(() => {
-    if (destination) {
+    if (destination && !params.routeData) {
       setState((prevState) => ({
         ...prevState,
         destinationCodes: destination,
@@ -205,11 +254,11 @@ const VoiceNavigation = () => {
     }
   }, [destination]);
 
-  const focusCurrentLocation = (latitude, longitude) => {
+  const focusCurrentLocation = () => {
     if (mapRef.current) {
       mapRef.current.animateToRegion({
-        latitude,
-        longitude,
+        latitude: state.curLoc.latitude,
+        longitude: state.curLoc.longitude,
         latitudeDelta: LATITUDE_DELTA,
         longitudeDelta: LONGITUDE_DELTA,
       });
@@ -217,14 +266,15 @@ const VoiceNavigation = () => {
   };
 
   const clearDestination = () => {
-    setDestination(null); // Reset the destination in the context
+    setDestination(null);
     setState((prevState) => ({
       ...prevState,
-      destinationCodes: { latitude: 0, longitude: 0 }, // Reset destination coordinates
+      destinationCodes: { latitude: 0, longitude: 0 },
     }));
-    setNearbyLocations([]); // Clear nearby locations
+    setNearbyLocations([]);
+    setVisitedLocations(new Set());
+    setCurrentActiveLocationId(null); // Reset active location
   };
-  
 
   return (
     <View style={styles.container}>
@@ -238,7 +288,6 @@ const VoiceNavigation = () => {
         }}
       >
         <Marker.Animated ref={markerRef} coordinate={state.curLoc} />
-
         {state.destinationCodes.latitude !== 0 && (
           <>
             <Marker coordinate={state.destinationCodes} />
@@ -250,7 +299,10 @@ const VoiceNavigation = () => {
               strokeColor="#3498db"
               optimizeWaypoints={true}
               onReady={(result) => {
-                mapRef.current.fitToCoordinates(result.coordinates, {
+                const routeCoordinates = result.coordinates;
+                const nearby = findNearbyAlongRoute(routeCoordinates, locationsData);
+                setNearbyLocations(nearby);
+                mapRef.current.fitToCoordinates(routeCoordinates, {
                   edgePadding: { right: 30, bottom: 300, left: 30, top: 100 },
                 });
               }}
@@ -260,13 +312,13 @@ const VoiceNavigation = () => {
         {nearbyLocations.map((location) => (
           <Marker
             key={location.id}
-            coordinate={{
-              latitude: location.latitude,
-              longitude: location.longitude,
-            }}
+            coordinate={{ latitude: location.latitude, longitude: location.longitude }}
             title={location.title}
             description={location.description}
-            onPress={() => modalizeRef.current?.open()}
+            onPress={() => {
+              setCurrentLocationInfo(location);
+              modalizeRef.current?.open();
+            }}
             pinColor="blue"
           />
         ))}
@@ -274,9 +326,7 @@ const VoiceNavigation = () => {
 
       <TouchableOpacity
         style={styles.centerButton}
-        onPress={() =>
-          focusCurrentLocation(state.curLoc.latitude, state.curLoc.longitude)
-        }
+        onPress={focusCurrentLocation}
       >
         <Ionicons name="locate" size={24} color="#fff" />
       </TouchableOpacity>
@@ -288,29 +338,25 @@ const VoiceNavigation = () => {
         <Ionicons name="navigate" size={24} color="#fff" />
       </TouchableOpacity>
 
-      {destination &&
-      <TouchableOpacity
-        style={styles.openModalButton}
-        onPress={() => {
-          if (destination) {
-            modalizeRef.current?.open();
-          } else {
-            showError('Please select a destination first.');
-          }
-        }}
-      >
-        <Ionicons name="information-circle" size={24} color="#fff" />
-      </TouchableOpacity>}
+      {destination && (
+        <TouchableOpacity
+          style={styles.openModalButton}
+          onPress={() => {
+            if (destination) {
+              modalizeRef.current?.open();
+            } else {
+              showError('Please select a destination first.');
+            }
+          }}
+        >
+          <Ionicons name="information-circle" size={24} color="#fff" />
+        </TouchableOpacity>
+      )}
 
-      <TouchableOpacity
-      style={styles.clearButton}
-      onPress={clearDestination}
-    >
-      <Ionicons name="close-circle" size={24} color="#fff" />
-      <Text style={styles.clearButtonText}>Clear</Text>
-    </TouchableOpacity>
-
-
+      <TouchableOpacity style={styles.clearButton} onPress={clearDestination}>
+        <Ionicons name="close-circle" size={24} color="#fff" />
+        <Text style={styles.clearButtonText}>Clear</Text>
+      </TouchableOpacity>
 
       <LocationModal ref={modalizeRef} location={currentLocationInfo} />
     </View>
@@ -372,7 +418,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginLeft: 5,
     fontSize: 16,
-  }
+  },
 });
 
 export default VoiceNavigation;
