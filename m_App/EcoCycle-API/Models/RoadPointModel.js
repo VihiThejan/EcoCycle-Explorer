@@ -11,6 +11,15 @@ const roadPointSchema = new mongoose.Schema({
       required: true
     }
   },
+  timestamp: {
+    type: Date,
+    default: Date.now
+  },
+  
+  updated_at: {
+    type: Date,
+    default: Date.now
+  },
   Smooth_Asphalt: {
     type: Number,
     default: 0

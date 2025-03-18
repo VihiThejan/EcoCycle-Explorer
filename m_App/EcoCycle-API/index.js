@@ -83,6 +83,14 @@ app.get('/api/alive', (req, res) => {
   res.status(200).json({ message: 'Server is alive!' });
 });
 
+// Add a navigation health check endpoint
+app.get('/api/navigation/status', (req, res) => {
+  res.status(200).json({ 
+    status: 'online',
+    message: 'Navigation services are operational'
+  });
+});
+
 // Database connection
 const PORT = process.env.PORT || 5000;
 
