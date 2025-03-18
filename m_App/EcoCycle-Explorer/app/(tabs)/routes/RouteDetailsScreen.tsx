@@ -1,4 +1,5 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import axios from "axios";
 import {
   StyleSheet,
   View,
@@ -70,8 +71,61 @@ const RouteDetailsScreen = () => {
   }
 
   const [favorite, setFavorite] = useState<boolean>(false);
+  const [weatherData, setWeatherData] = useState<any>(null);
+  const [forecastData, setForecastData] = useState<any[]>([]);
   const scrollY = useRef(new Animated.Value(0)).current;
 
+  // OpenWeather API key (replace with your own)
+  const API_KEY = "2a6a6470635eba7b2b7c94cb528ee610";
+  const BASE_URL = "https://api.openweathermap.org/data/2.5";
+
+  // Fetch weather data when component mounts or route changes
+  useEffect(() => {
+    if (route?.mainCitiesCovered) {
+      const cities = route.mainCitiesCovered.split(",").map(city => city.trim());
+      fetchWeatherData(cities[0]); // Using first city 
+      fetchForecastData(cities[0]);
+    }
+  }, [route?.mainCitiesCovered]);
+
+  const fetchWeatherData = async (city: string) => {
+    try {
+      const response = await axios.get(
+        `${BASE_URL}/weather?q=${city},LK&appid=${API_KEY}&units=metric`
+      );
+      setWeatherData({
+        condition: response.data.weather[0].main,
+        temperature: Math.round(response.data.main.temp),
+        humidity: `${response.data.main.humidity}%`,
+        wind: `${Math.round(response.data.wind.speed * 3.6)} km/h`
+      });
+    } catch (error) {
+      console.error("Error fetching weather data:", error);
+      setWeatherData({
+        condition: "N/A",
+        temperature: "N/A",
+        humidity: "N/A",
+        wind: "N/A"
+      });
+    }
+  };
+
+  const fetchForecastData = async (city: string) => {
+    try {
+      const response = await axios.get(
+        `${BASE_URL}/forecast?q=${city},LK&appid=${API_KEY}&units=metric`
+      );
+      // Get daily forecast (taking one reading per day)
+      const dailyData = response.data.list
+        .filter((item: any, index: number) => index % 8 === 0) // Roughly every 24 hours
+        .slice(0, 7); // Limit to 7 days
+      setForecastData(dailyData);
+    } catch (error) {
+      console.error("Error fetching forecast data:", error);
+      setForecastData([]);
+    }
+  };
+  
   const headerHeight = scrollY.interpolate({
     inputRange: [0, HEADER_SCROLL_DISTANCE],
     outputRange: [HEADER_MAX_HEIGHT, HEADER_MIN_HEIGHT],
@@ -96,13 +150,7 @@ const RouteDetailsScreen = () => {
     extrapolate: "clamp",
   });
 
-  // Default weather data
-  const weatherData = {
-    condition: "Sunny",
-    temperature: 28,
-    humidity: "65%",
-    wind: "10 km/h",
-  };
+  
 
   // Traffic data from details or defaults
   const trafficData = {
@@ -337,37 +385,36 @@ const RouteDetailsScreen = () => {
         )}
 
         <View style={styles.conditionsContainer}>
+          {/* Weather Card */}
           <View style={styles.conditionCard}>
             <Text style={styles.conditionTitle}>
-              <Ionicons name="sunny-outline" size={16} color="#FFC107" />{" "}
-              Weather
+              <Ionicons name="sunny-outline" size={16} color="#FFC107" /> Current Weather
             </Text>
-            <View style={styles.conditionDetails}>
-              <View style={styles.conditionItem}>
-                <Text style={styles.conditionLabel}>Condition</Text>
-                <Text style={styles.conditionValue}>
-                  {weatherData.condition}
-                </Text>
+            {weatherData ? (
+              <View style={styles.conditionDetails}>
+                <View style={styles.conditionItem}>
+                  <Text style={styles.conditionLabel}>Condition</Text>
+                  <Text style={styles.conditionValue}>{weatherData.condition}</Text>
+                </View>
+                <View style={styles.conditionItem}>
+                  <Text style={styles.conditionLabel}>Temperature</Text>
+                  <Text style={styles.conditionValue}>{weatherData.temperature}°C</Text>
+                </View>
+                <View style={styles.conditionItem}>
+                  <Text style={styles.conditionLabel}>Humidity</Text>
+                  <Text style={styles.conditionValue}>{weatherData.humidity}</Text>
+                </View>
+                <View style={styles.conditionItem}>
+                  <Text style={styles.conditionLabel}>Wind</Text>
+                  <Text style={styles.conditionValue}>{weatherData.wind}</Text>
+                </View>
               </View>
-              <View style={styles.conditionItem}>
-                <Text style={styles.conditionLabel}>Temperature</Text>
-                <Text style={styles.conditionValue}>
-                  {weatherData.temperature}°C
-                </Text>
-              </View>
-              <View style={styles.conditionItem}>
-                <Text style={styles.conditionLabel}>Humidity</Text>
-                <Text style={styles.conditionValue}>
-                  {weatherData.humidity}
-                </Text>
-              </View>
-              <View style={styles.conditionItem}>
-                <Text style={styles.conditionLabel}>Wind</Text>
-                <Text style={styles.conditionValue}>{weatherData.wind}</Text>
-              </View>
-            </View>
+            ) : (
+              <Text style={styles.loadingText}>Loading weather data...</Text>
+            )}
           </View>
 
+          {/* Traffic Card */}
           <View style={styles.conditionCard}>
             <Text style={styles.conditionTitle}>
               <Ionicons name="car-outline" size={16} color="#2196F3" /> Traffic
@@ -375,24 +422,48 @@ const RouteDetailsScreen = () => {
             <View style={styles.conditionDetails}>
               <View style={styles.conditionItem}>
                 <Text style={styles.conditionLabel}>Congestion</Text>
-                <Text style={styles.conditionValue}>
-                  {trafficData.congestion}
-                </Text>
+                <Text style={styles.conditionValue}>{trafficData.congestion}</Text>
               </View>
               <View style={styles.conditionItem}>
                 <Text style={styles.conditionLabel}>Duration</Text>
-                <Text style={styles.conditionValue}>
-                  {trafficData.duration}
-                </Text>
+                <Text style={styles.conditionValue}>{trafficData.duration}</Text>
               </View>
               <View style={styles.conditionItem}>
                 <Text style={styles.conditionLabel}>Best Time</Text>
-                <Text style={styles.conditionValue}>
-                  {trafficData.bestTimeToStart}
-                </Text>
+                <Text style={styles.conditionValue}>{trafficData.bestTimeToStart}</Text>
               </View>
             </View>
           </View>
+        </View>
+
+        {/* 7-Day Forecast Section */}
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>7-Day Forecast</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            {forecastData.map((day, index) => (
+              <View key={index} style={styles.forecastDay}>
+                <Text style={styles.forecastDate}>
+                  {new Date(day.dt * 1000).toLocaleDateString("en-US", { weekday: "short" })}
+                </Text>
+                <Ionicons
+                  name={
+                    day.weather[0].main === "Clear"
+                      ? "sunny-outline"
+                      : day.weather[0].main === "Clouds"
+                      ? "cloudy-outline"
+                      : day.weather[0].main === "Rain"
+                      ? "rainy-outline"
+                      : "partly-sunny-outline"
+                  }
+                  size={24}
+                  color="#FFC107"
+                />
+                <Text style={styles.forecastTemp}>
+                  {Math.round(day.main.temp)}°C
+                </Text>
+              </View>
+            ))}
+          </ScrollView>
         </View>
 
         <View style={styles.sectionContainer}>
@@ -485,13 +556,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#121212",
   },
   backButtonFloating: {
-    position: 'absolute',
+    position: "absolute",
     top: 45,
     left: 15,
     zIndex: 10,
     padding: 8,
     borderRadius: 20,
-    backgroundColor: 'rgba(30, 30, 30, 0.7)',
+    backgroundColor: "rgba(30, 30, 30, 0.7)",
   },
   errorContainer: {
     flex: 1,
@@ -819,6 +890,40 @@ const styles = StyleSheet.create({
   },
   bottomSpacer: {
     height: 30,
+  },
+  forecastContainer: {
+    marginTop: 15,
+  },
+  forecastTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 10,
+  },
+  forecastDay: {
+    alignItems: "center",
+    marginRight: 15,
+    backgroundColor: "#2E2E2E",
+    padding: 10,
+    borderRadius: 8,
+    width: 80,
+  },
+  forecastDate: {
+    fontSize: 12,
+    color: "#AAAAAA",
+    marginBottom: 5,
+  },
+  forecastTemp: {
+    fontSize: 14,
+    color: "#FFFFFF",
+    fontWeight: "bold",
+    marginTop: 5,
+  },
+  loadingText: {
+    color: "#AAAAAA",
+    fontSize: 14,
+    textAlign: "center",
+    padding: 10,
   },
 });
 
