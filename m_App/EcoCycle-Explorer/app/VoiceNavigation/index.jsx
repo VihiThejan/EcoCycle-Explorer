@@ -16,16 +16,15 @@ import { useLocation } from '@/components/LocationSearch/LocationContext';
 import { Ionicons } from '@expo/vector-icons';
 import { Modalize } from 'react-native-modalize';
 import LocationModal from '@/components/LocationSearch/LocationModal';
-import axios from 'axios';
 import {
   requestLocationPermission,
   getCurrentLocation,
   startWatchingLocation,
   findNearbyLocations,
-  findLocationWithinRange,
-  checkLocationMatch,
 } from '@/components/LocationSearch/locationUtils';
 import { showError } from '@/components/LocationSearch/HelperFunction';
+
+const OPEN_WEATHER_API_KEY = '2a6a6470635eba7b2b7c94cb528ee610';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
@@ -66,7 +65,7 @@ const findNearbyAlongRoute = (routeCoordinates, allLocations, radius = 2) => {
 };
 
 const VoiceNavigation = () => {
-  const { setDestination, destination } = useLocation();
+  const { setDestination, destination, locationsData } = useLocation();
   const params = useLocalSearchParams();
   const router = useRouter();
   const mapRef = useRef();
@@ -85,46 +84,55 @@ const VoiceNavigation = () => {
     }),
   });
 
-  const [locations, setLocations] = useState([]);
+  const [weatherData, setWeatherData] = useState(null);
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
   const [nearbyLocations, setNearbyLocations] = useState([]);
   const [currentActiveLocationId, setCurrentActiveLocationId] = useState(null);
   const [routeMode, setRouteMode] = useState('BICYCLING');
   const [isTracking, setIsTracking] = useState(false);
-  const [isLoading, setIsLoading] = useState(true); // Add loading state
   const watchSubscription = useRef(null);
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
-  // Fetch locations from backend on mount
-  useEffect(() => {
-    const fetchLocations = async () => {
-      try {
-        const response = await axios.get('http://178.128.27.126/api/locations');
-        const data = response.data;
-        const formattedLocations = Array.isArray(data)
-          ? data.map(loc => ({
-              _id: loc._id || loc.id, // Use _id from MongoDB, fallback to id if _id is missing
-              latitude: loc.latitude,
-              longitude: loc.longitude,
-              title: loc.title || 'Unnamed Location',
-              description: loc.description || 'No description',
-              images: loc.images || [], // Handle images from sample output
-            }))
-          : [];
-        setLocations(formattedLocations);
-      } catch (error) {
-        console.error('Error fetching locations:', error);
-        showError('Failed to load locations');
-      } finally {
-        setIsLoading(false); // Set loading to false regardless of success or failure
-      }
-    };
-    fetchLocations();
-  }, []);
+  // Find a location within 50 meters of current position
+  const findLocationWithinRange = (
+    latitude,
+    longitude,
+    visitedLocations,
+    currentActiveLocationId
+  ) => {
+    return locationsData.find((location) => {
+      const distance = getDistance(
+        latitude,
+        longitude,
+        location.latitude,
+        location.longitude
+      );
+      const isNewLocation =
+        !visitedLocations.has(location.id) &&
+        location.id !== currentActiveLocationId;
+      return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
+    });
+  };
 
-  // Geocoding function
+  const fetchWeatherData = async (latitude, longitude) => {
+    try {
+      const response = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${OPEN_WEATHER_API_KEY}&units=metric`
+      );
+      const data = await response.json();
+      setWeatherData({
+        temperature: data.main.temp,
+        description: data.weather[0].description,
+        icon: data.weather[0].icon,
+      });
+    } catch (error) {
+      console.error('Weather fetch error:', error);
+      showError('Could not fetch weather data');
+    }
+  };
+
   const geocodeLocation = async (locationName) => {
     try {
       const response = await fetch(
@@ -168,6 +176,7 @@ const VoiceNavigation = () => {
                 routeStart: startCoords,
               }));
               setDestination(endCoords);
+              fetchWeatherData(startCoords.latitude, startCoords.longitude);
               mapRef.current?.fitToCoordinates([startCoords, endCoords], {
                 edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
                 animated: true,
@@ -186,7 +195,7 @@ const VoiceNavigation = () => {
 
   // Handle destination selection
   useEffect(() => {
-    if (destination && !params.routeData && !isLoading) {
+    if (destination && !params.routeData) {
       setState((prevState) => ({
         ...prevState,
         destinationCodes: destination,
@@ -196,16 +205,13 @@ const VoiceNavigation = () => {
         edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
         animated: true,
       });
-      setNearbyLocations(findNearbyLocations(state.curLoc, destination, locations));
+      setNearbyLocations(findNearbyLocations(state.curLoc, destination, locationsData));
+      fetchWeatherData(state.curLoc.latitude, state.curLoc.longitude);
     }
-  }, [destination, isLoading]);
+  }, [destination]);
 
   // Start live tracking
   const startLiveTracking = async () => {
-    if (isLoading) {
-      showError('Please wait for locations to load');
-      return;
-    }
     if (!(await requestLocationPermission())) {
       showError('Location permission denied');
       return;
@@ -213,7 +219,11 @@ const VoiceNavigation = () => {
 
     setIsTracking(true);
     const location = await getCurrentLocation();
-    updateLocation(location.coords.latitude, location.coords.longitude, destinationCodes);
+    updateLocation(
+      location.coords.latitude,
+      location.coords.longitude,
+      destinationCodes
+    );
     mapRef.current?.animateToRegion({
       latitude: location.coords.latitude,
       longitude: location.coords.longitude,
@@ -223,6 +233,7 @@ const VoiceNavigation = () => {
 
     watchSubscription.current = await startWatchingLocation((lat, lon) => {
       updateLocation(lat, lon, destinationCodes);
+      fetchWeatherData(lat, lon);
     });
   };
 
@@ -243,10 +254,6 @@ const VoiceNavigation = () => {
 
   // Toggle tracking
   const toggleTracking = () => {
-    if (isLoading) {
-      showError('Please wait for locations to load');
-      return;
-    }
     if (isTracking) {
       stopLiveTracking();
     } else {
@@ -254,20 +261,18 @@ const VoiceNavigation = () => {
     }
   };
 
-  // Update location during tracking
   const updateLocation = (latitude, longitude, dest) => {
-    if (isLoading) return; // Prevent updates before locations are loaded
     setState((prevState) => ({
       ...prevState,
       curLoc: { latitude, longitude },
     }));
     animate(latitude, longitude);
 
-    if (!dest || locations.length === 0) return;
+    if (!dest) return;
 
     if (currentActiveLocationId) {
-      const activeLocation = locations.find(
-        (loc) => loc._id === currentActiveLocationId
+      const activeLocation = locationsData.find(
+        (loc) => loc.id === currentActiveLocationId
       );
       if (activeLocation) {
         const distanceFromActive = getDistance(
@@ -286,18 +291,16 @@ const VoiceNavigation = () => {
       latitude,
       longitude,
       visitedLocations,
-      currentActiveLocationId,
-      locations
+      currentActiveLocationId
     );
-    if (matchedLocation && !visitedLocations.has(matchedLocation._id)) {
+    if (matchedLocation) {
       setCurrentLocationInfo(matchedLocation);
       modalizeRef.current?.open();
-      setVisitedLocations((prev) => new Set(prev).add(matchedLocation._id));
-      setCurrentActiveLocationId(matchedLocation._id);
+      setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
+      setCurrentActiveLocationId(matchedLocation.id);
     }
   };
 
-  // Animate marker
   const animate = (latitude, longitude) => {
     const newCoordinate = { latitude, longitude };
     if (Platform.OS === 'android' && markerRef.current) {
@@ -320,7 +323,7 @@ const VoiceNavigation = () => {
   };
 
   const focusCurrentLocation = () => {
-    if (mapRef.current && !isLoading) {
+    if (mapRef.current) {
       mapRef.current.animateToRegion({
         latitude: curLoc.latitude,
         longitude: curLoc.longitude,
@@ -347,7 +350,7 @@ const VoiceNavigation = () => {
 
   const openModal = (event) => {
     event.persist();
-    if (!isLoading && destination) {
+    if (destination) {
       modalizeRef.current?.open();
     } else {
       showError('Please select a destination first.');
@@ -390,7 +393,7 @@ const VoiceNavigation = () => {
               optimizeWaypoints={true}
               onReady={(result) => {
                 const routeCoordinates = result.coordinates;
-                const nearby = findNearbyAlongRoute(routeCoordinates, locations);
+                const nearby = findNearbyAlongRoute(routeCoordinates, locationsData);
                 setNearbyLocations(nearby);
                 if (!isTracking) {
                   mapRef.current.fitToCoordinates(routeCoordinates, {
@@ -409,7 +412,7 @@ const VoiceNavigation = () => {
         )}
         {nearbyLocations.map((location) => (
           <Marker
-            key={location._id} // Use _id from MongoDB
+            key={location.id}
             coordinate={{ latitude: location.latitude, longitude: location.longitude }}
             title={location.title}
             description={location.description}
@@ -422,6 +425,17 @@ const VoiceNavigation = () => {
           />
         ))}
       </MapView>
+
+      {weatherData && (
+        <View style={styles.weatherContainer}>
+          <Text style={styles.weatherText}>
+            {Math.round(weatherData.temperature)}°C - {weatherData.description}
+          </Text>
+          <Text style={styles.weatherCoordinates}>
+            Lat: {curLoc.latitude.toFixed(4)}, Lon: {curLoc.longitude.toFixed(4)}
+          </Text>
+        </View>
+      )}
 
       <TouchableOpacity style={styles.centerButton} onPress={focusCurrentLocation}>
         <Ionicons name="locate" size={24} color="#fff" />
@@ -450,7 +464,11 @@ const VoiceNavigation = () => {
           ]}
           onPress={toggleTracking}
         >
-          <Ionicons name={isTracking ? 'stop' : 'play'} size={24} color="#fff" />
+          <Ionicons
+            name={isTracking ? 'stop' : 'play'}
+            size={24}
+            color="#fff"
+          />
           <Text style={styles.toggleTrackingText}>
             {isTracking ? 'Stop Tracking' : 'Start Tracking'}
           </Text>
@@ -522,7 +540,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 50,
     left: '50%',
-    transform: [{ translateX: -75 }], // Center horizontally (half of width)
+    transform: [{ translateX: -75 }],
     width: 175,
     height: 50,
     borderRadius: 25,
@@ -537,6 +555,26 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginLeft: 5,
     fontSize: 16,
+  },
+  weatherContainer: {
+    position: 'absolute',
+    top: 40,
+    left: 10,
+    right: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    padding: 10,
+    borderRadius: 8,
+    elevation: 5,
+  },
+  weatherText: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: 'bold',
+  },
+  weatherCoordinates: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 2,
   },
 });
 
