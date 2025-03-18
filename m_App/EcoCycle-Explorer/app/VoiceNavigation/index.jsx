@@ -24,6 +24,7 @@ import {
   findNearbyLocations,
   checkLocationMatch,
 } from '@/components/LocationSearch/locationUtils';
+import { showError } from '@/components/LocationSearch/HelperFunction';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
@@ -67,17 +68,17 @@ const VoiceNavigation = () => {
   //   });
   // }, []);
 
-  useEffect(() => {
-    const initLocation = async () => {
-      if (await requestLocationPermission()) {
-        const location = await getCurrentLocation();
-        updateLocation(location.coords.latitude, location.coords.longitude);
-        watchSubscription.current = await startWatchingLocation(updateLocation);
-      }
-    };
+  // useEffect(() => {
+  //   const initLocation = async () => {
+  //     if (await requestLocationPermission()) {
+  //       const location = await getCurrentLocation();
+  //       updateLocation(location.coords.latitude, location.coords.longitude);
+  //       watchSubscription.current = await startWatchingLocation(updateLocation);
+  //     }
+  //   };
 
-    initLocation();
-  }, []);
+  //   initLocation();
+  // }, []);
 
   // const updateLocation = (latitude, longitude) => {
   //   setState((prevState) => ({
@@ -87,16 +88,73 @@ const VoiceNavigation = () => {
   //   animate(latitude, longitude);
   // };
 
-  const updateLocation = (latitude, longitude) => {
+  // const updateLocation = (latitude, longitude) => {
+  //   setState((prevState) => ({
+  //     ...prevState,
+  //     curLoc: { latitude, longitude },
+  //   }));
+  //   animate(latitude, longitude);
+  //   const matchedLocation = checkLocationMatch(
+  //     latitude,
+  //     longitude,
+  //     visitedLocations
+  //   );
+  //   if (matchedLocation) {
+  //     setCurrentLocationInfo(matchedLocation);
+  //       modalizeRef.current?.open();
+  //     setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
+  //   }
+  // };
+
+  useEffect(() => {
+    const initLocation = async () => {
+      if (await requestLocationPermission()) {
+        const location = await getCurrentLocation();
+        updateLocation(
+          location.coords.latitude,
+          location.coords.longitude,
+          destination
+        );
+        watchSubscription.current = await startWatchingLocation((lat, lon) =>
+          updateLocation(lat, lon, destination)
+        );
+      }
+    };
+
+    initLocation();
+  }, [destination]); // Ensure it re-subscribes when destination changes
+
+  // const updateLocation = (latitude, longitude) => {
+  //   setState((prevState) => ({
+  //     ...prevState,
+  //     curLoc: { latitude, longitude },
+  //   }));
+  //   animate(latitude, longitude);
+
+  //   if (!destination) return; // Ensure modal only opens if a destination is selected
+
+  //   const matchedLocation = checkLocationMatch(latitude, longitude, visitedLocations, destination);
+  //   if (matchedLocation) {
+  //     setCurrentLocationInfo(matchedLocation);
+  //     modalizeRef.current?.open();
+  //     setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
+  //   }
+  // };
+
+  const updateLocation = (latitude, longitude, destination) => {
     setState((prevState) => ({
       ...prevState,
       curLoc: { latitude, longitude },
     }));
     animate(latitude, longitude);
+
+    if (!destination) return; // Ensure modal only opens if a destination is selected
+
     const matchedLocation = checkLocationMatch(
       latitude,
       longitude,
-      visitedLocations
+      visitedLocations,
+      destination
     );
     if (matchedLocation) {
       setCurrentLocationInfo(matchedLocation);
@@ -158,6 +216,16 @@ const VoiceNavigation = () => {
     }
   };
 
+  const clearDestination = () => {
+    setDestination(null); // Reset the destination in the context
+    setState((prevState) => ({
+      ...prevState,
+      destinationCodes: { latitude: 0, longitude: 0 }, // Reset destination coordinates
+    }));
+    setNearbyLocations([]); // Clear nearby locations
+  };
+  
+
   return (
     <View style={styles.container}>
       <MapView
@@ -199,6 +267,7 @@ const VoiceNavigation = () => {
             title={location.title}
             description={location.description}
             onPress={() => modalizeRef.current?.open()}
+            pinColor="blue"
           />
         ))}
       </MapView>
@@ -219,12 +288,29 @@ const VoiceNavigation = () => {
         <Ionicons name="navigate" size={24} color="#fff" />
       </TouchableOpacity>
 
+      {destination &&
       <TouchableOpacity
         style={styles.openModalButton}
-        onPress={() => modalizeRef.current?.open()}
+        onPress={() => {
+          if (destination) {
+            modalizeRef.current?.open();
+          } else {
+            showError('Please select a destination first.');
+          }
+        }}
       >
         <Ionicons name="information-circle" size={24} color="#fff" />
-      </TouchableOpacity>
+      </TouchableOpacity>}
+
+      <TouchableOpacity
+      style={styles.clearButton}
+      onPress={clearDestination}
+    >
+      <Ionicons name="close-circle" size={24} color="#fff" />
+      <Text style={styles.clearButtonText}>Clear</Text>
+    </TouchableOpacity>
+
+
 
       <LocationModal ref={modalizeRef} location={currentLocationInfo} />
     </View>
@@ -235,7 +321,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   centerButton: {
     position: 'absolute',
-    bottom: 120,
+    bottom: 50,
     right: 20,
     backgroundColor: '#000',
     width: 50,
@@ -247,7 +333,7 @@ const styles = StyleSheet.create({
   },
   destinationButton: {
     position: 'absolute',
-    bottom: 120,
+    bottom: 50,
     left: 20,
     backgroundColor: '#000',
     width: 50,
@@ -259,7 +345,7 @@ const styles = StyleSheet.create({
   },
   openModalButton: {
     position: 'absolute',
-    bottom: 200,
+    bottom: 125,
     right: 20,
     backgroundColor: '#000',
     width: 50,
@@ -269,6 +355,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     elevation: 5,
   },
+  clearButton: {
+    position: 'absolute',
+    bottom: 125,
+    left: 20,
+    backgroundColor: '#000',
+    width: 100,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5,
+    flexDirection: 'row',
+  },
+  clearButtonText: {
+    color: '#fff',
+    marginLeft: 5,
+    fontSize: 16,
+  }
 });
 
 export default VoiceNavigation;
