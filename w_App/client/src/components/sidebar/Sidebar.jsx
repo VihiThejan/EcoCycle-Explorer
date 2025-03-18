@@ -75,15 +75,15 @@ const Sidebar = ({ open, handleDrawerClose, handleLogout }) => {
 
   const routes = [
     { text: "Dashboard", icon: <DashboardIcon />, path: "/" },
-    { text: "Route Planner", icon: <RouteIcon />, path: "/routePlanner" },
+    { text: "Route Planner", icon: <RouteIcon />, path: "/addCyclingRoute" },
     { text: "Hotel Management", icon: <HotelIcon />, path: "/hotel-management" },
     { text: "Service Management", icon: <EngineeringIcon />, path: "/service-management" },
     { text: "Destination Management", icon: <BeachAccessIcon />, path: "/destinations" },
     { text: "User Management", icon: <PersonIcon />, path: "/user-management" },
     { text: "Admin Management", icon: <AdminPanelSettingsIcon />, path: "/admin-management" },
     { text: "Staff Management", icon: <PersonIcon />, path: "/addNewStaff" },
-    { text: "Cultural Event", icon: <PersonIcon />, path: "/add-cultural-event" },
-    { text: "Cycling Route", icon: <PersonIcon />, path: "/add-cycling-route" },
+    { text: "Cultural Event", icon: <BeachAccessIcon />, path: "/add-cultural-event" },
+    
 
 
   

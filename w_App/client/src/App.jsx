@@ -11,7 +11,7 @@ import UserProfileTesting from "./pages/Profile";
 import UserManagement from "./pages/User_Management/UserManagement";
 import UserProfile from "./components/User/UserProfile/UserProfile";
 import AddDestination from "./pages/DestinationsManagement/AddDestination";
-import AddCyclingRoute from './pages/AddData/AddCyclingRoute';
+// import AddCyclingRoute from './pages/AddData/AddCyclingRoute';
 import AddCulturalEvent from './pages/AddData/AddCulturalEvent';
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -22,6 +22,7 @@ import { useAuth } from "./context/AuthContext";
 import RoutePlanner from "./pages/RoutePlanner/RoutePlanner";
 import ViewDestination from "./pages/DestinationsManagement/ViewDestination";
 import "leaflet/dist/leaflet.css";
+import AddCyclingRoute from './pages/AddCyclingRoute';
 
 
 const DrawerHeader = styled("div")(({ theme }) => ({
@@ -41,6 +42,7 @@ const App = () => {
       <Routes>
         {/* Public Route */}
         <Route path="/login" element={<SignIn />} />
+        <Route path="/addNewStaff" element={<NewStaff />} />
        
 
         {/* Protected Routes */}
@@ -73,6 +75,7 @@ const App = () => {
                     <Route path="/destinations" element={<Destinations />} />
                     <Route path="/addDestination" element={<AddDestination />} />
                     <Route path="/viewDestination/:destinationId" element={<ViewDestination />} />
+                    <Route path="/addCyclingRoute" element={<AddCyclingRoute />} />
 
                     <Route path="/add-cycling-route" element={<AddCyclingRoute />} />
         <Route path="/add-cultural-event" element={<AddCulturalEvent />} />
