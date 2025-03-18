@@ -259,10 +259,8 @@ export default function FitnessTracker() {
     const unsubscribe = onValue(heartRateRef, (snapshot) => {
       if (snapshot.exists()) {
         const latestData = Object.values(snapshot.val())[0]; 
-        console.log('Latest Heart Rate:', latestData);
         setLiveHeartRate(latestData);
       } else {
-        console.log('No data available');
         setLiveHeartRate('No data available');
       }
     });
@@ -277,9 +275,7 @@ export default function FitnessTracker() {
       if (snapshot.exists()) {
         const data = Object.values(snapshot.val()); 
         setLiveHeartRateStatus(data);
-        console.log('Measuresing status: '+ data);
       } else {
-        console.log('No data available');
         setLiveHeartRateStatus('No data available');
       }
     });
@@ -300,7 +296,6 @@ export default function FitnessTracker() {
       });
       
       const responseText = await response.text();
-      console.log('Response text:', responseText);
       
       if (!response.ok) {
         throw new Error(`Network response was not ok: ${response.status}`);
@@ -368,10 +363,7 @@ export default function FitnessTracker() {
         highHRCount = 0;
       }
     }
-
-    console.log('Live Data:', liveHealthData);
     
-
     if (highHeartRate) {
       setAbnormalDetected(true);
       setAbnormalType('High heart rate detected (>180 BPM)');
