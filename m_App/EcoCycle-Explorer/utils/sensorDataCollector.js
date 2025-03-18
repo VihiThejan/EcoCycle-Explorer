@@ -161,46 +161,64 @@ class SensorDataCollector {
   }
   
   // Predict road condition based on sensor data (random until ML model is ready)
-  predictRoadCondition(sensorReading) {
-    // Calculate acceleration magnitude
-    const accel = sensorReading.accelerometer;
-    const magnitude = Math.sqrt(
-      Math.pow(accel.x, 2) + 
-      Math.pow(accel.y, 2) + 
-      Math.pow(accel.z, 2)
-    );
-    
-    // Random road condition (simulating ML model)
-    const conditions = [
-      'Smooth Asphalt',
-      'Slightly Rough Asphalt',
-      'Gravel Road',
-      'Rough Gravel & Cobblestone',
-      'Potholes Road',
-      'Bump Road',
-      'Hazardous Roads (Severe)'
-    ];
-    
-    // For now, use a simple threshold-based approach with randomness
-    // This will be replaced by the ML model
-    let conditionIndex;
-    
-    if (magnitude < 1.0) {
-      // Mostly smooth roads
-      conditionIndex = Math.floor(Math.random() * 2); // 0-1
-    } else if (magnitude < 1.5) {
-      // Slightly rough to gravel
-      conditionIndex = 1 + Math.floor(Math.random() * 2); // 1-2
-    } else if (magnitude < 2.0) {
-      // Rough gravel to potholes
-      conditionIndex = 3 + Math.floor(Math.random() * 2); // 3-4
-    } else {
-      // Bumpy to hazardous
-      conditionIndex = 5 + Math.floor(Math.random() * 2); // 5-6
-    }
-    
-    return conditions[conditionIndex];
+  // Update the predictRoadCondition method to be more accurate
+predictRoadCondition(sensorReading) {
+  // Calculate acceleration magnitude
+  const accel = sensorReading.accelerometer;
+  const magnitude = Math.sqrt(
+    Math.pow(accel.x, 2) + 
+    Math.pow(accel.y, 2) + 
+    Math.pow(accel.z, 2)
+  );
+  
+  // Calculate gyroscope magnitude for rotation detection
+  const gyro = sensorReading.gyroscope;
+  const gyroMagnitude = Math.sqrt(
+    Math.pow(gyro.x, 2) + 
+    Math.pow(gyro.y, 2) + 
+    Math.pow(gyro.z, 2)
+  );
+  
+  // Road condition categories
+  const conditions = [
+    'Smooth Asphalt',
+    'Slightly Rough Asphalt',
+    'Gravel Road',
+    'Rough Gravel & Cobblestone',
+    'Potholes Road',
+    'Bump Road',
+    'Hazardous Roads (Severe)'
+  ];
+  
+  // More sophisticated condition determination based on both accelerometer and gyroscope
+  let conditionIndex;
+  
+  if (magnitude < 1.0 && gyroMagnitude < 0.3) {
+    // Smooth roads with minimal rotation
+    conditionIndex = 0;
+  } else if (magnitude < 1.5 && gyroMagnitude < 0.5) {
+    // Slightly rough roads
+    conditionIndex = 1;
+  } else if (magnitude < 2.0 && gyroMagnitude < 0.8) {
+    // Gravel roads
+    conditionIndex = 2;
+  } else if (magnitude < 2.5 && gyroMagnitude < 1.0) {
+    // Rough gravel
+    conditionIndex = 3;
+  } else if (magnitude < 3.0 || gyroMagnitude < 1.5) {
+    // Potholes
+    conditionIndex = 4;
+  } else if (magnitude < 4.0 || gyroMagnitude < 2.0) {
+    // Bumpy roads
+    conditionIndex = 5;
+  } else {
+    // Hazardous roads
+    conditionIndex = 6;
   }
+  
+  return conditions[conditionIndex];
+}
+
   
   // Report collected points to the server
   async reportPointsToServer() {
