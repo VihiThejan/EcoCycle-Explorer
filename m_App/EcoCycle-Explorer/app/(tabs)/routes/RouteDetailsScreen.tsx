@@ -1,4 +1,3 @@
-// pages/RouteDetailScreen.tsx
 import React, { useState, useRef } from "react";
 import {
   StyleSheet,
@@ -6,14 +5,14 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  Image,
   Animated,
   Dimensions,
   Linking,
   Share,
+  StatusBar,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { NavigationProp } from "@react-navigation/native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
 const { width } = Dimensions.get("window");
 const HEADER_MAX_HEIGHT = 250;
@@ -22,11 +21,12 @@ const HEADER_SCROLL_DISTANCE = HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT;
 
 // Type definitions
 interface Route {
-  routeName: string;
-  routeDescription: string;
-  totalDistance: number;
-  mainCitiesCovered: string;
-  terrainType: string;
+  _id?: string;
+  routeName?: string;
+  routeDescription?: string;
+  totalDistance?: number;
+  mainCitiesCovered?: string;
+  terrainType?: string;
 }
 
 interface Factor {
@@ -35,42 +35,40 @@ interface Factor {
   events?: number;
 }
 
-interface TrafficInfo {
-  congestion?: string;
-  duration?: string;
-}
-
 interface RouteDetails {
-  trafficInfo?: TrafficInfo;
+  trafficInfo?: {
+    congestion?: string;
+    duration?: string;
+  };
   factors?: Factor[];
 }
 
-interface WeatherData {
-  condition: string;
-  temperature: number;
-  humidity: string;
-  wind: string;
-}
+const RouteDetailsScreen = () => {
+  const params = useLocalSearchParams();
+  const router = useRouter();
+  
+  // Get passed data from URL params
+  const routeName = params.routeName as string || "Unnamed Route";
+  const score = params.score ? Number(params.score) : 0;
+  
+  // Parse route data and details
+  let route: Route | null = null;
+  let details: RouteDetails | null = null;
+  
+  try {
+    // Parse routeData from JSON string
+    if (params.routeData) {
+      route = JSON.parse(params.routeData as string);
+    }
+    
+    // Parse details from JSON string
+    if (params.details) {
+      details = JSON.parse(params.details as string);
+    }
+  } catch (error) {
+    console.error("Error parsing route data:", error);
+  }
 
-interface TrafficData {
-  congestion: string;
-  duration: string;
-  bestTimeToStart: string;
-}
-
-interface RouteDetailScreenProps {
-  route: {
-    params?: {
-      route: Route;
-      score: number;
-      details: RouteDetails;
-    };
-  };
-  navigation: NavigationProp<any>;
-}
-
-const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation }) => {
-  const { route: cyclingRoute, score, details } = route.params || {};
   const [favorite, setFavorite] = useState<boolean>(false);
   const scrollY = useRef(new Animated.Value(0)).current;
 
@@ -98,14 +96,16 @@ const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation
     extrapolate: "clamp",
   });
 
-  const weatherData: WeatherData = {
+  // Default weather data
+  const weatherData = {
     condition: "Sunny",
     temperature: 28,
     humidity: "65%",
     wind: "10 km/h",
   };
 
-  const trafficData: TrafficData = {
+  // Traffic data from details or defaults
+  const trafficData = {
     congestion: details?.trafficInfo?.congestion || "Low",
     duration: details?.trafficInfo?.duration || "Unknown",
     bestTimeToStart: "7:00 AM",
@@ -114,8 +114,8 @@ const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation
   const shareRoute = async () => {
     try {
       await Share.share({
-        message: cyclingRoute
-          ? `Check out this amazing cycling route: ${cyclingRoute.routeName} - ${cyclingRoute.routeDescription} - ${cyclingRoute.totalDistance}km through ${cyclingRoute.mainCitiesCovered}`
+        message: route
+          ? `Check out this amazing cycling route: ${route.routeName} - ${route.routeDescription} - ${route.totalDistance}km through ${route.mainCitiesCovered}`
           : "Check out this amazing cycling route!",
         title: "EcoCycle Sri Lanka Route",
       });
@@ -125,13 +125,14 @@ const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation
   };
 
   const openInMaps = () => {
-    if (cyclingRoute) {
-      const [startCity, endCity] = cyclingRoute.mainCitiesCovered
-        .split(",")
-        .map((city) => city.trim());
+    if (route && route.mainCitiesCovered) {
+      const cities = route.mainCitiesCovered.split(",").map(city => city.trim());
+      const startCity = cities[0];
+      const endCity = cities[cities.length - 1];
+      
       const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${startCity}, Sri Lanka&destination=${endCity}, Sri Lanka&travelmode=bicycling`;
 
-      Linking.openURL(mapUrl).catch((err) => {
+      Linking.openURL(mapUrl).catch(() => {
         alert("Could not open maps application");
       });
     } else {
@@ -139,16 +140,21 @@ const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation
     }
   };
 
-  if (!cyclingRoute) {
+  const handleBackPress = () => {
+    router.back();
+  };
+
+  if (!route) {
     return (
       <View style={styles.errorContainer}>
+        <StatusBar barStyle="light-content" />
         <Ionicons name="alert-circle-outline" size={50} color="#FF5252" />
         <Text style={styles.errorText}>Route information not available</Text>
         <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
+          style={styles.retryButton}
+          onPress={handleBackPress}
         >
-          <Text style={styles.backButtonText}>Go Back</Text>
+          <Text style={styles.retryButtonText}>Go Back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -156,6 +162,17 @@ const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation
 
   return (
     <View style={styles.container}>
+      <StatusBar barStyle="light-content" />
+      
+      {/* Back button */}
+      <TouchableOpacity 
+        style={styles.backButtonFloating}
+        onPress={handleBackPress}
+        activeOpacity={0.7}
+      >
+        <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+      </TouchableOpacity>
+
       <Animated.View style={[styles.header, { height: headerHeight }]}>
         <Animated.View
           style={[styles.headerBackground, { opacity: headerOpacity }]}
@@ -168,16 +185,16 @@ const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation
           </View>
           <View style={styles.headerContent}>
             <View style={styles.scoreCircle}>
-              <Text style={styles.scoreValue}>{score}</Text>
+              <Text style={styles.scoreValue}>{score.toFixed(1)}</Text>
               <Text style={styles.scoreLabel}>Score</Text>
             </View>
             <View style={styles.headerInfo}>
-              <Text style={styles.routeName}>{cyclingRoute.routeName}</Text>
+              <Text style={styles.routeName}>{route.routeName || routeName}</Text>
               <View style={styles.routeStats}>
                 <View style={styles.routeStat}>
                   <Ionicons name="bicycle-outline" size={16} color="#4CAF50" />
                   <Text style={styles.routeStatText}>
-                    {cyclingRoute.totalDistance} km
+                    {route.totalDistance || 0} km
                   </Text>
                 </View>
                 <View style={styles.routeStat}>
@@ -201,7 +218,7 @@ const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation
           ]}
         >
           <Text style={styles.headerTitleText} numberOfLines={1}>
-            {cyclingRoute.routeName}
+            {route.routeName || routeName}
           </Text>
         </Animated.View>
       </Animated.View>
@@ -247,23 +264,27 @@ const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation
         <View style={styles.sectionContainer}>
           <Text style={styles.sectionTitle}>Route Description</Text>
           <Text style={styles.descriptionText}>
-            {cyclingRoute.routeDescription}
+            {route.routeDescription || "No description available."}
           </Text>
 
-          <View style={styles.locationInfo}>
-            <Ionicons name="location-outline" size={16} color="#4CAF50" />
-            <Text style={styles.locationText}>
-              {cyclingRoute.mainCitiesCovered}
-            </Text>
-          </View>
+          {route.mainCitiesCovered && (
+            <View style={styles.locationInfo}>
+              <Ionicons name="location-outline" size={16} color="#4CAF50" />
+              <Text style={styles.locationText}>
+                {route.mainCitiesCovered}
+              </Text>
+            </View>
+          )}
 
-          <View style={styles.terrainInfo}>
-            <Ionicons name="map-outline" size={16} color="#4CAF50" />
-            <Text style={styles.terrainText}>{cyclingRoute.terrainType}</Text>
-          </View>
+          {route.terrainType && (
+            <View style={styles.terrainInfo}>
+              <Ionicons name="map-outline" size={16} color="#4CAF50" />
+              <Text style={styles.terrainText}>{route.terrainType}</Text>
+            </View>
+          )}
         </View>
 
-        {details && details.factors && (
+        {details && details.factors && details.factors.length > 0 && (
           <View style={styles.sectionContainer}>
             <Text style={styles.sectionTitle}>Why We Recommend This Route</Text>
 
@@ -463,6 +484,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#121212",
   },
+  backButtonFloating: {
+    position: 'absolute',
+    top: 45,
+    left: 15,
+    zIndex: 10,
+    padding: 8,
+    borderRadius: 20,
+    backgroundColor: 'rgba(30, 30, 30, 0.7)',
+  },
   errorContainer: {
     flex: 1,
     justifyContent: "center",
@@ -477,13 +507,13 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 30,
   },
-  backButton: {
+  retryButton: {
     backgroundColor: "#4CAF50",
     paddingHorizontal: 20,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: 25,
   },
-  backButtonText: {
+  retryButtonText: {
     color: "#FFFFFF",
     fontWeight: "bold",
   },
@@ -792,4 +822,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RouteDetailScreen;
+export default RouteDetailsScreen;
