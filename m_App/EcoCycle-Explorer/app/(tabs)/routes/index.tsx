@@ -11,9 +11,8 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
-import axios from "axios";
 import { NavigationProp } from "@react-navigation/native";
-
+import { useRouter } from 'expo-router';
 // Type definitions
 interface Preferences {
   terrain: string;
@@ -99,18 +98,23 @@ const PreferenceScreen: React.FC<PreferenceScreenProps> = ({ navigation }) => {
     return true;
   };
 
+
+
+  // Inside your component
+  const router = useRouter();
+  
   const handleSearch = async () => {
     if (!validatePreferences()) {
       return;
     }
-
-    navigation.navigate("Routes", {
-      screen: "ResultsMain",
+    
+    router.push({
+      pathname: '/(tabs)/routes/ResultScreen',
       params: {
         terrain: preferences.terrain,
         maxDistance: preferences.maxDistance,
         preferredWeather: preferences.preferredWeather,
-      },
+      }
     });
   };
 

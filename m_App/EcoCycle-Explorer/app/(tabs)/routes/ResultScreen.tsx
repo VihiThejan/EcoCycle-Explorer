@@ -1,4 +1,3 @@
-// pages/ResultScreen.tsx
 import React, { useState, useEffect, memo } from "react";
 import {
   StyleSheet,
@@ -10,10 +9,11 @@ import {
   Animated,
   Easing,
   Alert,
+  StatusBar,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
-import { NavigationProp } from "@react-navigation/native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
 // Type definitions
 interface Route {
@@ -41,7 +41,7 @@ interface RouteItemProps {
 interface RouteItemComponentProps {
   item: RouteItemProps;
   index: number;
-  navigation: NavigationProp<any>;
+  onPressRoute: (item: RouteItemProps) => void;
   animationDelay: number;
 }
 
@@ -51,20 +51,9 @@ interface Preferences {
   preferredWeather?: string;
 }
 
-interface ResultScreenProps {
-  route: {
-    params?: {
-      terrain: string;
-      maxDistance: number;
-      preferredWeather: string;
-    };
-  };
-  navigation: NavigationProp<any>;
-}
-
 // RouteItem Component
 const RouteItem = memo(
-  ({ item, index, navigation, animationDelay }: RouteItemComponentProps) => {
+  ({ item, index, onPressRoute, animationDelay }: RouteItemComponentProps) => {
     const { route, score, details } = item;
     const fadeAnim = new Animated.Value(0);
     const translateY = new Animated.Value(50);
@@ -101,12 +90,7 @@ const RouteItem = memo(
     };
 
     const handleRoutePress = () => {
-      navigation.navigate("Details", {
-        routeName: route?.routeName || "Unnamed Route",
-        route,
-        score,
-        details,
-      });
+      onPressRoute(item);
     };
 
     return (
@@ -193,18 +177,26 @@ const RouteItem = memo(
 );
 
 // ResultScreen Component
-const ResultScreen: React.FC<ResultScreenProps> = ({ route, navigation }) => {
+const ResultScreen = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [routes, setRoutes] = useState<RouteItemProps[]>([]);
   const [preferences, setPreferences] = useState<Preferences>({});
   const [error, setError] = useState<string | null>(null);
+  
+  // Get params using expo-router hooks
+  const params = useLocalSearchParams();
+  const router = useRouter();
+
+  // Parse params
+  const terrain = params.terrain as string;
+  const maxDistance = params.maxDistance ? Number(params.maxDistance) : undefined;
+  const preferredWeather = params.preferredWeather as string;
 
   useEffect(() => {
     const fetchRoutes = async () => {
       setLoading(true);
       try {
-        const { terrain, maxDistance, preferredWeather } = route.params || {};
-
+        // Validate params
         if (!terrain) throw new Error("Terrain is required");
         if (!maxDistance || maxDistance < 5 || maxDistance > 150)
           throw new Error("Invalid max distance. Must be between 5 and 150 km.");
@@ -263,7 +255,7 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ route, navigation }) => {
             },
             {
               text: "Back to Preferences",
-              onPress: () => navigation.navigate("Preferences"),
+              onPress: () => router.back(),
             },
           ]
         );
@@ -273,7 +265,23 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ route, navigation }) => {
     };
 
     fetchRoutes();
-  }, [route.params, navigation]);
+  }, [terrain, maxDistance, preferredWeather, router]);
+
+  const handleRoutePress = (item: RouteItemProps) => {
+    router.push({
+      pathname: "/(tabs)/routes/RouteDetailsScreen",
+      params: {
+        routeName: item.route?.routeName || "Unnamed Route",
+        routeData: JSON.stringify(item.route),
+        score: item.score,
+        details: JSON.stringify(item.details),
+      }
+    });
+  };
+
+  const handleBackPress = () => {
+    router.back();
+  };
 
   if (loading) {
     return (
@@ -292,7 +300,7 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ route, navigation }) => {
         <Text style={styles.emptySubText}>{error}</Text>
         <TouchableOpacity
           style={styles.retryButton}
-          onPress={() => navigation.navigate("Preferences")}
+          onPress={() => router.back()}
         >
           <Text style={styles.retryButtonText}>Back to Preferences</Text>
         </TouchableOpacity>
@@ -310,7 +318,7 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ route, navigation }) => {
         </Text>
         <TouchableOpacity
           style={styles.retryButton}
-          onPress={() => navigation.navigate("Preferences")}
+          onPress={() => router.back()}
         >
           <Text style={styles.retryButtonText}>Back to Preferences</Text>
         </TouchableOpacity>
@@ -320,35 +328,47 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ route, navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Recommended Routes</Text>
-        <View style={styles.preferencesChips}>
-          {preferences.terrain && (
-            <View style={styles.preferenceChip}>
-              <Ionicons name="map-outline" size={12} color="#4CAF50" />
-              <Text style={styles.preferenceText}>{preferences.terrain}</Text>
-            </View>
-          )}
-          {preferences.maxDistance && (
-            <View style={styles.preferenceChip}>
-              <Ionicons name="bicycle-outline" size={12} color="#4CAF50" />
-              <Text style={styles.preferenceText}>
-                Max {preferences.maxDistance} km
-              </Text>
-            </View>
-          )}
-          {preferences.preferredWeather && (
-            <View style={styles.preferenceChip}>
-              <Ionicons name="sunny-outline" size={12} color="#4CAF50" />
-              <Text style={styles.preferenceText}>
-                {preferences.preferredWeather}
-              </Text>
-            </View>
-          )}
+      <StatusBar barStyle="light-content" />
+      
+      {/* Header with Back Button */}
+      <View style={styles.headerContainer}>
+        <TouchableOpacity 
+          style={styles.backButton}
+          onPress={handleBackPress}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+        </TouchableOpacity>
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>Recommended Routes</Text>
+          <View style={styles.preferencesChips}>
+            {preferences.terrain && (
+              <View style={styles.preferenceChip}>
+                <Ionicons name="map-outline" size={12} color="#4CAF50" />
+                <Text style={styles.preferenceText}>{preferences.terrain}</Text>
+              </View>
+            )}
+            {preferences.maxDistance && (
+              <View style={styles.preferenceChip}>
+                <Ionicons name="bicycle-outline" size={12} color="#4CAF50" />
+                <Text style={styles.preferenceText}>
+                  Max {preferences.maxDistance} km
+                </Text>
+              </View>
+            )}
+            {preferences.preferredWeather && (
+              <View style={styles.preferenceChip}>
+                <Ionicons name="sunny-outline" size={12} color="#4CAF50" />
+                <Text style={styles.preferenceText}>
+                  {preferences.preferredWeather}
+                </Text>
+              </View>
+            )}
+          </View>
+          <Text style={styles.resultsCount}>
+            Found {routes.length} matching route{routes.length !== 1 ? "s" : ""}
+          </Text>
         </View>
-        <Text style={styles.resultsCount}>
-          Found {routes.length} matching route{routes.length !== 1 ? "s" : ""}
-        </Text>
       </View>
 
       <FlatList
@@ -360,7 +380,7 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ route, navigation }) => {
           <RouteItem
             item={item}
             index={index}
-            navigation={navigation}
+            onPressRoute={handleRoutePress}
             animationDelay={index * 100}
           />
         )}
@@ -374,11 +394,25 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ route, navigation }) => {
   );
 };
 
-// Styles remain unchanged as they are already compatible with TypeScript
+// Updated styles with back button styling
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#121212",
+  },
+  headerContainer: {
+    backgroundColor: "#121212",
+    borderBottomWidth: 1,
+    borderBottomColor: "#1E1E1E",
+  },
+  backButton: {
+    position: 'absolute',
+    top: 15,
+    left: 15,
+    zIndex: 10,
+    padding: 8,
+    borderRadius: 20,
+    backgroundColor: 'rgba(30, 30, 30, 0.7)',
   },
   loadingContainer: {
     flex: 1,
@@ -426,8 +460,7 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: "#1E1E1E",
+    paddingLeft: 50, // Make room for the back button
   },
   headerTitle: {
     fontSize: 22,
