@@ -189,6 +189,15 @@ export default function Home() {
 
         {/* Quick Actions */}
         <View style={styles.quickActions}>
+        <TouchableOpacity 
+  style={styles.actionButton}
+  onPress={() => router.push('/(tabs)/routes/PreferanceScreen' as any)} // Navigate to the new tab view
+>
+  <View style={[styles.actionIcon, { backgroundColor: '#FF9800' }]}>
+    <Ionicons name="heart" size={24} color="#fff" />
+  </View>
+  <ThemedText style={styles.actionText}>Find Routes You Love</ThemedText>
+</TouchableOpacity>
           <TouchableOpacity 
             style={styles.actionButton}
             onPress={() => router.push('/VoiceNavigation' as any)}

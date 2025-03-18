@@ -1,0 +1,795 @@
+// pages/RouteDetailScreen.tsx
+import React, { useState, useRef } from "react";
+import {
+  StyleSheet,
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  Animated,
+  Dimensions,
+  Linking,
+  Share,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { NavigationProp } from "@react-navigation/native";
+
+const { width } = Dimensions.get("window");
+const HEADER_MAX_HEIGHT = 250;
+const HEADER_MIN_HEIGHT = 90;
+const HEADER_SCROLL_DISTANCE = HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT;
+
+// Type definitions
+interface Route {
+  routeName: string;
+  routeDescription: string;
+  totalDistance: number;
+  mainCitiesCovered: string;
+  terrainType: string;
+}
+
+interface Factor {
+  factor: string;
+  points: number;
+  events?: number;
+}
+
+interface TrafficInfo {
+  congestion?: string;
+  duration?: string;
+}
+
+interface RouteDetails {
+  trafficInfo?: TrafficInfo;
+  factors?: Factor[];
+}
+
+interface WeatherData {
+  condition: string;
+  temperature: number;
+  humidity: string;
+  wind: string;
+}
+
+interface TrafficData {
+  congestion: string;
+  duration: string;
+  bestTimeToStart: string;
+}
+
+interface RouteDetailScreenProps {
+  route: {
+    params?: {
+      route: Route;
+      score: number;
+      details: RouteDetails;
+    };
+  };
+  navigation: NavigationProp<any>;
+}
+
+const RouteDetailScreen: React.FC<RouteDetailScreenProps> = ({ route, navigation }) => {
+  const { route: cyclingRoute, score, details } = route.params || {};
+  const [favorite, setFavorite] = useState<boolean>(false);
+  const scrollY = useRef(new Animated.Value(0)).current;
+
+  const headerHeight = scrollY.interpolate({
+    inputRange: [0, HEADER_SCROLL_DISTANCE],
+    outputRange: [HEADER_MAX_HEIGHT, HEADER_MIN_HEIGHT],
+    extrapolate: "clamp",
+  });
+
+  const headerOpacity = scrollY.interpolate({
+    inputRange: [0, HEADER_SCROLL_DISTANCE / 2, HEADER_SCROLL_DISTANCE],
+    outputRange: [1, 0.5, 0],
+    extrapolate: "clamp",
+  });
+
+  const titleOpacity = scrollY.interpolate({
+    inputRange: [0, HEADER_SCROLL_DISTANCE / 2, HEADER_SCROLL_DISTANCE],
+    outputRange: [0, 0.5, 1],
+    extrapolate: "clamp",
+  });
+
+  const titleTranslate = scrollY.interpolate({
+    inputRange: [0, HEADER_SCROLL_DISTANCE / 2, HEADER_SCROLL_DISTANCE],
+    outputRange: [20, 0, 0],
+    extrapolate: "clamp",
+  });
+
+  const weatherData: WeatherData = {
+    condition: "Sunny",
+    temperature: 28,
+    humidity: "65%",
+    wind: "10 km/h",
+  };
+
+  const trafficData: TrafficData = {
+    congestion: details?.trafficInfo?.congestion || "Low",
+    duration: details?.trafficInfo?.duration || "Unknown",
+    bestTimeToStart: "7:00 AM",
+  };
+
+  const shareRoute = async () => {
+    try {
+      await Share.share({
+        message: cyclingRoute
+          ? `Check out this amazing cycling route: ${cyclingRoute.routeName} - ${cyclingRoute.routeDescription} - ${cyclingRoute.totalDistance}km through ${cyclingRoute.mainCitiesCovered}`
+          : "Check out this amazing cycling route!",
+        title: "EcoCycle Sri Lanka Route",
+      });
+    } catch (error: any) {
+      alert(error.message);
+    }
+  };
+
+  const openInMaps = () => {
+    if (cyclingRoute) {
+      const [startCity, endCity] = cyclingRoute.mainCitiesCovered
+        .split(",")
+        .map((city) => city.trim());
+      const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${startCity}, Sri Lanka&destination=${endCity}, Sri Lanka&travelmode=bicycling`;
+
+      Linking.openURL(mapUrl).catch((err) => {
+        alert("Could not open maps application");
+      });
+    } else {
+      alert("Route information not available");
+    }
+  };
+
+  if (!cyclingRoute) {
+    return (
+      <View style={styles.errorContainer}>
+        <Ionicons name="alert-circle-outline" size={50} color="#FF5252" />
+        <Text style={styles.errorText}>Route information not available</Text>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Text style={styles.backButtonText}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <Animated.View style={[styles.header, { height: headerHeight }]}>
+        <Animated.View
+          style={[styles.headerBackground, { opacity: headerOpacity }]}
+        >
+          <View style={styles.imageContainer}>
+            <View style={styles.imagePlaceholder}>
+              <Ionicons name="bicycle" size={48} color="#FFFFFF" />
+            </View>
+            <View style={styles.overlay} />
+          </View>
+          <View style={styles.headerContent}>
+            <View style={styles.scoreCircle}>
+              <Text style={styles.scoreValue}>{score}</Text>
+              <Text style={styles.scoreLabel}>Score</Text>
+            </View>
+            <View style={styles.headerInfo}>
+              <Text style={styles.routeName}>{cyclingRoute.routeName}</Text>
+              <View style={styles.routeStats}>
+                <View style={styles.routeStat}>
+                  <Ionicons name="bicycle-outline" size={16} color="#4CAF50" />
+                  <Text style={styles.routeStatText}>
+                    {cyclingRoute.totalDistance} km
+                  </Text>
+                </View>
+                <View style={styles.routeStat}>
+                  <Ionicons name="time-outline" size={16} color="#4CAF50" />
+                  <Text style={styles.routeStatText}>
+                    {trafficData.duration}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        </Animated.View>
+
+        <Animated.View
+          style={[
+            styles.headerTitle,
+            {
+              opacity: titleOpacity,
+              transform: [{ translateY: titleTranslate }],
+            },
+          ]}
+        >
+          <Text style={styles.headerTitleText} numberOfLines={1}>
+            {cyclingRoute.routeName}
+          </Text>
+        </Animated.View>
+      </Animated.View>
+
+      <Animated.ScrollView
+        contentContainerStyle={styles.scrollViewContent}
+        scrollEventThrottle={16}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: false }
+        )}
+      >
+        <View style={styles.actionButtonsContainer}>
+          <TouchableOpacity style={styles.actionButton} onPress={openInMaps}>
+            <View style={[styles.actionIcon, { backgroundColor: "#4CAF50" }]}>
+              <Ionicons name="navigate-outline" size={20} color="#FFFFFF" />
+            </View>
+            <Text style={styles.actionText}>Navigate</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => setFavorite(!favorite)}
+          >
+            <View style={[styles.actionIcon, { backgroundColor: "#FF9800" }]}>
+              <Ionicons
+                name={favorite ? "heart" : "heart-outline"}
+                size={20}
+                color="#FFFFFF"
+              />
+            </View>
+            <Text style={styles.actionText}>{favorite ? "Saved" : "Save"}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.actionButton} onPress={shareRoute}>
+            <View style={[styles.actionIcon, { backgroundColor: "#2196F3" }]}>
+              <Ionicons name="share-social-outline" size={20} color="#FFFFFF" />
+            </View>
+            <Text style={styles.actionText}>Share</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>Route Description</Text>
+          <Text style={styles.descriptionText}>
+            {cyclingRoute.routeDescription}
+          </Text>
+
+          <View style={styles.locationInfo}>
+            <Ionicons name="location-outline" size={16} color="#4CAF50" />
+            <Text style={styles.locationText}>
+              {cyclingRoute.mainCitiesCovered}
+            </Text>
+          </View>
+
+          <View style={styles.terrainInfo}>
+            <Ionicons name="map-outline" size={16} color="#4CAF50" />
+            <Text style={styles.terrainText}>{cyclingRoute.terrainType}</Text>
+          </View>
+        </View>
+
+        {details && details.factors && (
+          <View style={styles.sectionContainer}>
+            <Text style={styles.sectionTitle}>Why We Recommend This Route</Text>
+
+            <View style={styles.matchFactorsContainer}>
+              {details.factors.map((factor, index) => (
+                <View key={index} style={styles.matchFactor}>
+                  <View style={styles.factorIconContainer}>
+                    <Ionicons
+                      name={
+                        factor.factor === "terrain"
+                          ? "map-outline"
+                          : factor.factor === "distance"
+                          ? "resize-outline"
+                          : factor.factor === "weather"
+                          ? "sunny-outline"
+                          : factor.factor === "cultural events"
+                          ? "color-palette-outline"
+                          : factor.factor === "low traffic"
+                          ? "car-outline"
+                          : "checkmark-circle-outline"
+                      }
+                      size={20}
+                      color="#4CAF50"
+                    />
+                  </View>
+                  <View style={styles.factorDetails}>
+                    <Text style={styles.factorName}>
+                      {factor.factor.charAt(0).toUpperCase() +
+                        factor.factor.slice(1)}
+                    </Text>
+                    <Text style={styles.factorDescription}>
+                      {factor.factor === "terrain"
+                        ? "Matches your preferred terrain type"
+                        : factor.factor === "distance"
+                        ? "Within your preferred distance range"
+                        : factor.factor === "weather"
+                        ? "Favorable weather conditions expected"
+                        : factor.factor === "cultural events"
+                        ? `${factor.events} nearby cultural events`
+                        : factor.factor === "low traffic"
+                        ? "Less traffic congestion on this route"
+                        : "Good match for your preferences"}
+                    </Text>
+                  </View>
+                  <Text style={styles.factorPoints}>+{factor.points}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
+        <View style={styles.conditionsContainer}>
+          <View style={styles.conditionCard}>
+            <Text style={styles.conditionTitle}>
+              <Ionicons name="sunny-outline" size={16} color="#FFC107" />{" "}
+              Weather
+            </Text>
+            <View style={styles.conditionDetails}>
+              <View style={styles.conditionItem}>
+                <Text style={styles.conditionLabel}>Condition</Text>
+                <Text style={styles.conditionValue}>
+                  {weatherData.condition}
+                </Text>
+              </View>
+              <View style={styles.conditionItem}>
+                <Text style={styles.conditionLabel}>Temperature</Text>
+                <Text style={styles.conditionValue}>
+                  {weatherData.temperature}°C
+                </Text>
+              </View>
+              <View style={styles.conditionItem}>
+                <Text style={styles.conditionLabel}>Humidity</Text>
+                <Text style={styles.conditionValue}>
+                  {weatherData.humidity}
+                </Text>
+              </View>
+              <View style={styles.conditionItem}>
+                <Text style={styles.conditionLabel}>Wind</Text>
+                <Text style={styles.conditionValue}>{weatherData.wind}</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.conditionCard}>
+            <Text style={styles.conditionTitle}>
+              <Ionicons name="car-outline" size={16} color="#2196F3" /> Traffic
+            </Text>
+            <View style={styles.conditionDetails}>
+              <View style={styles.conditionItem}>
+                <Text style={styles.conditionLabel}>Congestion</Text>
+                <Text style={styles.conditionValue}>
+                  {trafficData.congestion}
+                </Text>
+              </View>
+              <View style={styles.conditionItem}>
+                <Text style={styles.conditionLabel}>Duration</Text>
+                <Text style={styles.conditionValue}>
+                  {trafficData.duration}
+                </Text>
+              </View>
+              <View style={styles.conditionItem}>
+                <Text style={styles.conditionLabel}>Best Time</Text>
+                <Text style={styles.conditionValue}>
+                  {trafficData.bestTimeToStart}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>Nearby Attractions</Text>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.attractionsScroll}
+          >
+            {[1, 2, 3, 4].map((item) => (
+              <TouchableOpacity key={item} style={styles.attractionCard}>
+                <View style={styles.attractionImageContainer}>
+                  <View style={styles.attractionImagePlaceholder}>
+                    <Ionicons name="image-outline" size={24} color="#FFFFFF" />
+                  </View>
+                </View>
+                <View style={styles.attractionInfo}>
+                  <Text style={styles.attractionName}>
+                    {item === 1
+                      ? "Beach Viewpoint"
+                      : item === 2
+                      ? "Historic Temple"
+                      : item === 3
+                      ? "Local Market"
+                      : "Tea Plantation"}
+                  </Text>
+                  <Text style={styles.attractionDistance}>
+                    {Math.floor(Math.random() * 10) + 1} km away
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        <View style={styles.safetyTipsContainer}>
+          <Text style={styles.sectionTitle}>Safety Tips</Text>
+
+          <View style={styles.safetyTip}>
+            <View style={styles.safetyTipIcon}>
+              <Ionicons name="water-outline" size={20} color="#FFFFFF" />
+            </View>
+            <View style={styles.safetyTipContent}>
+              <Text style={styles.safetyTipTitle}>Stay Hydrated</Text>
+              <Text style={styles.safetyTipText}>
+                Bring enough water, especially for longer routes in hot weather
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.safetyTip}>
+            <View
+              style={[styles.safetyTipIcon, { backgroundColor: "#F44336" }]}
+            >
+              <Ionicons name="shield-outline" size={20} color="#FFFFFF" />
+            </View>
+            <View style={styles.safetyTipContent}>
+              <Text style={styles.safetyTipTitle}>Wear a Helmet</Text>
+              <Text style={styles.safetyTipText}>
+                Always wear protective gear for your safety
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.safetyTip}>
+            <View
+              style={[styles.safetyTipIcon, { backgroundColor: "#FF9800" }]}
+            >
+              <Ionicons name="sunny-outline" size={20} color="#FFFFFF" />
+            </View>
+            <View style={styles.safetyTipContent}>
+              <Text style={styles.safetyTipTitle}>Sun Protection</Text>
+              <Text style={styles.safetyTipText}>
+                Use sunscreen and consider sun-protective clothing
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.bottomSpacer} />
+      </Animated.ScrollView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#121212",
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+    backgroundColor: "#121212",
+  },
+  errorText: {
+    fontSize: 18,
+    color: "#FFFFFF",
+    textAlign: "center",
+    marginTop: 20,
+    marginBottom: 30,
+  },
+  backButton: {
+    backgroundColor: "#4CAF50",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 5,
+  },
+  backButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "bold",
+  },
+  header: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "#1E1E1E",
+    overflow: "hidden",
+    zIndex: 1,
+  },
+  headerBackground: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: "100%",
+    height: "100%",
+  },
+  imageContainer: {
+    width: "100%",
+    height: "100%",
+  },
+  imagePlaceholder: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: "#2E2E2E",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.5)",
+  },
+  headerContent: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 15,
+    flexDirection: "row",
+  },
+  scoreCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: "#4CAF50",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 15,
+  },
+  scoreValue: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+  scoreLabel: {
+    fontSize: 10,
+    color: "#FFFFFF",
+    opacity: 0.8,
+  },
+  headerInfo: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  routeName: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 5,
+  },
+  routeStats: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  routeStat: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginRight: 15,
+  },
+  routeStatText: {
+    fontSize: 14,
+    color: "#FFFFFF",
+    marginLeft: 4,
+  },
+  headerTitle: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: HEADER_MIN_HEIGHT,
+    paddingHorizontal: 15,
+    justifyContent: "center",
+  },
+  headerTitleText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+  scrollViewContent: {
+    paddingTop: HEADER_MAX_HEIGHT,
+  },
+  actionButtonsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: 15,
+    backgroundColor: "#1E1E1E",
+    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#333333",
+  },
+  actionButton: {
+    alignItems: "center",
+  },
+  actionIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 5,
+  },
+  actionText: {
+    fontSize: 12,
+    color: "#FFFFFF",
+  },
+  sectionContainer: {
+    padding: 15,
+    marginBottom: 15,
+    backgroundColor: "#1E1E1E",
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 10,
+  },
+  descriptionText: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: "#CCCCCC",
+    marginBottom: 15,
+  },
+  locationInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  locationText: {
+    fontSize: 14,
+    color: "#BBBBBB",
+    marginLeft: 8,
+  },
+  terrainInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  terrainText: {
+    fontSize: 14,
+    color: "#BBBBBB",
+    marginLeft: 8,
+  },
+  matchFactorsContainer: {
+    marginTop: 5,
+  },
+  matchFactor: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#333333",
+  },
+  factorIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(76, 175, 80, 0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 10,
+  },
+  factorDetails: {
+    flex: 1,
+  },
+  factorName: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 2,
+  },
+  factorDescription: {
+    fontSize: 12,
+    color: "#AAAAAA",
+  },
+  factorPoints: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#4CAF50",
+  },
+  conditionsContainer: {
+    flexDirection: "row",
+    marginBottom: 15,
+    paddingHorizontal: 15,
+  },
+  conditionCard: {
+    flex: 1,
+    backgroundColor: "#1E1E1E",
+    borderRadius: 10,
+    padding: 12,
+    marginHorizontal: 5,
+  },
+  conditionTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 10,
+  },
+  conditionDetails: {
+    flexDirection: "column",
+  },
+  conditionItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 5,
+  },
+  conditionLabel: {
+    fontSize: 12,
+    color: "#AAAAAA",
+  },
+  conditionValue: {
+    fontSize: 12,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+  attractionsScroll: {
+    flexDirection: "row",
+  },
+  attractionCard: {
+    width: 140,
+    marginRight: 10,
+    borderRadius: 10,
+    overflow: "hidden",
+    backgroundColor: "#2E2E2E",
+  },
+  attractionImageContainer: {
+    height: 100,
+    width: "100%",
+  },
+  attractionImagePlaceholder: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: "#333333",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  attractionInfo: {
+    padding: 10,
+  },
+  attractionName: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 4,
+  },
+  attractionDistance: {
+    fontSize: 12,
+    color: "#AAAAAA",
+  },
+  safetyTipsContainer: {
+    padding: 15,
+    backgroundColor: "#1E1E1E",
+    marginBottom: 15,
+  },
+  safetyTip: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 15,
+  },
+  safetyTipIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#4CAF50",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 15,
+  },
+  safetyTipContent: {
+    flex: 1,
+  },
+  safetyTipTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 2,
+  },
+  safetyTipText: {
+    fontSize: 14,
+    color: "#AAAAAA",
+    lineHeight: 20,
+  },
+  bottomSpacer: {
+    height: 30,
+  },
+});
+
+export default RouteDetailScreen;
