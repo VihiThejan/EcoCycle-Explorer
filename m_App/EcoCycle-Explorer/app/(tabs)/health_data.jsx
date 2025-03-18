@@ -7,6 +7,8 @@ import { Dimensions } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
+import { db } from '@/helpers/firebase';
+import { ref, query, orderByKey, limitToLast, onValue } from 'firebase/database';
 
 // Define styles similar to your profile page
 const styles = {
@@ -172,6 +174,41 @@ const styles = {
     marginLeft: 10,
     flex: 1,
   },
+  liveStatusIndicator: {
+    width: 12, 
+    height: 12, 
+    borderRadius: 6,
+    marginRight: 8
+  },
+  liveReadingValue: {
+    fontSize: 48,
+    fontWeight: 'bold',
+  },
+  liveReadingLabel: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 5
+  },
+  liveReadingMeta: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 5
+  },
+  refreshButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+    backgroundColor: Colors.light.background,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.light.tint
+  },
+  refreshButtonText: {
+    marginLeft: 8,
+    color: Colors.light.tint,
+    fontWeight: '500'
+  }
 };
 
 export default function FitnessTracker() {
@@ -180,13 +217,17 @@ export default function FitnessTracker() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [healthData, setHealthData] = useState([]);
+  const [liveHealthData, setLiveHeartRate] = useState([]);
+  const [liveHealthStatus, setLiveHeartRateStatus] = useState([]);
   const [timeframe, setTimeframe] = useState('day'); // 'hour', 'day', 'week'
   const [error, setError] = useState(null);
   const [abnormalDetected, setAbnormalDetected] = useState(false);
   const [abnormalType, setAbnormalType] = useState('');
+  
 
   const windowWidth = Dimensions.get('window').width;
-  const EMERGENCY_NUMBER = '911';
+  const EMERGENCY_NUMBER = '1990';
+  const heartRateRef = query(ref(db, 'users/U000003/heartRate'), orderByKey(), limitToLast(1));
 
   useEffect(() => {
     fetchHealthData();
@@ -197,6 +238,54 @@ export default function FitnessTracker() {
       checkForAbnormalHeartRate();
     }
   }, [healthData]);
+
+  // useEffect(() => {
+  //   const heartRateRef = ref(db, '/users/U000003/heartRateReadings'); 
+
+  //   const unsubscribe = onValue(heartRateRef, (snapshot) => {
+  //       if (snapshot.exists()) {
+  //           setLiveHeartRate(snapshot.val());
+  //       } else {
+  //           setLiveHeartRate('No data available');
+  //       }
+  //   });
+
+  //   return () => unsubscribe(); 
+  // }, []);
+
+  useEffect(() => {
+    const heartRateRef = query(ref(db, '/users/U000003/heartRateReadings'), orderByKey(), limitToLast(1));
+  
+    const unsubscribe = onValue(heartRateRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const latestData = Object.values(snapshot.val())[0]; 
+        console.log('Latest Heart Rate:', latestData);
+        setLiveHeartRate(latestData);
+      } else {
+        console.log('No data available');
+        setLiveHeartRate('No data available');
+      }
+    });
+  
+    return () => unsubscribe(); // Clean up listener on unmount
+  }, []);
+
+  useEffect(() => {
+    const heartRateRef = ref(db,'/users/U000003/status');
+  
+    const unsubscribe = onValue(heartRateRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = Object.values(snapshot.val()); 
+        setLiveHeartRateStatus(data);
+        console.log('Measuresing status: '+ data);
+      } else {
+        console.log('No data available');
+        setLiveHeartRateStatus('No data available');
+      }
+    });
+  
+    return () => unsubscribe(); // Clean up listener on unmount
+  }, []);
 
   const fetchHealthData = async () => {
     setLoading(true);
@@ -235,7 +324,6 @@ export default function FitnessTracker() {
 
   const checkForAbnormalHeartRate = () => {
     const filteredData = getFilteredData();
-    console.log(filteredData);
     
     if (filteredData.length < 2) return;
 
@@ -280,6 +368,9 @@ export default function FitnessTracker() {
         highHRCount = 0;
       }
     }
+
+    console.log('Live Data:', liveHealthData);
+    
 
     if (highHeartRate) {
       setAbnormalDetected(true);
@@ -463,7 +554,7 @@ export default function FitnessTracker() {
   const min = Math.min(...validReadings.map(item => item.bpm));
   
   return { average, max, min, validCount: validReadings.length };
-};
+  };
   
   const stats = calculateStats();
   const chartData = prepareChartData();
@@ -476,6 +567,120 @@ export default function FitnessTracker() {
       </ThemedView>
     );
   }
+
+  const LiveReadingsSection = () => {
+    // Function to determine status color
+    const getStatusColor = (status) => {
+      if (status === 'Measuring') return '#4CAF50'; // Green
+      if (status === 'Pending') return '#FFC107';   // Yellow
+      return '#757575';                             // Grey for unknown status
+    };
+  
+    // Function to determine heart rate color based on BPM value
+    const getHeartRateColor = (bpm) => {
+      if (!bpm || bpm < 30) return '#757575';      // Grey for invalid readings
+      if (bpm < 60) return '#2196F3';              // Blue for low
+      if (bpm < 100) return '#4CAF50';             // Green for normal
+      if (bpm < 140) return '#FFC107';             // Yellow for elevated
+      return '#F44336';                            // Red for high
+    };
+  
+    // Format timestamp
+    const formatTime = (timestamp) => {
+      if (!timestamp) return 'Unknown';
+      
+      // If it's a string, try to parse it
+      if (typeof timestamp === 'string') {
+        if (isNaN(parseInt(timestamp))) {
+          // It might be in date format already
+          return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        // It's a numeric string
+        timestamp = parseInt(timestamp);
+      }
+      
+      return new Date(timestamp * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    };
+  
+    return (
+      <View style={styles.section}>
+        <ThemedText type="subtitle" style={styles.sectionTitle}>Live Readings</ThemedText>
+        
+        {/* Current Status */}
+        <View style={[styles.infoItem, { marginBottom: 15 }]}>
+          <Ionicons name="pulse" size={22} color={Colors.light.tint} />
+          <View style={{ marginLeft: 10, flex: 1 }}>
+            <ThemedText style={{ fontSize: 14, color: '#666' }}>
+              CURRENT STATUS
+            </ThemedText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 5 }}>
+              <View style={{ 
+                width: 12, 
+                height: 12, 
+                borderRadius: 6, 
+                backgroundColor: getStatusColor(liveHealthStatus && liveHealthStatus.length > 0 ? liveHealthStatus[0] : ''),
+                marginRight: 8
+              }} />
+              <ThemedText style={{ fontSize: 18, fontWeight: 'bold' }}>
+                {liveHealthStatus && liveHealthStatus.length > 0 ? liveHealthStatus[0] : 'No data'}
+              </ThemedText>
+            </View>
+          </View>
+        </View>
+  
+        {/* Heart Rate Value */}
+        {liveHealthData && liveHealthData.bpm !== undefined ? (
+          <View style={[styles.statsContainer, { marginBottom: 15, padding: 20 }]}>
+            <View style={{ alignItems: 'center' }}>
+              <ThemedText style={{ fontSize: 14, color: '#666', marginBottom: 5 }}>
+                CURRENT BPM
+              </ThemedText>
+              <ThemedText style={{ 
+                paddingTop: 25,
+                fontSize: 48, 
+                fontWeight: 'bold',
+                color: getHeartRateColor(liveHealthData.bpm)
+              }}>
+                {liveHealthData.bpm}
+              </ThemedText>
+              <ThemedText style={{ fontSize: 12, color: '#666', marginTop: 5 }}>
+                Reading #{liveHealthData.readingNumber} • {formatTime(liveHealthData.timestamp)}
+              </ThemedText>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.noDataContainer}>
+            <Ionicons name="heart-outline" size={30} color="#999" />
+            <ThemedText style={[styles.noDataText, { marginTop: 10 }]}>
+              Waiting for live heart rate data...
+            </ThemedText>
+          </View>
+        )}
+        
+        {/* Refresh Button */}
+        <TouchableOpacity 
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 12,
+            backgroundColor: Colors.light.background,
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: Colors.light.tint
+          }}
+          onPress={onRefresh}
+        >
+          <Ionicons name="refresh" size={18} color={Colors.light.tint} />
+          <ThemedText style={{ marginLeft: 8, color: Colors.light.tint, fontWeight: '500' }}>
+            Refresh Data
+          </ThemedText>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+ 
+  
 
   return (
     <ThemedView style={styles.container}>
@@ -500,7 +705,9 @@ export default function FitnessTracker() {
           </ThemedText>
         </View>
 
+
         <View style={styles.contentContainer}>
+        <LiveReadingsSection />
           {/* Emergency Alert Section (Only shown when abnormal heart rate is detected) */}
           {abnormalDetected && (
             <View style={styles.emergencySection}>
