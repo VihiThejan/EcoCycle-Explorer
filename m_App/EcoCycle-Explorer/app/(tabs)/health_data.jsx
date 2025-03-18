@@ -148,40 +148,34 @@ export default function FitnessTracker() {
   }, []);
 
   const fetchHealthData = async () => {
-    // setLoading(true);
-    // setError(null);
-    // try {
-    //   // Add headers and credentials if needed
-    //   const response = await fetch(
-    //     `http://178.128.27.126/api/public/getHealthData?userId=U000003`, 
-    //     {
-    //       method: 'GET',
-    //       headers: {
-    //         'Accept': 'application/json',
-    //         'Content-Type': 'application/json',
-    //         // Add any authorization headers if needed
-    //         // 'Authorization': 'Bearer YOUR_TOKEN_HERE',
-    //       },
-    //       // Include if you need cookies/auth to be sent
-    //       // credentials: 'include',
-    //     }
-    //   );
+    setLoading(true);
+    setError(null);
+    try {      
+      const response = await fetch('http://178.128.27.126/api/public/get-health-data?userId=U000003', {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      });
       
-    //   console.log(response);
+      console.log('Response status:', response.status);
+      const responseText = await response.text();
+      console.log('Response text:', responseText);
       
-    //   if (!response.ok) {
-    //     throw new Error(`Failed to fetch health data: ${response.status}`);
-    //   }
+      if (!response.ok) {
+        throw new Error(`Network response was not ok: ${response.status}`);
+      }
       
-    //   const data = await response.json();
-    //   setHealthData(data);
-    // } catch (err) {
-    //   console.error('Error fetching health data:', err);
-    //   setError(err.message);
-    // } finally {
-    //   setLoading(false);
-    //   setRefreshing(false);
-    // }
+      const data = JSON.parse(responseText);
+      setHealthData(data);
+    } catch (err) {
+      console.error('Error details:', err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   };
 
   const onRefresh = () => {
@@ -216,6 +210,18 @@ export default function FitnessTracker() {
     });
   };
 
+  const sanitizeDataForChart = (dataArray) => {
+    if (!dataArray || !Array.isArray(dataArray)) return [];
+    
+    return dataArray.map(value => {
+      // Check if the value is a valid finite number
+      if (value === null || value === undefined || !isFinite(value)) {
+        return 0; // Or another default value like the average of your dataset
+      }
+      return value;
+    });
+  };
+
   // Prepare chart data
   const prepareChartData = () => {
     const filteredData = getFilteredData();
@@ -243,7 +249,9 @@ export default function FitnessTracker() {
         if (labels.length < 12) {
           const date = new Date(sortedData[i].date);
           labels.push(date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-          data.push(sortedData[i].bpm);
+          // Make sure bpm is a valid number
+          const bpm = sortedData[i].bpm;
+          data.push(isFinite(bpm) ? bpm : 0);
         }
       }
     } else {
@@ -261,6 +269,8 @@ export default function FitnessTracker() {
       }
     }
 
+    const sanitizedData = sanitizeDataForChart(data);
+
     return {
       labels,
       datasets: [{
@@ -273,24 +283,27 @@ export default function FitnessTracker() {
 
   // Calculate fitness stats
   const calculateStats = () => {
-    const filteredData = getFilteredData();
-    if (filteredData.length === 0) {
-      return { average: 0, max: 0, min: 0 };
-    }
-    
-    const validReadings = filteredData.filter(item => item.bpm > 30 && item.bpm < 220);
-    
-    if (validReadings.length === 0) {
-      return { average: 0, max: 0, min: 0, validCount: 0 };
-    }
-    
-    const sum = validReadings.reduce((acc, item) => acc + item.bpm, 0);
-    const average = Math.round(sum / validReadings.length);
-    const max = Math.max(...validReadings.map(item => item.bpm));
-    const min = Math.min(...validReadings.map(item => item.bpm));
-    
-    return { average, max, min, validCount: validReadings.length };
-  };
+  const filteredData = getFilteredData();
+  if (filteredData.length === 0) {
+    return { average: 0, max: 0, min: 0, validCount: 0 };
+  }
+  
+  // Make sure we filter out any non-finite values (inf, NaN, etc.)
+  const validReadings = filteredData.filter(item => 
+    item.bpm > 30 && item.bpm < 220 && isFinite(item.bpm)
+  );
+  
+  if (validReadings.length === 0) {
+    return { average: 0, max: 0, min: 0, validCount: 0 };
+  }
+  
+  const sum = validReadings.reduce((acc, item) => acc + item.bpm, 0);
+  const average = Math.round(sum / validReadings.length);
+  const max = Math.max(...validReadings.map(item => item.bpm));
+  const min = Math.min(...validReadings.map(item => item.bpm));
+  
+  return { average, max, min, validCount: validReadings.length };
+};
   
   const stats = calculateStats();
   const chartData = prepareChartData();
