@@ -15,13 +15,15 @@ import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
 import { useLocation } from '@/components/LocationSearch/LocationContext';
 import { Ionicons } from '@expo/vector-icons';
 import { Modalize } from 'react-native-modalize';
-import locationsData from '@/assets/locations.json';
 import LocationModal from '@/components/LocationSearch/LocationModal';
+import axios from 'axios';
 import {
   requestLocationPermission,
   getCurrentLocation,
   startWatchingLocation,
   findNearbyLocations,
+  findLocationWithinRange,
+  checkLocationMatch,
 } from '@/components/LocationSearch/locationUtils';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 
@@ -63,27 +65,6 @@ const findNearbyAlongRoute = (routeCoordinates, allLocations, radius = 2) => {
   return Array.from(nearby);
 };
 
-// Find a location within 50 meters of current position
-const findLocationWithinRange = (
-  latitude,
-  longitude,
-  visitedLocations,
-  currentActiveLocationId
-) => {
-  return locationsData.find((location) => {
-    const distance = getDistance(
-      latitude,
-      longitude,
-      location.latitude,
-      location.longitude
-    );
-    const isNewLocation =
-      !visitedLocations.has(location.id) &&
-      location.id !== currentActiveLocationId;
-    return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
-  });
-};
-
 const VoiceNavigation = () => {
   const { setDestination, destination } = useLocation();
   const params = useLocalSearchParams();
@@ -104,15 +85,44 @@ const VoiceNavigation = () => {
     }),
   });
 
+  const [locations, setLocations] = useState([]);
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
   const [nearbyLocations, setNearbyLocations] = useState([]);
   const [currentActiveLocationId, setCurrentActiveLocationId] = useState(null);
   const [routeMode, setRouteMode] = useState('BICYCLING');
   const [isTracking, setIsTracking] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Add loading state
   const watchSubscription = useRef(null);
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
+
+  // Fetch locations from backend on mount
+  useEffect(() => {
+    const fetchLocations = async () => {
+      try {
+        const response = await axios.get('http://178.128.27.126/api/locations');
+        const data = response.data;
+        const formattedLocations = Array.isArray(data)
+          ? data.map(loc => ({
+              _id: loc._id || loc.id, // Use _id from MongoDB, fallback to id if _id is missing
+              latitude: loc.latitude,
+              longitude: loc.longitude,
+              title: loc.title || 'Unnamed Location',
+              description: loc.description || 'No description',
+              images: loc.images || [], // Handle images from sample output
+            }))
+          : [];
+        setLocations(formattedLocations);
+      } catch (error) {
+        console.error('Error fetching locations:', error);
+        showError('Failed to load locations');
+      } finally {
+        setIsLoading(false); // Set loading to false regardless of success or failure
+      }
+    };
+    fetchLocations();
+  }, []);
 
   // Geocoding function
   const geocodeLocation = async (locationName) => {
@@ -176,7 +186,7 @@ const VoiceNavigation = () => {
 
   // Handle destination selection
   useEffect(() => {
-    if (destination && !params.routeData) {
+    if (destination && !params.routeData && !isLoading) {
       setState((prevState) => ({
         ...prevState,
         destinationCodes: destination,
@@ -186,12 +196,16 @@ const VoiceNavigation = () => {
         edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
         animated: true,
       });
-      setNearbyLocations(findNearbyLocations(state.curLoc, destination));
+      setNearbyLocations(findNearbyLocations(state.curLoc, destination, locations));
     }
-  }, [destination]);
+  }, [destination, isLoading]);
 
   // Start live tracking
   const startLiveTracking = async () => {
+    if (isLoading) {
+      showError('Please wait for locations to load');
+      return;
+    }
     if (!(await requestLocationPermission())) {
       showError('Location permission denied');
       return;
@@ -229,6 +243,10 @@ const VoiceNavigation = () => {
 
   // Toggle tracking
   const toggleTracking = () => {
+    if (isLoading) {
+      showError('Please wait for locations to load');
+      return;
+    }
     if (isTracking) {
       stopLiveTracking();
     } else {
@@ -238,17 +256,18 @@ const VoiceNavigation = () => {
 
   // Update location during tracking
   const updateLocation = (latitude, longitude, dest) => {
+    if (isLoading) return; // Prevent updates before locations are loaded
     setState((prevState) => ({
       ...prevState,
       curLoc: { latitude, longitude },
     }));
     animate(latitude, longitude);
 
-    if (!dest) return;
+    if (!dest || locations.length === 0) return;
 
     if (currentActiveLocationId) {
-      const activeLocation = locationsData.find(
-        (loc) => loc.id === currentActiveLocationId
+      const activeLocation = locations.find(
+        (loc) => loc._id === currentActiveLocationId
       );
       if (activeLocation) {
         const distanceFromActive = getDistance(
@@ -267,13 +286,14 @@ const VoiceNavigation = () => {
       latitude,
       longitude,
       visitedLocations,
-      currentActiveLocationId
+      currentActiveLocationId,
+      locations
     );
-    if (matchedLocation) {
+    if (matchedLocation && !visitedLocations.has(matchedLocation._id)) {
       setCurrentLocationInfo(matchedLocation);
       modalizeRef.current?.open();
-      setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
-      setCurrentActiveLocationId(matchedLocation.id);
+      setVisitedLocations((prev) => new Set(prev).add(matchedLocation._id));
+      setCurrentActiveLocationId(matchedLocation._id);
     }
   };
 
@@ -300,7 +320,7 @@ const VoiceNavigation = () => {
   };
 
   const focusCurrentLocation = () => {
-    if (mapRef.current) {
+    if (mapRef.current && !isLoading) {
       mapRef.current.animateToRegion({
         latitude: curLoc.latitude,
         longitude: curLoc.longitude,
@@ -327,7 +347,7 @@ const VoiceNavigation = () => {
 
   const openModal = (event) => {
     event.persist();
-    if (destination) {
+    if (!isLoading && destination) {
       modalizeRef.current?.open();
     } else {
       showError('Please select a destination first.');
@@ -370,7 +390,7 @@ const VoiceNavigation = () => {
               optimizeWaypoints={true}
               onReady={(result) => {
                 const routeCoordinates = result.coordinates;
-                const nearby = findNearbyAlongRoute(routeCoordinates, locationsData);
+                const nearby = findNearbyAlongRoute(routeCoordinates, locations);
                 setNearbyLocations(nearby);
                 if (!isTracking) {
                   mapRef.current.fitToCoordinates(routeCoordinates, {
@@ -389,7 +409,7 @@ const VoiceNavigation = () => {
         )}
         {nearbyLocations.map((location) => (
           <Marker
-            key={location.id}
+            key={location._id} // Use _id from MongoDB
             coordinate={{ latitude: location.latitude, longitude: location.longitude }}
             title={location.title}
             description={location.description}

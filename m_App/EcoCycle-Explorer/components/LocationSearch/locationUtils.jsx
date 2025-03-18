@@ -1,6 +1,5 @@
 import { getDistance } from 'geolib';
 import * as Location from 'expo-location';
-import locationsData from '@/assets/locations.json';
 
 export const requestLocationPermission = async () => {
   const { status } = await Location.requestForegroundPermissionsAsync();
@@ -18,24 +17,44 @@ export const startWatchingLocation = async (callback) => {
   );
 };
 
-export const findNearbyLocations = (curLoc, destination, maxDistance = 2000) => {
-  return locationsData.filter((location) => {
-    const fromCurrent = getDistance(curLoc, { latitude: location.latitude, longitude: location.longitude });
-    const fromDestination = getDistance(destination, { latitude: location.latitude, longitude: location.longitude });
+export const findNearbyLocations = (curLoc, destination, locations, maxDistance = 2000) => {
+  return locations.filter((location) => {
+    const fromCurrent = getDistance(
+      { latitude: curLoc.latitude, longitude: curLoc.longitude },
+      { latitude: location.latitude, longitude: location.longitude }
+    );
+    const fromDestination = getDistance(
+      { latitude: destination.latitude, longitude: destination.longitude },
+      { latitude: location.latitude, longitude: location.longitude }
+    );
     return fromCurrent <= maxDistance || fromDestination <= maxDistance;
   });
 };
 
-// export const checkLocationMatch = (latitude, longitude, visitedLocations) => {
-//   return locationsData.find((location) => {
-//     const distance = getDistance({ latitude, longitude }, { latitude: location.latitude, longitude: location.longitude });
-//     return distance < 50 && !visitedLocations.has(location.id);
-//   });
-// };
+export const findLocationWithinRange = (
+  latitude,
+  longitude,
+  visitedLocations,
+  currentActiveLocationId,
+  locations
+) => {
+  return locations.find((location) => {
+    const distance = getDistance(
+      { latitude, longitude },
+      { latitude: location.latitude, longitude: location.longitude }
+    );
+    const isNewLocation =
+      !visitedLocations.has(location._id) && location._id !== currentActiveLocationId;
+    return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
+  });
+};
 
-export const checkLocationMatch = (latitude, longitude, visitedLocations) => {
-  return locationsData.find((location) => {
-    const distance = getDistance({ latitude, longitude }, { latitude: location.latitude, longitude: location.longitude });
-    return distance < 1 && !visitedLocations.has(location.id);
+export const checkLocationMatch = (latitude, longitude, visitedLocations, locations) => {
+  return locations.find((location) => {
+    const distance = getDistance(
+      { latitude, longitude },
+      { latitude: location.latitude, longitude: location.longitude }
+    );
+    return distance < 1 && !visitedLocations.has(location._id);
   });
 };
