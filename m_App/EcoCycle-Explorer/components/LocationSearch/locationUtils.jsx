@@ -1,6 +1,6 @@
 import { getDistance } from 'geolib';
 import * as Location from 'expo-location';
-import locationsData from '@/assets/locations.json';
+// import locationsData from '@/assets/locations.json';
 
 export const requestLocationPermission = async () => {
   const { status } = await Location.requestForegroundPermissionsAsync();
@@ -18,7 +18,7 @@ export const startWatchingLocation = async (callback) => {
   );
 };
 
-export const findNearbyLocations = (curLoc, destination, maxDistance = 2000) => {
+export const findNearbyLocations = (curLoc, destination, locationsData, maxDistance = 2000) => {
   return locationsData.filter((location) => {
     const fromCurrent = getDistance(curLoc, { latitude: location.latitude, longitude: location.longitude });
     const fromDestination = getDistance(destination, { latitude: location.latitude, longitude: location.longitude });
@@ -33,7 +33,7 @@ export const findNearbyLocations = (curLoc, destination, maxDistance = 2000) => 
 //   });
 // };
 
-export const checkLocationMatch = (latitude, longitude, visitedLocations) => {
+export const checkLocationMatch = (latitude, longitude, locationsData, visitedLocations) => {
   return locationsData.find((location) => {
     const distance = getDistance({ latitude, longitude }, { latitude: location.latitude, longitude: location.longitude });
     return distance < 1 && !visitedLocations.has(location.id);

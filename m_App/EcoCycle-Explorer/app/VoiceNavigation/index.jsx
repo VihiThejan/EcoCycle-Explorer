@@ -15,7 +15,6 @@ import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
 import { useLocation } from '@/components/LocationSearch/LocationContext';
 import { Ionicons } from '@expo/vector-icons';
 import { Modalize } from 'react-native-modalize';
-import locationsData from '@/assets/locations.json';
 import LocationModal from '@/components/LocationSearch/LocationModal';
 import {
   requestLocationPermission,
@@ -24,6 +23,8 @@ import {
   findNearbyLocations,
 } from '@/components/LocationSearch/locationUtils';
 import { showError } from '@/components/LocationSearch/HelperFunction';
+
+const OPEN_WEATHER_API_KEY = '2a6a6470635eba7b2b7c94cb528ee610';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
@@ -63,29 +64,8 @@ const findNearbyAlongRoute = (routeCoordinates, allLocations, radius = 2) => {
   return Array.from(nearby);
 };
 
-// Find a location within 50 meters of current position
-const findLocationWithinRange = (
-  latitude,
-  longitude,
-  visitedLocations,
-  currentActiveLocationId
-) => {
-  return locationsData.find((location) => {
-    const distance = getDistance(
-      latitude,
-      longitude,
-      location.latitude,
-      location.longitude
-    );
-    const isNewLocation =
-      !visitedLocations.has(location.id) &&
-      location.id !== currentActiveLocationId;
-    return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
-  });
-};
-
 const VoiceNavigation = () => {
-  const { setDestination, destination } = useLocation();
+  const { setDestination, destination, locationsData } = useLocation();
   const params = useLocalSearchParams();
   const router = useRouter();
   const mapRef = useRef();
@@ -104,6 +84,7 @@ const VoiceNavigation = () => {
     }),
   });
 
+  const [weatherData, setWeatherData] = useState(null);
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
   const [nearbyLocations, setNearbyLocations] = useState([]);
@@ -114,7 +95,44 @@ const VoiceNavigation = () => {
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
-  // Geocoding function
+  // Find a location within 50 meters of current position
+  const findLocationWithinRange = (
+    latitude,
+    longitude,
+    visitedLocations,
+    currentActiveLocationId
+  ) => {
+    return locationsData.find((location) => {
+      const distance = getDistance(
+        latitude,
+        longitude,
+        location.latitude,
+        location.longitude
+      );
+      const isNewLocation =
+        !visitedLocations.has(location.id) &&
+        location.id !== currentActiveLocationId;
+      return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
+    });
+  };
+
+  const fetchWeatherData = async (latitude, longitude) => {
+    try {
+      const response = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${OPEN_WEATHER_API_KEY}&units=metric`
+      );
+      const data = await response.json();
+      setWeatherData({
+        temperature: data.main.temp,
+        description: data.weather[0].description,
+        icon: data.weather[0].icon,
+      });
+    } catch (error) {
+      console.error('Weather fetch error:', error);
+      showError('Could not fetch weather data');
+    }
+  };
+
   const geocodeLocation = async (locationName) => {
     try {
       const response = await fetch(
@@ -158,6 +176,7 @@ const VoiceNavigation = () => {
                 routeStart: startCoords,
               }));
               setDestination(endCoords);
+              fetchWeatherData(startCoords.latitude, startCoords.longitude);
               mapRef.current?.fitToCoordinates([startCoords, endCoords], {
                 edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
                 animated: true,
@@ -186,7 +205,8 @@ const VoiceNavigation = () => {
         edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
         animated: true,
       });
-      setNearbyLocations(findNearbyLocations(state.curLoc, destination));
+      setNearbyLocations(findNearbyLocations(state.curLoc, destination, locationsData));
+      fetchWeatherData(state.curLoc.latitude, state.curLoc.longitude);
     }
   }, [destination]);
 
@@ -199,7 +219,11 @@ const VoiceNavigation = () => {
 
     setIsTracking(true);
     const location = await getCurrentLocation();
-    updateLocation(location.coords.latitude, location.coords.longitude, destinationCodes);
+    updateLocation(
+      location.coords.latitude,
+      location.coords.longitude,
+      destinationCodes
+    );
     mapRef.current?.animateToRegion({
       latitude: location.coords.latitude,
       longitude: location.coords.longitude,
@@ -209,6 +233,7 @@ const VoiceNavigation = () => {
 
     watchSubscription.current = await startWatchingLocation((lat, lon) => {
       updateLocation(lat, lon, destinationCodes);
+      fetchWeatherData(lat, lon);
     });
   };
 
@@ -236,7 +261,6 @@ const VoiceNavigation = () => {
     }
   };
 
-  // Update location during tracking
   const updateLocation = (latitude, longitude, dest) => {
     setState((prevState) => ({
       ...prevState,
@@ -277,7 +301,6 @@ const VoiceNavigation = () => {
     }
   };
 
-  // Animate marker
   const animate = (latitude, longitude) => {
     const newCoordinate = { latitude, longitude };
     if (Platform.OS === 'android' && markerRef.current) {
@@ -403,6 +426,17 @@ const VoiceNavigation = () => {
         ))}
       </MapView>
 
+      {weatherData && (
+        <View style={styles.weatherContainer}>
+          <Text style={styles.weatherText}>
+            {Math.round(weatherData.temperature)}°C - {weatherData.description}
+          </Text>
+          <Text style={styles.weatherCoordinates}>
+            Lat: {curLoc.latitude.toFixed(4)}, Lon: {curLoc.longitude.toFixed(4)}
+          </Text>
+        </View>
+      )}
+
       <TouchableOpacity style={styles.centerButton} onPress={focusCurrentLocation}>
         <Ionicons name="locate" size={24} color="#fff" />
       </TouchableOpacity>
@@ -430,7 +464,11 @@ const VoiceNavigation = () => {
           ]}
           onPress={toggleTracking}
         >
-          <Ionicons name={isTracking ? 'stop' : 'play'} size={24} color="#fff" />
+          <Ionicons
+            name={isTracking ? 'stop' : 'play'}
+            size={24}
+            color="#fff"
+          />
           <Text style={styles.toggleTrackingText}>
             {isTracking ? 'Stop Tracking' : 'Start Tracking'}
           </Text>
@@ -502,7 +540,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 50,
     left: '50%',
-    transform: [{ translateX: -75 }], // Center horizontally (half of width)
+    transform: [{ translateX: -75 }],
     width: 175,
     height: 50,
     borderRadius: 25,
@@ -517,6 +555,26 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginLeft: 5,
     fontSize: 16,
+  },
+  weatherContainer: {
+    position: 'absolute',
+    top: 40,
+    left: 10,
+    right: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    padding: 10,
+    borderRadius: 8,
+    elevation: 5,
+  },
+  weatherText: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: 'bold',
+  },
+  weatherCoordinates: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 2,
   },
 });
 
