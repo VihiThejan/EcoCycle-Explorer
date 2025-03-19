@@ -23,6 +23,7 @@ import {
   findNearbyLocations,
 } from '@/components/LocationSearch/locationUtils';
 import { showError } from '@/components/LocationSearch/HelperFunction';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const OPEN_WEATHER_API_KEY = '2a6a6470635eba7b2b7c94cb528ee610';
 
@@ -65,7 +66,7 @@ const findNearbyAlongRoute = (routeCoordinates, allLocations, radius = 2) => {
 };
 
 const VoiceNavigation = () => {
-  const { setDestination, destination, locationsData } = useLocation();
+  const { setDestination, destination, locationsData, isLoading, error, refreshLocations } = useLocation();
   const params = useLocalSearchParams();
   const router = useRouter();
   const mapRef = useRef();
@@ -92,10 +93,14 @@ const VoiceNavigation = () => {
   const [routeMode, setRouteMode] = useState('BICYCLING');
   const [isTracking, setIsTracking] = useState(false);
   const watchSubscription = useRef(null);
+  const [isInitialized, setIsInitialized] = useState(false); // Add flag to prevent multiple runs
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
-  // Find a location within 50 meters of current position
+  useEffect(() => {
+    console.log("locationsData in VoiceNavigation:", locationsData.map(loc => loc.id));
+  }, [locationsData]);
+
   const findLocationWithinRange = (
     latitude,
     longitude,
@@ -115,6 +120,20 @@ const VoiceNavigation = () => {
       return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
     });
   };
+
+  // Automatically clear storage and refresh on app load (run once)
+  useEffect(() => {
+    if (!isInitialized) {
+      const initializeApp = async () => {
+        console.log('Initializing app: Clearing storage and refreshing locations...');
+        await AsyncStorage.removeItem('locations');
+        console.log('AsyncStorage cleared');
+        await refreshLocations();
+        setIsInitialized(true); // Mark as initialized to prevent re-running
+      };
+      initializeApp();
+    }
+  }, [isInitialized]); // Dependency on isInitialized to ensure it runs once
 
   const fetchWeatherData = async (latitude, longitude) => {
     try {
@@ -154,14 +173,15 @@ const VoiceNavigation = () => {
     }
   };
 
-  // Handle route data from params
   useEffect(() => {
     const fetchRouteCoordinates = async () => {
       if (params.routeData) {
         try {
           const route = JSON.parse(params.routeData);
           if (route.mainCitiesCovered) {
-            const cities = route.mainCitiesCovered.split(',').map((city) => city.trim());
+            const cities = route.mainCitiesCovered
+              .split(',')
+              .map((city) => city.trim());
             const startCity = cities[0];
             const endCity = cities[cities.length - 1];
 
@@ -193,7 +213,6 @@ const VoiceNavigation = () => {
     fetchRouteCoordinates();
   }, [params.routeData]);
 
-  // Handle destination selection
   useEffect(() => {
     if (destination && !params.routeData) {
       setState((prevState) => ({
@@ -208,9 +227,8 @@ const VoiceNavigation = () => {
       setNearbyLocations(findNearbyLocations(state.curLoc, destination, locationsData));
       fetchWeatherData(state.curLoc.latitude, state.curLoc.longitude);
     }
-  }, [destination]);
+  }, [destination, locationsData]);
 
-  // Start live tracking
   const startLiveTracking = async () => {
     if (!(await requestLocationPermission())) {
       showError('Location permission denied');
@@ -237,7 +255,6 @@ const VoiceNavigation = () => {
     });
   };
 
-  // Stop live tracking
   const stopLiveTracking = () => {
     setIsTracking(false);
     if (watchSubscription.current) {
@@ -252,7 +269,6 @@ const VoiceNavigation = () => {
     }
   };
 
-  // Toggle tracking
   const toggleTracking = () => {
     if (isTracking) {
       stopLiveTracking();
@@ -366,6 +382,9 @@ const VoiceNavigation = () => {
       showError('Unable to load route. Please try again.');
     }
   };
+
+  if (isLoading) return <Text>Loading locations...</Text>;
+  if (error) return <Text>Error: {error}</Text>;
 
   return (
     <View style={styles.container}>
