@@ -27,7 +27,7 @@ export default function SignIn() {
     setLoading(true);
     try {
       // Use your local IP address instead of localhost when testing with Expo Go on a physical device
-      const response = await fetch('http://192.168.114.175:4000/api/auth/login', {
+      const response = await fetch('http://178.128.27.126/api/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

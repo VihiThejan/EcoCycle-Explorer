@@ -1,8 +1,8 @@
 import { Alert } from "react-native";
 
 // Base URL for the API
-// const API_URL = "http://178.128.27.126/api"; dk_temp
-const API_URL = "http://localhost:4000/api";
+const API_URL = "http://178.128.27.126/api"; 
+// const API_URL = "http://localhost:4000/api";
 
 // Utility function to handle API responses
 const handleResponse = async (response) => {

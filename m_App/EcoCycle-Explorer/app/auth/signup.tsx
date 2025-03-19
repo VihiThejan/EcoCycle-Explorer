@@ -66,7 +66,7 @@ export default function SignUp() {
     setLoading(true);
     try {
       // Use your local IP address instead of localhost when testing with Expo Go on a physical device
-      const response = await fetch('http://192.168.114.175:4000/api/auth/register', {
+      const response = await fetch('http://178.128.27.126/api/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -107,7 +107,7 @@ export default function SignUp() {
 
     setLoading(true);
     try {
-      const response = await fetch('http://192.168.114.175:4000/api/auth/verify-otp', {
+      const response = await fetch('http://178.128.27.126/api/auth/verify-otp', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

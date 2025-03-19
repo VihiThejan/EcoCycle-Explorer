@@ -202,8 +202,8 @@ export default function FitnessTracker() {
     setLoading(true);
     setError(null);
     try {      
-      // const response = await fetch('http://178.128.27.126/api/public/get-health-data?userId=U000003', {
-        const response = await fetch('http://localhost:4000/api/public/get-health-data?userId=U000003', {
+      const response = await fetch('http://178.128.27.126/api/public/get-health-data?userId=U000003', {
+        // const response = await fetch('http://localhost:4000/api/public/get-health-data?userId=U000003', {
         method: 'GET',
         headers: {
           'Accept': 'application/json',

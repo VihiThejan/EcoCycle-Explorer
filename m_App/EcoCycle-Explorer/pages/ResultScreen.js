@@ -183,8 +183,8 @@ const ResultScreen = ({ route, navigation }) => {
 
         // Make API call
         const response = await axios.post(
-          // "http://178.128.27.126/api/route/recommend-routes",dk_test
-          "http://192.168.114.175:4000/api/route/recommend-routes",
+          "http://178.128.27.126/api/route/recommend-routes",
+          // "http://192.168.114.175:4000/api/route/recommend-routes",
           requestData,
           {
             headers: {
