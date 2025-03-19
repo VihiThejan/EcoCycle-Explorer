@@ -1,12 +1,26 @@
 import expressAsyncHandler from 'express-async-handler';
 import RoadSegment from '../Models/RoadSegmentModel.js';
 import RoadPoint from '../Models/RoadPointModel.js';
+import axios from 'axios';
 
 // Helper function to generate a segment ID based on coordinates
 const generateSegmentId = (startLat, startLng, endLat, endLng) => {
   return `SEG-${startLat.toFixed(4)}-${startLng.toFixed(4)}-${endLat.toFixed(4)}-${endLng.toFixed(4)}`;
 };
+const getMLPrediction = async (sensorData) => {
+  if (!global.mlServiceAvailable) {
+    console.log('ML service not available, using fallback prediction');
+    return null;
+  }
 
+  try {
+    const response = await axios.post(`${global.ML_SERVICE_URL}/predict`, sensorData);
+    return response.data;
+  } catch (error) {
+    console.error('Error getting ML prediction:', error.message);
+    return null;
+  }
+};
 // Helper function to find or create a road segment
 const findOrCreateSegment = async (startLocation, endLocation) => {
   const segmentId = generateSegmentId(
@@ -39,34 +53,54 @@ const findOrCreateSegment = async (startLocation, endLocation) => {
 
 // Helper function to find the nearest road point or create a new one
 const findOrCreateRoadPoint = async (latitude, longitude) => {
-  // Look for existing points within 5 meters
-  const existingPoint = await RoadPoint.findOne({
-    'gps_coordinate': {
-      $near: {
-        $geometry: {
-          type: 'Point',
-          coordinates: [longitude, latitude]
-        },
-        $maxDistance: 5 // 5 meters
+  try {
+    // Look for existing points within 5 meters
+    const existingPoint = await RoadPoint.findOne({
+      'gps_coordinate.coordinates': {
+        $near: {
+          $geometry: {
+            type: 'Point',
+            coordinates: [longitude, latitude]
+          },
+          $maxDistance: 5 // 5 meters
+        }
       }
+    });
+
+    if (existingPoint) {
+      console.log('Found existing road point');
+      return existingPoint;
     }
-  });
 
-  if (existingPoint) {
-    return existingPoint;
+    console.log('Creating new road point');
+    // Create a new point if none exists
+    const newPoint = new RoadPoint({
+      gps_coordinate: {
+        type: 'Point',
+        coordinates: [longitude, latitude],
+        latitude,
+        longitude
+      },
+      dominant_label: 'Smooth Asphalt' // Default
+    });
+
+    await newPoint.save();
+    return newPoint;
+  } catch (error) {
+    console.error('Error in findOrCreateRoadPoint:', error);
+    // Create a basic point as fallback
+    const fallbackPoint = new RoadPoint({
+      gps_coordinate: {
+        type: 'Point',
+        coordinates: [longitude, latitude],
+        latitude,
+        longitude
+      },
+      dominant_label: 'Smooth Asphalt'
+    });
+    await fallbackPoint.save();
+    return fallbackPoint;
   }
-
-  // Create a new point if none exists
-  const newPoint = new RoadPoint({
-    gps_coordinate: {
-      latitude,
-      longitude
-    },
-    dominant_label: 'Smooth Asphalt' // Default
-  });
-
-  await newPoint.save();
-  return newPoint;
 };
 
 // Helper function to get a random road condition (until ML model is ready)
@@ -170,30 +204,73 @@ export const reportPointCondition = expressAsyncHandler(async (req, res) => {
     // Find or create the road point
     const point = await findOrCreateRoadPoint(latitude, longitude);
     
-    // Calculate magnitudes for better condition detection
-    const accelMagnitude = Math.sqrt(
-      Math.pow(accelerometerData.x, 2) + 
-      Math.pow(accelerometerData.y, 2) + 
-      Math.pow(accelerometerData.z, 2)
-    );
+    // Prepare data for ML prediction
+    const sensorData = {
+      accelerometer: accelerometerData,
+      gyroscope: gyroscopeData,
+      location: {
+        latitude,
+        longitude
+      }
+    };
     
-    const gyroMagnitude = gyroscopeData ? Math.sqrt(
-      Math.pow(gyroscopeData.x, 2) + 
-      Math.pow(gyroscopeData.y, 2) + 
-      Math.pow(gyroscopeData.z, 2)
-    ) : 0;
-    
-    // Determine road condition based on sensor data - simplified to 4 conditions
+    // Get ML prediction if available
     let roadCondition;
+    const mlPrediction = await getMLPrediction(sensorData);
     
-    if (accelMagnitude < 1.2) {
-      roadCondition = 'Smooth Asphalt';
-    } else if (accelMagnitude < 2.0) {
-      roadCondition = 'Gravel Road';
-    } else if (accelMagnitude < 3.0) {
-      roadCondition = 'Potholes Road';
+    if (mlPrediction) {
+      // Use ML prediction
+      console.log('Using ML prediction:', mlPrediction.predicted_condition);
+      roadCondition = mlPrediction.predicted_condition;
+      
+      // Update the ML prediction in the database
+      point.ml_prediction = {
+        condition: mlPrediction.predicted_condition,
+        confidence: mlPrediction.confidence,
+        timestamp: new Date()
+      };
+      
+      // Map ML prediction to our condition categories
+      switch(roadCondition) {
+        case 'smooth_asphalt':
+          roadCondition = 'Smooth Asphalt';
+          break;
+        case 'gravel_road':
+          roadCondition = 'Gravel Road';
+          break;
+        case 'potholes_road':
+          roadCondition = 'Potholes Road';
+          break;
+        case 'hazardous_roads_severe':
+          roadCondition = 'Hazardous Roads (Severe)';
+          break;
+        default:
+          roadCondition = 'Smooth Asphalt';
+      }
     } else {
-      roadCondition = 'Hazardous Roads (Severe)';
+      // Calculate magnitudes for fallback condition detection
+      const accelMagnitude = Math.sqrt(
+        Math.pow(accelerometerData.x, 2) + 
+        Math.pow(accelerometerData.y, 2) + 
+        Math.pow(accelerometerData.z, 2)
+      );
+      
+      const gyroMagnitude = gyroscopeData ? Math.sqrt(
+        Math.pow(gyroscopeData.x, 2) + 
+        Math.pow(gyroscopeData.y, 2) + 
+        Math.pow(gyroscopeData.z, 2)
+      ) : 0;
+      
+      // Determine road condition based on sensor data - simplified to 4 conditions
+      if (accelMagnitude < 1.2) {
+        roadCondition = 'Smooth Asphalt';
+      } else if (accelMagnitude < 2.0) {
+        roadCondition = 'Gravel Road';
+      } else if (accelMagnitude < 3.0) {
+        roadCondition = 'Potholes Road';
+      } else {
+        roadCondition = 'Hazardous Roads (Severe)';
+      }
     }
     
     // Update the count for this condition
@@ -225,7 +302,8 @@ export const reportPointCondition = expressAsyncHandler(async (req, res) => {
     
     res.status(200).json({
       message: 'Road point condition reported successfully',
-      point: point
+      point: point,
+      ml_prediction: mlPrediction
     });
   } catch (error) {
     console.error('Error reporting road point condition:', error);

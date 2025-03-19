@@ -9,6 +9,7 @@ import http from 'http';
 import mongoose from 'mongoose';
 import morgan from 'morgan';
 import multer from 'multer';
+import axios from 'axios';
 // import routes
 import routes from './routes/routes.js';
 
@@ -31,6 +32,29 @@ app.use(cors());
 
 app.use(express.static('public'));
 app.use('/uploads', express.static('public/uploads'));
+
+// ML Service configuration
+const ML_SERVICE_URL = process.env.ML_SERVICE_URL || 'http://localhost:5005';
+
+// Add a global function to check ML service health
+const checkMLServiceHealth = async () => {
+  try {
+    const response = await axios.get(`${ML_SERVICE_URL}/health`);
+    console.log('ML Service health check:', response.data);
+    return response.data.status === 'healthy';
+  } catch (error) {
+    console.error('ML Service health check failed:', error.message);
+    return false;
+  }
+};
+
+// Check ML service health on startup
+checkMLServiceHealth()
+  .then(isHealthy => {
+    console.log(`ML Service is ${isHealthy ? 'healthy' : 'not available'}`);
+    global.mlServiceAvailable = isHealthy;
+    global.ML_SERVICE_URL = ML_SERVICE_URL;
+  });
 
 const upload = multer({
   dest: 'public/uploads/',
@@ -92,6 +116,14 @@ app.get('/api/navigation/status', (req, res) => {
   res.status(200).json({ 
     status: 'online',
     message: 'Navigation services are operational'
+  });
+});
+
+// Add ML service status endpoint
+app.get('/api/ml-service/status', (req, res) => {
+  res.status(200).json({ 
+    available: global.mlServiceAvailable || false,
+    url: ML_SERVICE_URL
   });
 });
 

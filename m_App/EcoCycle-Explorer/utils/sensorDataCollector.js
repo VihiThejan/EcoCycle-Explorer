@@ -163,62 +163,102 @@ class SensorDataCollector {
   
   // Predict road condition based on sensor data (random until ML model is ready)
   // Update the predictRoadCondition method to be more accurate
-predictRoadCondition(sensorReading) {
-  // Calculate acceleration magnitude
-  const accel = sensorReading.accelerometer;
-  const magnitude = Math.sqrt(
-    Math.pow(accel.x, 2) + 
-    Math.pow(accel.y, 2) + 
-    Math.pow(accel.z, 2)
-  );
-  
-  // Calculate gyroscope magnitude for rotation detection
-  const gyro = sensorReading.gyroscope;
-  const gyroMagnitude = Math.sqrt(
-    Math.pow(gyro.x, 2) + 
-    Math.pow(gyro.y, 2) + 
-    Math.pow(gyro.z, 2)
-  );
-  
-  // Road condition categories
-  const conditions = [
-    'Smooth Asphalt',
-    'Slightly Rough Asphalt',
-    'Gravel Road',
-    'Rough Gravel & Cobblestone',
-    'Potholes Road',
-    'Bump Road',
-    'Hazardous Roads (Severe)'
-  ];
-  
-  // More sophisticated condition determination based on both accelerometer and gyroscope
-  let conditionIndex;
-  
-  if (magnitude < 1.0 && gyroMagnitude < 0.3) {
-    // Smooth roads with minimal rotation
-    conditionIndex = 0;
-  } else if (magnitude < 1.5 && gyroMagnitude < 0.5) {
-    // Slightly rough roads
-    conditionIndex = 1;
-  } else if (magnitude < 2.0 && gyroMagnitude < 0.8) {
-    // Gravel roads
-    conditionIndex = 2;
-  } else if (magnitude < 2.5 && gyroMagnitude < 1.0) {
-    // Rough gravel
-    conditionIndex = 3;
-  } else if (magnitude < 3.0 || gyroMagnitude < 1.5) {
-    // Potholes
-    conditionIndex = 4;
-  } else if (magnitude < 4.0 || gyroMagnitude < 2.0) {
-    // Bumpy roads
-    conditionIndex = 5;
-  } else {
-    // Hazardous roads
-    conditionIndex = 6;
+  async predictRoadCondition(sensorReading) {
+    // Try to get ML prediction from server first
+    try {
+      // Only attempt ML prediction if we have a valid location
+      if (sensorReading.location && sensorReading.location.latitude) {
+        const response = await fetch(`${this.apiBaseUrl}/api/road-segments/predict`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            accelerometer: sensorReading.accelerometer,
+            gyroscope: sensorReading.gyroscope,
+            location: {
+              latitude: sensorReading.location.latitude,
+              longitude: sensorReading.location.longitude
+            }
+          })
+        });
+        
+        if (response.ok) {
+          const prediction = await response.json();
+          console.log('ML prediction received:', prediction);
+          
+          // Map the ML model's output format to our condition categories
+          if (prediction.predicted_condition) {
+            switch(prediction.predicted_condition) {
+              case 'smooth_asphalt':
+                return 'Smooth Asphalt';
+              case 'gravel_road':
+                return 'Gravel Road';
+              case 'potholes_road':
+                return 'Potholes Road';
+              case 'hazardous_roads_severe':
+                return 'Hazardous Roads (Severe)';
+              default:
+                // If unknown prediction, fall back to local calculation
+                console.log('Unknown ML prediction, using fallback');
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.log('Error getting ML prediction, using fallback:', error);
+    }
+    
+    // Fallback to local calculation if ML prediction fails or is unavailable
+    // Calculate acceleration magnitude
+    const accel = sensorReading.accelerometer;
+    const magnitude = Math.sqrt(
+      Math.pow(accel.x, 2) + 
+      Math.pow(accel.y, 2) + 
+      Math.pow(accel.z, 2)
+    );
+    
+    // Calculate gyroscope magnitude for rotation detection
+    const gyro = sensorReading.gyroscope;
+    const gyroMagnitude = Math.sqrt(
+      Math.pow(gyro.x, 2) + 
+      Math.pow(gyro.y, 2) + 
+      Math.pow(gyro.z, 2)
+    );
+    
+    // Road condition categories
+    const conditions = [
+      'Smooth Asphalt',
+      'Gravel Road',
+      'Potholes Road',
+      'Hazardous Roads (Severe)'
+    ];
+    
+    // More sophisticated condition determination based on both accelerometer and gyroscope
+    let conditionIndex;
+    
+    if (magnitude < 1.0 && gyroMagnitude < 0.3) {
+      // Smooth roads with minimal rotation
+      conditionIndex = 0;
+    } else if (magnitude < 1.5 && gyroMagnitude < 0.5) {
+      // Slightly rough roads - map to Gravel for simplicity
+      conditionIndex = 1;
+    } else if (magnitude < 2.0 && gyroMagnitude < 0.8) {
+      // Gravel roads
+      conditionIndex = 1;
+    } else if (magnitude < 2.5 && gyroMagnitude < 1.0) {
+      // Rough gravel - map to Potholes for simplicity
+      conditionIndex = 2;
+    } else if (magnitude < 3.0 || gyroMagnitude < 1.5) {
+      // Potholes
+      conditionIndex = 2;
+    } else {
+      // Hazardous roads
+      conditionIndex = 3;
+    }
+    
+    return conditions[conditionIndex];
   }
-  
-  return conditions[conditionIndex];
-}
 
   
   // Report collected points to the server
@@ -238,6 +278,13 @@ predictRoadCondition(sensorReading) {
       // Report each point
       for (const point of pointsToReport) {
         try {
+          // Add more detailed logging
+          console.log('Sending point data:', {
+            userId: this.userId,
+            latitude: point.latitude,
+            longitude: point.longitude
+          });
+          
           const response = await fetch(`${this.apiBaseUrl}/api/road-segments/report-point`, {
             method: 'POST',
             headers: {
@@ -255,10 +302,13 @@ predictRoadCondition(sensorReading) {
           });
           
           if (!response.ok) {
-            console.error('Failed to report road point:', await response.text());
+            const errorText = await response.text();
+            console.error('Failed to report road point. Status:', response.status, 'Error:', errorText);
+          } else {
+            console.log('Successfully reported point');
           }
         } catch (error) {
-          console.error('Error reporting road point:', error);
+          console.error('Network error reporting road point:', error);
         }
       }
       

@@ -2,6 +2,15 @@ import mongoose from 'mongoose';
 
 const roadPointSchema = new mongoose.Schema({
   gps_coordinate: {
+    type: {
+      type: String,
+      enum: ['Point'],
+      default: 'Point'
+    },
+    coordinates: {
+      type: [Number], // [longitude, latitude]
+      required: true
+    },
     latitude: {
       type: Number,
       required: true
@@ -15,7 +24,6 @@ const roadPointSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   },
-  
   updated_at: {
     type: Date,
     default: Date.now
@@ -46,14 +54,42 @@ const roadPointSchema = new mongoose.Schema({
     ],
     default: 'Smooth Asphalt'
   },
-  updated_at: {
-    type: Date,
-    default: Date.now
+  ml_prediction: {
+    condition: {
+      type: String,
+      enum: [
+        'smooth_asphalt',
+        'gravel_road',
+        'potholes_road',
+        'hazardous_roads_severe',
+        null
+      ],
+      default: null
+    },
+    confidence: {
+      type: Number,
+      default: 0
+    },
+    timestamp: {
+      type: Date,
+      default: null
+    }
   }
 });
 
 // Create a geospatial index for efficient location-based queries
 roadPointSchema.index({ 'gps_coordinate': '2dsphere' });
+
+// Pre-save middleware to ensure coordinates are set correctly
+roadPointSchema.pre('save', function(next) {
+  if (this.gps_coordinate.latitude && this.gps_coordinate.longitude) {
+    this.gps_coordinate.coordinates = [
+      this.gps_coordinate.longitude,
+      this.gps_coordinate.latitude
+    ];
+  }
+  next();
+});
 
 const RoadPoint = mongoose.model('RoadPoint', roadPointSchema);
 
