@@ -73,11 +73,8 @@ const findOrCreateRoadPoint = async (latitude, longitude) => {
 const getRandomRoadCondition = () => {
   const conditions = [
     'Smooth Asphalt',
-    'Slightly Rough Asphalt',
     'Gravel Road',
-    'Rough Gravel & Cobblestone',
     'Potholes Road',
-    'Bump Road',
     'Hazardous Roads (Severe)'
   ];
   
@@ -158,8 +155,7 @@ export const reportRoadCondition = expressAsyncHandler(async (req, res) => {
   }
 });
 
-// Report road condition for a specific GPS point
-// Update the reportPointCondition function to better handle sensor data
+// Update the reportPointCondition function to handle only 4 road conditions
 export const reportPointCondition = expressAsyncHandler(async (req, res) => {
   const { 
     userId, 
@@ -187,21 +183,15 @@ export const reportPointCondition = expressAsyncHandler(async (req, res) => {
       Math.pow(gyroscopeData.z, 2)
     ) : 0;
     
-    // Determine road condition based on sensor data
+    // Determine road condition based on sensor data - simplified to 4 conditions
     let roadCondition;
     
-    if (accelMagnitude < 1.0 && gyroMagnitude < 0.3) {
+    if (accelMagnitude < 1.2) {
       roadCondition = 'Smooth Asphalt';
-    } else if (accelMagnitude < 1.5 && gyroMagnitude < 0.5) {
-      roadCondition = 'Slightly Rough Asphalt';
-    } else if (accelMagnitude < 2.0 && gyroMagnitude < 0.8) {
+    } else if (accelMagnitude < 2.0) {
       roadCondition = 'Gravel Road';
-    } else if (accelMagnitude < 2.5 && gyroMagnitude < 1.0) {
-      roadCondition = 'Rough Gravel & Cobblestone';
-    } else if (accelMagnitude < 3.0 || gyroMagnitude < 1.5) {
+    } else if (accelMagnitude < 3.0) {
       roadCondition = 'Potholes Road';
-    } else if (accelMagnitude < 4.0 || gyroMagnitude < 2.0) {
-      roadCondition = 'Bump Road';
     } else {
       roadCondition = 'Hazardous Roads (Severe)';
     }
@@ -213,11 +203,8 @@ export const reportPointCondition = expressAsyncHandler(async (req, res) => {
     // Recalculate the dominant label
     const conditions = [
       'Smooth_Asphalt',
-      'Slightly_Rough_Asphalt',
       'Gravel_Road',
-      'Rough_Gravel_Cobblestone',
       'Potholes_Road',
-      'Bump_Road',
       'Hazardous_Roads_Severe'
     ];
     
@@ -227,7 +214,7 @@ export const reportPointCondition = expressAsyncHandler(async (req, res) => {
     conditions.forEach(condition => {
       if (point[condition] > maxCount) {
         maxCount = point[condition];
-        dominantLabel = condition.replace(/_/g, ' ').replace('Cobblestone', '& Cobblestone').replace('Severe', '(Severe)');
+        dominantLabel = condition.replace(/_/g, ' ').replace('Severe', '(Severe)');
       }
     });
     
@@ -245,7 +232,6 @@ export const reportPointCondition = expressAsyncHandler(async (req, res) => {
     res.status(500).json({ message: 'Failed to report road point condition' });
   }
 });
-
 
 // Get road segments along a route (legacy method)
 export const getRoadSegmentsAlongRoute = expressAsyncHandler(async (req, res) => {
@@ -333,7 +319,7 @@ export const getNearbyRoadConditions = expressAsyncHandler(async (req, res) => {
   }
 });
 
-// Get nearby road point conditions
+// Update the getNearbyPointConditions function
 export const getNearbyPointConditions = expressAsyncHandler(async (req, res) => {
   const { latitude, longitude, radius = 100 } = req.query; // radius in meters
   
@@ -353,19 +339,16 @@ export const getNearbyPointConditions = expressAsyncHandler(async (req, res) => 
     // Count points by condition category
     const conditionCounts = {
       'Smooth Asphalt': 0,
-      'Slightly Rough Asphalt': 0,
       'Gravel Road': 0,
-      'Rough Gravel & Cobblestone': 0,
       'Potholes Road': 0,
-      'Bump Road': 0,
       'Hazardous Roads (Severe)': 0
     };
     
     // Group conditions by severity
     const severityGroups = {
-      low: ['Smooth Asphalt', 'Slightly Rough Asphalt'],
-      medium: ['Gravel Road', 'Rough Gravel & Cobblestone'],
-      high: ['Potholes Road', 'Bump Road', 'Hazardous Roads (Severe)']
+      low: ['Smooth Asphalt'],
+      medium: ['Gravel Road'],
+      high: ['Potholes Road', 'Hazardous Roads (Severe)']
     };
     
     // Count points by condition
@@ -436,13 +419,13 @@ export const getNearbyPointConditions = expressAsyncHandler(async (req, res) => 
   }
 });
 
-// Get road point conditions along a route
+// Update the getRoutePointConditions function
 export const getRoutePointConditions = expressAsyncHandler(async (req, res) => {
   const { route } = req.body; // Array of coordinates representing the route
   
   try {
     const points = [];
-    const hazardousLabels = ['Potholes Road', 'Bump Road', 'Hazardous Roads (Severe)'];
+    const hazardousLabels = ['Potholes Road', 'Hazardous Roads (Severe)'];
     
     // For each coordinate in the route, find the nearest road point
     for (const coordinate of route) {
@@ -463,257 +446,241 @@ export const getRoutePointConditions = expressAsyncHandler(async (req, res) => {
       }
     }
     
-        // Count points by condition category
-        const conditionCounts = {
-            'Smooth Asphalt': 0,
-            'Slightly Rough Asphalt': 0,
-            'Gravel Road': 0,
-            'Rough Gravel & Cobblestone': 0,
-            'Potholes Road': 0,
-            'Bump Road': 0,
-            'Hazardous Roads (Severe)': 0
-          };
-          
-          // Group conditions by severity
-          const severityGroups = {
-            low: ['Smooth Asphalt', 'Slightly Rough Asphalt'],
-            medium: ['Gravel Road', 'Rough Gravel & Cobblestone'],
-            high: ['Potholes Road', 'Bump Road', 'Hazardous Roads (Severe)']
-          };
-          
-          // Count points by condition
-          points.forEach(point => {
-            if (conditionCounts.hasOwnProperty(point.dominant_label)) {
-              conditionCounts[point.dominant_label]++;
-            }
-          });
-          
-          // Calculate the percentage of hazardous points
-          const totalPoints = points.length;
-          const hazardousPoints = points.filter(
-            point => hazardousLabels.includes(point.dominant_label)
-          ).length;
-          
-          // Calculate percentages by severity group
-          const severityPercentages = {
-            low: 0,
-            medium: 0,
-            high: 0
-          };
-          
-          if (totalPoints > 0) {
-            // Calculate percentage for each severity group
-            Object.keys(severityGroups).forEach(severity => {
-              const count = severityGroups[severity].reduce((sum, condition) => 
-                sum + conditionCounts[condition], 0);
-              severityPercentages[severity] = (count / totalPoints) * 100;
-            });
-          }
-          
-          const hazardousPercentage = totalPoints > 0 
-            ? (hazardousPoints / totalPoints) * 100 
-            : 0;
-          
-          // Determine if route is dangerous based on percentage thresholds
-          let isDangerous = false;
-          let warningLevel = 'none';
-          let warningMessage = null;
-          
-          if (severityPercentages.high > 80) {
-            isDangerous = true;
-            warningLevel = 'severe';
-            warningMessage = '🚨 DANGER! This route is extremely hazardous for cycling. Consider an alternative path.';
-          } else if (severityPercentages.high > 50) {
-            isDangerous = true;
-            warningLevel = 'high';
-            warningMessage = '⚠️ Warning! This route contains many hazardous sections. Proceed with caution.';
-          } else if (severityPercentages.high > 30 || severityPercentages.medium > 50) {
-            isDangerous = true;
-            warningLevel = 'medium';
-            warningMessage = '⚠️ Caution! This route has some bumpy sections that may require careful navigation.';
-          } else if (severityPercentages.medium > 30) {
-            warningLevel = 'low';
-            warningMessage = 'ℹ️ Note: This route has some uneven surfaces but is generally safe for cycling.';
-          }
-          
-          res.status(200).json({
-            points: points,
-            conditionCounts,
-            severityPercentages,
-            routeStats: {
-              totalPoints,
-              hazardousPoints,
-              hazardousPercentage,
-              isDangerous,
-              warningLevel
-            },
-            warning: warningMessage
-          });
-        } catch (error) {
-          console.error('Error getting road points along route:', error);
-          res.status(500).json({ message: 'Failed to get road points along route' });
-        }
+    // Count points by condition category
+    const conditionCounts = {
+      'Smooth Asphalt': 0,
+      'Gravel Road': 0,
+      'Potholes Road': 0,
+      'Hazardous Roads (Severe)': 0
+    };
+    
+    // Group conditions by severity
+    const severityGroups = {
+      low: ['Smooth Asphalt'],
+      medium: ['Gravel Road'],
+      high: ['Potholes Road', 'Hazardous Roads (Severe)']
+    };
+    
+    // Count points by condition
+    points.forEach(point => {
+      if (conditionCounts.hasOwnProperty(point.dominant_label)) {
+        conditionCounts[point.dominant_label]++;
+      }
+    });
+    
+    // Calculate the percentage of hazardous points
+    const totalPoints = points.length;
+    const hazardousPoints = points.filter(
+      point => hazardousLabels.includes(point.dominant_label)
+    ).length;
+    
+    // Calculate percentages by severity group
+    const severityPercentages = {
+      low: 0,
+      medium: 0,
+      high: 0
+    };
+    
+    if (totalPoints > 0) {
+      // Calculate percentage for each severity group
+      Object.keys(severityGroups).forEach(severity => {
+        const count = severityGroups[severity].reduce((sum, condition) => 
+          sum + conditionCounts[condition], 0);
+        severityPercentages[severity] = (count / totalPoints) * 100;
       });
-      
-      // Get road condition statistics for a specific area
-      export const getAreaRoadConditionStats = expressAsyncHandler(async (req, res) => {
-        const { centerLat, centerLng, radius = 500 } = req.query; // radius in meters
-        
-        try {
-          const areaPoints = await RoadPoint.find({
-            'gps_coordinate': {
-              $near: {
-                $geometry: {
-                  type: 'Point',
-                  coordinates: [parseFloat(centerLng), parseFloat(centerLat)]
-                },
-                $maxDistance: radius
-              }
-            }
-          }).limit(200);
-          
-          // Count points by condition category
-          const conditionCounts = {
-            'Smooth Asphalt': 0,
-            'Slightly Rough Asphalt': 0,
-            'Gravel Road': 0,
-            'Rough Gravel & Cobblestone': 0,
-            'Potholes Road': 0,
-            'Bump Road': 0,
-            'Hazardous Roads (Severe)': 0
-          };
-          
-          // Count points by condition
-          areaPoints.forEach(point => {
-            if (conditionCounts.hasOwnProperty(point.dominant_label)) {
-              conditionCounts[point.dominant_label]++;
-            }
-          });
-          
-          // Calculate percentages
-          const totalPoints = areaPoints.length;
-          const conditionPercentages = {};
-          
-          if (totalPoints > 0) {
-            Object.keys(conditionCounts).forEach(condition => {
-              conditionPercentages[condition] = (conditionCounts[condition] / totalPoints) * 100;
-            });
-          }
-          
-          // Group conditions by severity
-          const severityGroups = {
-            low: ['Smooth Asphalt', 'Slightly Rough Asphalt'],
-            medium: ['Gravel Road', 'Rough Gravel & Cobblestone'],
-            high: ['Potholes Road', 'Bump Road', 'Hazardous Roads (Severe)']
-          };
-          
-          // Calculate percentages by severity group
-          const severityPercentages = {
-            low: 0,
-            medium: 0,
-            high: 0
-          };
-          
-          if (totalPoints > 0) {
-            // Calculate percentage for each severity group
-            Object.keys(severityGroups).forEach(severity => {
-              const count = severityGroups[severity].reduce((sum, condition) => 
-                sum + conditionCounts[condition], 0);
-              severityPercentages[severity] = (count / totalPoints) * 100;
-            });
-          }
-          
-          // Determine the overall area quality
-          let areaQuality = 'Excellent';
-          
-          if (severityPercentages.high > 50) {
-            areaQuality = 'Poor';
-          } else if (severityPercentages.high > 20 || severityPercentages.medium > 50) {
-            areaQuality = 'Fair';
-          } else if (severityPercentages.medium > 20) {
-            areaQuality = 'Good';
-          }
-          
-          res.status(200).json({
-            totalPoints,
-            conditionCounts,
-            conditionPercentages,
-            severityPercentages,
-            areaQuality,
-            radius
-          });
-        } catch (error) {
-          console.error('Error getting area road condition stats:', error);
-          res.status(500).json({ message: 'Failed to get area road condition stats' });
+    }
+    
+    const hazardousPercentage = totalPoints > 0 
+      ? (hazardousPoints / totalPoints) * 100 
+      : 0;
+    
+    // Determine if route is dangerous based on percentage thresholds
+    let isDangerous = false;
+    let warningLevel = 'none';
+    let warningMessage = null;
+    
+    if (severityPercentages.high > 80) {
+      isDangerous = true;
+      warningLevel = 'severe';
+      warningMessage = '🚨 DANGER! This route is extremely hazardous for cycling. Consider an alternative path.';
+    } else if (severityPercentages.high > 50) {
+      isDangerous = true;
+      warningLevel = 'high';
+      warningMessage = '⚠️ Warning! This route contains many hazardous sections. Proceed with caution.';
+    } else if (severityPercentages.high > 30 || severityPercentages.medium > 50) {
+      isDangerous = true;
+      warningLevel = 'medium';
+      warningMessage = '⚠️ Caution! This route has some bumpy sections that may require careful navigation.';
+    } else if (severityPercentages.medium > 30) {
+      warningLevel = 'low';
+      warningMessage = 'ℹ️ Note: This route has some uneven surfaces but is generally safe for cycling.';
+    }
+    
+    res.status(200).json({
+      points: points,
+      conditionCounts,
+      severityPercentages,
+      routeStats: {
+        totalPoints,
+        hazardousPoints,
+        hazardousPercentage,
+        isDangerous,
+        warningLevel
+      },
+      warning: warningMessage
+    });
+  } catch (error) {
+    console.error('Error getting road points along route:', error);
+    res.status(500).json({ message: 'Failed to get road points along route' });
+  }
+});
+
+// Get road condition statistics for a specific area
+export const getAreaRoadConditionStats = expressAsyncHandler(async (req, res) => {
+  const { centerLat, centerLng, radius = 500 } = req.query; // radius in meters
+  
+  try {
+    const areaPoints = await RoadPoint.find({
+      'gps_coordinate': {
+        $near: {
+          $geometry: {
+            type: 'Point',
+            coordinates: [parseFloat(centerLng), parseFloat(centerLat)]
+          },
+          $maxDistance: radius
         }
+      }
+    }).limit(200);
+    
+    // Count points by condition category
+    const conditionCounts = {
+      'Smooth Asphalt': 0,
+      'Gravel Road': 0,
+      'Potholes Road': 0,
+      'Hazardous Roads (Severe)': 0
+    };
+    
+    // Count points by condition
+    areaPoints.forEach(point => {
+      if (conditionCounts.hasOwnProperty(point.dominant_label)) {
+        conditionCounts[point.dominant_label]++;
+      }
+    });
+    
+    // Calculate percentages
+    const totalPoints = areaPoints.length;
+    const conditionPercentages = {};
+    
+    if (totalPoints > 0) {
+      Object.keys(conditionCounts).forEach(condition => {
+        conditionPercentages[condition] = (conditionCounts[condition] / totalPoints) * 100;
       });
-      
-      // Get road condition heatmap data
-      export const getRoadConditionHeatmap = expressAsyncHandler(async (req, res) => {
-        const { bounds } = req.query; // Expected format: "minLat,minLng,maxLat,maxLng"
-        
-        try {
-          let query = {};
-          
-          // If bounds are provided, use them to limit the query
-          if (bounds) {
-            const [minLat, minLng, maxLat, maxLng] = bounds.split(',').map(parseFloat);
-            
-            query = {
-              'gps_coordinate.latitude': { $gte: minLat, $lte: maxLat },
-              'gps_coordinate.longitude': { $gte: minLng, $lte: maxLng }
-            };
-          }
-          
-          // Get all road points in the area
-          const roadPoints = await RoadPoint.find(query).limit(1000);
-          
-          // Transform the data for heatmap visualization
-          const heatmapData = roadPoints.map(point => {
-            // Determine intensity based on road condition (higher for worse conditions)
-            let intensity = 0;
-            
-            switch (point.dominant_label) {
-              case 'Smooth Asphalt':
-                intensity = 1;
-                break;
-              case 'Slightly Rough Asphalt':
-                intensity = 2;
-                break;
-              case 'Gravel Road':
-                intensity = 3;
-                break;
-              case 'Rough Gravel & Cobblestone':
-                intensity = 4;
-                break;
-              case 'Potholes Road':
-                intensity = 5;
-                break;
-              case 'Bump Road':
-                intensity = 6;
-                break;
-              case 'Hazardous Roads (Severe)':
-                intensity = 7;
-                break;
-              default:
-                intensity = 0;
-            }
-            
-            return {
-              latitude: point.gps_coordinate.latitude,
-              longitude: point.gps_coordinate.longitude,
-              intensity,
-              condition: point.dominant_label
-            };
-          });
-          
-          res.status(200).json({
-            heatmapData,
-            pointCount: roadPoints.length
-          });
-        } catch (error) {
-          console.error('Error getting road condition heatmap data:', error);
-          res.status(500).json({ message: 'Failed to get road condition heatmap data' });
-        }
+    }
+    
+    // Group conditions by severity
+    const severityGroups = {
+      low: ['Smooth Asphalt'],
+      medium: ['Gravel Road'],
+      high: ['Potholes Road', 'Hazardous Roads (Severe)']
+    };
+    
+    // Calculate percentages by severity group
+    const severityPercentages = {
+      low: 0,
+      medium: 0,
+      high: 0
+    };
+    
+    if (totalPoints > 0) {
+      // Calculate percentage for each severity group
+      Object.keys(severityGroups).forEach(severity => {
+        const count = severityGroups[severity].reduce((sum, condition) => 
+          sum + conditionCounts[condition], 0);
+        severityPercentages[severity] = (count / totalPoints) * 100;
       });
+    }
+    
+    // Determine the overall area quality
+    let areaQuality = 'Excellent';
+    
+    if (severityPercentages.high > 50) {
+      areaQuality = 'Poor';
+    } else if (severityPercentages.high > 20 || severityPercentages.medium > 50) {
+      areaQuality = 'Fair';
+    } else if (severityPercentages.medium > 20) {
+      areaQuality = 'Good';
+    }
+    
+    res.status(200).json({
+      totalPoints,
+      conditionCounts,
+      conditionPercentages,
+      severityPercentages,
+      areaQuality,
+      radius
+    });
+  } catch (error) {
+    console.error('Error getting area road condition stats:', error);
+    res.status(500).json({ message: 'Failed to get area road condition stats' });
+  }
+});
+
+// Get road condition heatmap data
+export const getRoadConditionHeatmap = expressAsyncHandler(async (req, res) => {
+  const { bounds } = req.query; // Expected format: "minLat,minLng,maxLat,maxLng"
+  
+  try {
+    let query = {};
+    
+    // If bounds are provided, use them to limit the query
+    if (bounds) {
+      const [minLat, minLng, maxLat, maxLng] = bounds.split(',').map(parseFloat);
       
+      query = {
+        'gps_coordinate.latitude': { $gte: minLat, $lte: maxLat },
+        'gps_coordinate.longitude': { $gte: minLng, $lte: maxLng }
+      };
+    }
+    
+    // Get all road points in the area
+    const roadPoints = await RoadPoint.find(query).limit(1000);
+    
+    // Transform the data for heatmap visualization
+    const heatmapData = roadPoints.map(point => {
+      // Determine intensity based on road condition (higher for worse conditions)
+      let intensity = 0;
+      
+      switch (point.dominant_label) {
+        case 'Smooth Asphalt':
+          intensity = 1;
+          break;
+        case 'Gravel Road':
+          intensity = 3;
+          break;
+        case 'Potholes Road':
+          intensity = 5;
+          break;
+        case 'Hazardous Roads (Severe)':
+          intensity = 7;
+          break;
+        default:
+          intensity = 0;
+      }
+      
+      return {
+        latitude: point.gps_coordinate.latitude,
+        longitude: point.gps_coordinate.longitude,
+        intensity,
+        condition: point.dominant_label
+      };
+    });
+    
+    res.status(200).json({
+      heatmapData,
+      pointCount: roadPoints.length
+    });
+  } catch (error) {
+    console.error('Error getting road condition heatmap data:', error);
+    res.status(500).json({ message: 'Failed to get road condition heatmap data' });
+  }
+});

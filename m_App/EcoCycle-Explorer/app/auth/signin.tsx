@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { View, TextInput, TouchableOpacity, ActivityIndicator, Alert, Image } from 'react-native';
+import { View, TextInput, TouchableOpacity, ActivityIndicator, Alert, Image, ImageBackground } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -66,20 +66,32 @@ export default function SignIn() {
 
   return (
     <ThemedView style={styles.container}>
+      <ImageBackground 
+        source={require('@/assets/images/bicycle-pattern.png')} 
+        style={styles.backgroundImage} 
+        resizeMode="cover"
+      />
+      
       <View style={styles.logoContainer}>
         <Image 
           source={require('@/assets/images/eco-cycle-logo.png')} 
           style={styles.logo} 
           resizeMode="contain"
         />
+        <Ionicons 
+          name="bicycle" 
+          size={50} 
+          color={Colors.light.tint} 
+          style={styles.bicycleIcon}
+        />
         <ThemedText type="title" style={styles.title}>EcoCycle Explorer</ThemedText>
       </View>
 
       <View style={styles.formContainer}>
-        <ThemedText type="subtitle" style={styles.subtitle}>Sign In</ThemedText>
+        <ThemedText type="subtitle" style={styles.subtitle}>Welcome Back</ThemedText>
         
         <View style={styles.inputContainer}>
-          <Ionicons name="mail-outline" size={20} color={Colors.light.icon} style={styles.inputIcon} />
+          <Ionicons name="mail-outline" size={22} color={Colors.light.icon} style={styles.inputIcon} />
           <TextInput
             style={styles.input}
             placeholder="Email"
@@ -92,7 +104,7 @@ export default function SignIn() {
         </View>
 
         <View style={styles.inputContainer}>
-          <Ionicons name="lock-closed-outline" size={20} color={Colors.light.icon} style={styles.inputIcon} />
+          <Ionicons name="lock-closed-outline" size={22} color={Colors.light.icon} style={styles.inputIcon} />
           <TextInput
             style={styles.input}
             placeholder="Password"
@@ -102,7 +114,7 @@ export default function SignIn() {
             placeholderTextColor={Colors.light.icon}
           />
           <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeIcon}>
-            <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={Colors.light.icon} />
+            <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={22} color={Colors.light.icon} />
           </TouchableOpacity>
         </View>
 
@@ -116,7 +128,7 @@ export default function SignIn() {
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color="#fff" size="small" />
           ) : (
             <ThemedText style={styles.authButtonText}>Sign In</ThemedText>
           )}

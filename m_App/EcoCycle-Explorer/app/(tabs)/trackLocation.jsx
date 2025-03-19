@@ -37,6 +37,9 @@ const TrackLocation = () => {
   });
   const [warningLevel, setWarningLevel] = useState('none');
   const [dominantCondition, setDominantCondition] = useState('Unknown');
+  // Add this function to render route danger warning
+
+
 
   const onPressLocation = () => {
     router.push({
@@ -600,7 +603,20 @@ const TrackLocation = () => {
 
     return points;
   };
-
+  const renderRouteDangerWarning = () => {
+    if (!routeDanger || !routeDanger.isDangerous) return null;
+  
+    return (
+      <View style={styles.routeDangerWarning}>
+        <Ionicons name="alert-circle" size={24} color="#FF4500" />
+        <ThemedText style={styles.routeDangerText}>
+          {`This route has ${routeDanger.hazardousPercentage.toFixed(
+            0
+          )}% hazardous roads`}
+        </ThemedText>
+      </View>
+    );
+  };
   // Update the renderHazardWarning function to show different styles based on severity
   const renderHazardWarning = () => {
     if (!upcomingHazard) return null;
@@ -655,82 +671,92 @@ const TrackLocation = () => {
   };
 
   // Add a new component to show road condition statistics
-  const RoadConditionStats = () => {
-    if (!isTracking) return null;
+  // Update the RoadConditionStats component to reflect the new condition types
+const RoadConditionStats = () => {
+  if (!isTracking) return null;
 
-    return (
-      <View style={styles.roadStatsContainer}>
-        <ThemedText style={styles.roadStatsTitle}>
-          Road Condition (Next 100m)
-        </ThemedText>
-        <View style={styles.roadStatsBar}>
+  return (
+    <View style={styles.roadStatsContainer}>
+      <ThemedText style={styles.roadStatsTitle}>
+        Road Condition (Next 100m)
+      </ThemedText>
+      <View style={styles.roadStatsBar}>
+        <View
+          style={[
+            styles.roadStatsSegment,
+            styles.roadStatsSmooth,
+            { flex: roadSeverity.low / 100 },
+          ]}
+        />
+        <View
+          style={[
+            styles.roadStatsSegment,
+            styles.roadStatsMedium,
+            { flex: roadSeverity.medium / 100 },
+          ]}
+        />
+        <View
+          style={[
+            styles.roadStatsSegment,
+            styles.roadStatsRough,
+            { flex: roadSeverity.high / 100 },
+          ]}
+        />
+      </View>
+      <View style={styles.roadStatsLegend}>
+        <View style={styles.roadStatsLegendItem}>
           <View
-            style={[
-              styles.roadStatsSegment,
-              styles.roadStatsSmooth,
-              { flex: roadSeverity.low / 100 },
-            ]}
+            style={[styles.roadStatsLegendColor, styles.roadStatsSmooth]}
           />
-          <View
-            style={[
-              styles.roadStatsSegment,
-              styles.roadStatsMedium,
-              { flex: roadSeverity.medium / 100 },
-            ]}
-          />
-          <View
-            style={[
-              styles.roadStatsSegment,
-              styles.roadStatsRough,
-              { flex: roadSeverity.high / 100 },
-            ]}
-          />
+          <ThemedText style={styles.roadStatsLegendText}>
+            Smooth ({Math.round(roadSeverity.low)}%)
+          </ThemedText>
         </View>
-        <View style={styles.roadStatsLegend}>
-          <View style={styles.roadStatsLegendItem}>
-            <View
-              style={[styles.roadStatsLegendColor, styles.roadStatsSmooth]}
-            />
-            <ThemedText style={styles.roadStatsLegendText}>
-              Smooth ({Math.round(roadSeverity.low)}%)
-            </ThemedText>
-          </View>
-          <View style={styles.roadStatsLegendItem}>
-            <View
-              style={[styles.roadStatsLegendColor, styles.roadStatsMedium]}
-            />
-            <ThemedText style={styles.roadStatsLegendText}>
-              Medium ({Math.round(roadSeverity.medium)}%)
-            </ThemedText>
-          </View>
-          <View style={styles.roadStatsLegendItem}>
-            <View
-              style={[styles.roadStatsLegendColor, styles.roadStatsRough]}
-            />
-            <ThemedText style={styles.roadStatsLegendText}>
-              Rough ({Math.round(roadSeverity.high)}%)
-            </ThemedText>
-          </View>
+        <View style={styles.roadStatsLegendItem}>
+          <View
+            style={[styles.roadStatsLegendColor, styles.roadStatsMedium]}
+          />
+          <ThemedText style={styles.roadStatsLegendText}>
+            Gravel ({Math.round(roadSeverity.medium)}%)
+          </ThemedText>
+        </View>
+        <View style={styles.roadStatsLegendItem}>
+          <View
+            style={[styles.roadStatsLegendColor, styles.roadStatsRough]}
+          />
+          <ThemedText style={styles.roadStatsLegendText}>
+            Hazardous ({Math.round(roadSeverity.high)}%)
+          </ThemedText>
         </View>
       </View>
-    );
-  };
+    </View>
+  );
+};
 
-  // Add this to render route danger warning
-  const renderRouteDangerWarning = () => {
-    if (!routeDanger || !routeDanger.isDangerous) return null;
+// Update the road condition indicator logic
+<View style={styles.roadConditionIndicator}>
+  <Ionicons
+    name={
+      lastRoadCondition === 'Hazardous Roads (Severe)' || lastRoadCondition === 'Potholes Road'
+        ? 'warning'
+        : lastRoadCondition === 'Gravel Road'
+        ? 'alert-circle'
+        : 'checkmark-circle'
+    }
+    size={24}
+    color={
+      lastRoadCondition === 'Hazardous Roads (Severe)' || lastRoadCondition === 'Potholes Road'
+        ? '#FF4500'
+        : lastRoadCondition === 'Gravel Road'
+        ? '#FFA500'
+        : '#4CAF50'
+    }
+  />
+  <ThemedText style={styles.roadConditionText}>
+    {lastRoadCondition}
+  </ThemedText>
+</View>
 
-    return (
-      <View style={styles.routeDangerWarning}>
-        <Ionicons name="alert-circle" size={24} color="#FF4500" />
-        <ThemedText style={styles.routeDangerText}>
-          {`This route has ${routeDanger.hazardousPercentage.toFixed(
-            0
-          )}% hazardous roads`}
-        </ThemedText>
-      </View>
-    );
-  };
 
   // Fit map to show all coordinates
   const fitMapToCoordinates = (coordinates) => {

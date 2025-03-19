@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, TextInput, TouchableOpacity, ActivityIndicator, Alert, Image, ScrollView } from 'react-native';
+import { View, TextInput, TouchableOpacity, ActivityIndicator, Alert, Image, ScrollView, ImageBackground } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -143,6 +143,12 @@ export default function SignUp() {
 
   return (
     <ThemedView style={styles.container}>
+      <ImageBackground 
+        source={require('@/assets/images/bicycle-pattern.png')} 
+        style={styles.backgroundImage} 
+        resizeMode="cover"
+      />
+      
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.logoContainer}>
           <Image 
@@ -150,16 +156,24 @@ export default function SignUp() {
             style={styles.logo} 
             resizeMode="contain"
           />
+          <Ionicons 
+            name="bicycle" 
+            size={50} 
+            color={Colors.light.tint} 
+            style={styles.bicycleIcon}
+          />
           <ThemedText type="title" style={styles.title}>EcoCycle Explorer</ThemedText>
         </View>
 
         <View style={styles.formContainer}>
-          <ThemedText type="subtitle" style={styles.subtitle}>Create Account</ThemedText>
+          <ThemedText type="subtitle" style={styles.subtitle}>
+            {showOtpInput ? 'Verify Account' : 'Create Account'}
+          </ThemedText>
           
           {!showOtpInput ? (
             <>
               <View style={styles.inputContainer}>
-                <Ionicons name="person-outline" size={20} color={Colors.light.icon} style={styles.inputIcon} />
+                <Ionicons name="person-outline" size={22} color={Colors.light.icon} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="First Name"
@@ -170,7 +184,7 @@ export default function SignUp() {
               </View>
 
               <View style={styles.inputContainer}>
-                <Ionicons name="person-outline" size={20} color={Colors.light.icon} style={styles.inputIcon} />
+                <Ionicons name="person-outline" size={22} color={Colors.light.icon} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Last Name"
@@ -181,7 +195,7 @@ export default function SignUp() {
               </View>
 
               <View style={styles.inputContainer}>
-                <Ionicons name="mail-outline" size={20} color={Colors.light.icon} style={styles.inputIcon} />
+                <Ionicons name="mail-outline" size={22} color={Colors.light.icon} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Email"
@@ -194,7 +208,7 @@ export default function SignUp() {
               </View>
 
               <View style={styles.inputContainer}>
-                <Ionicons name="call-outline" size={20} color={Colors.light.icon} style={styles.inputIcon} />
+                <Ionicons name="call-outline" size={22} color={Colors.light.icon} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Mobile Number"
@@ -206,7 +220,7 @@ export default function SignUp() {
               </View>
 
               <View style={styles.inputContainer}>
-                <Ionicons name="lock-closed-outline" size={20} color={Colors.light.icon} style={styles.inputIcon} />
+                <Ionicons name="lock-closed-outline" size={22} color={Colors.light.icon} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Password"
@@ -216,12 +230,12 @@ export default function SignUp() {
                   placeholderTextColor={Colors.light.icon}
                 />
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeIcon}>
-                  <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={Colors.light.icon} />
+                  <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={22} color={Colors.light.icon} />
                 </TouchableOpacity>
               </View>
 
               <View style={styles.inputContainer}>
-                <Ionicons name="lock-closed-outline" size={20} color={Colors.light.icon} style={styles.inputIcon} />
+                <Ionicons name="lock-closed-outline" size={22} color={Colors.light.icon} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Confirm Password"
@@ -231,7 +245,7 @@ export default function SignUp() {
                   placeholderTextColor={Colors.light.icon}
                 />
                 <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)} style={styles.eyeIcon}>
-                  <Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={20} color={Colors.light.icon} />
+                  <Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={22} color={Colors.light.icon} />
                 </TouchableOpacity>
               </View>
 
@@ -241,7 +255,7 @@ export default function SignUp() {
                 disabled={loading}
               >
                 {loading ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color="#fff" size="small" />
                 ) : (
                   <ThemedText style={styles.authButtonText}>Sign Up</ThemedText>
                 )}
@@ -256,7 +270,7 @@ export default function SignUp() {
                 </ThemedText>
                 
                 <View style={styles.inputContainer}>
-                  <Ionicons name="key-outline" size={20} color={Colors.light.icon} style={styles.inputIcon} />
+                  <Ionicons name="key-outline" size={22} color={Colors.light.icon} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     placeholder="Enter OTP"
@@ -273,7 +287,7 @@ export default function SignUp() {
                   disabled={loading}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator color="#fff" size="small" />
                   ) : (
                     <ThemedText style={styles.authButtonText}>Verify</ThemedText>
                   )}

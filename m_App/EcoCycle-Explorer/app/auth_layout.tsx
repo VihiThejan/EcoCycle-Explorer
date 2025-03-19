@@ -24,9 +24,11 @@ export default function AuthLayout() {
   }, [isAuthenticated]);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="signin" options={{ title: 'Sign In' }} />
-      <Stack.Screen name="signup" options={{ title: 'Sign Up' }} />
-    </Stack>
+    <Stack
+      screenOptions={{
+        headerShown: false, // This will hide the header completely
+        animation: 'slide_from_right',
+      }}
+    />
   );
 }

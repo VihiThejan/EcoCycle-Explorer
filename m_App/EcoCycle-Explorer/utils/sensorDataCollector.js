@@ -238,7 +238,7 @@ predictRoadCondition(sensorReading) {
       // Report each point
       for (const point of pointsToReport) {
         try {
-          const response = await fetch(`${this.apiBaseUrl}/road-segments/report-point`, {
+          const response = await fetch(`${this.apiBaseUrl}/api/road-segments/report-point`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -312,7 +312,7 @@ predictRoadCondition(sensorReading) {
   async getNearbyRoadConditions(latitude, longitude, radius = 100) {
     try {
       const response = await fetch(
-        `${this.apiBaseUrl}/road-segments/nearby-points?latitude=${latitude}&longitude=${longitude}&radius=${radius}`
+        `${this.apiBaseUrl}/api/road-segments/nearby-points?latitude=${latitude}&longitude=${longitude}&radius=${radius}`
       );
       
       if (!response.ok) {
@@ -367,7 +367,7 @@ async checkRouteDanger(route) {
       };
     }
     
-    const response = await fetch(`${this.apiBaseUrl}/road-segments/route-points`, {
+    const response = await fetch(`${this.apiBaseUrl}/api/road-segments/route-points`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

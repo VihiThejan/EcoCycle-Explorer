@@ -24,23 +24,11 @@ const roadPointSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
-  Slightly_Rough_Asphalt: {
-    type: Number,
-    default: 0
-  },
   Gravel_Road: {
     type: Number,
     default: 0
   },
-  Rough_Gravel_Cobblestone: {
-    type: Number,
-    default: 0
-  },
   Potholes_Road: {
-    type: Number,
-    default: 0
-  },
-  Bump_Road: {
     type: Number,
     default: 0
   },
@@ -52,11 +40,8 @@ const roadPointSchema = new mongoose.Schema({
     type: String,
     enum: [
       'Smooth Asphalt',
-      'Slightly Rough Asphalt',
       'Gravel Road',
-      'Rough Gravel & Cobblestone',
       'Potholes Road',
-      'Bump Road',
       'Hazardous Roads (Severe)'
     ],
     default: 'Smooth Asphalt'
