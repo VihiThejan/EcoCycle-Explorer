@@ -1,0 +1,70 @@
+[
+  {
+    "description": "Smooth asphalt with minimal vibration",
+    "accelerometer": {
+      "x": 0.05,
+      "y": 0.03,
+      "z": 9.8
+    },
+    "gyroscope": {
+      "x": 0.01,
+      "y": 0.01,
+      "z": 0.01
+    },
+    "location": {
+      "latitude": 6.9271,
+      "longitude": 79.8612
+    }
+  },
+  {
+    "description": "Gravel road with moderate vibration",
+    "accelerometer": {
+      "x": 0.8,
+      "y": 0.7,
+      "z": 9.5
+    },
+    "gyroscope": {
+      "x": 0.3,
+      "y": 0.4,
+      "z": 0.2
+    },
+    "location": {
+      "latitude": 6.9275,
+      "longitude": 79.8620
+    }
+  },
+  {
+    "description": "Pothole road with significant vibration",
+    "accelerometer": {
+      "x": 1.5,
+      "y": 1.8,
+      "z": 8.9
+    },
+    "gyroscope": {
+      "x": 0.7,
+      "y": 0.8,
+      "z": 0.5
+    },
+    "location": {
+      "latitude": 6.9280,
+      "longitude": 79.8630
+    }
+  },
+  {
+    "description": "Hazardous road with severe vibration",
+    "accelerometer": {
+      "x": 3.2,
+      "y": 2.9,
+      "z": 7.5
+    },
+    "gyroscope": {
+      "x": 1.2,
+      "y": 1.5,
+      "z": 0.9
+    },
+    "location": {
+      "latitude": 6.9285,
+      "longitude": 79.8640
+    }
+  }
+]
