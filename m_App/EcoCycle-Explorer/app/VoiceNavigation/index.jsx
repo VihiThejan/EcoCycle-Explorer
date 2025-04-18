@@ -7,8 +7,7 @@ import {
   Platform,
   Text,
 } from 'react-native';
-import MapView, { AnimatedRegion, Marker } from 'react-native-maps';
-import MapViewDirections from 'react-native-maps-directions';
+import MapView, { AnimatedRegion, Marker, Polyline } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
@@ -20,7 +19,7 @@ import {
   requestLocationPermission,
   getCurrentLocation,
   startWatchingLocation,
-  findNearbyLocations,
+  checkLocationMatch,
 } from '@/components/LocationSearch/locationUtils';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -32,41 +31,8 @@ const ASPECT_RATIO = screen.width / screen.height;
 const LATITUDE_DELTA = 0.04;
 const LONGITUDE_DELTA = LATITUDE_DELTA * ASPECT_RATIO;
 
-// Haversine formula for distance calculation
-const getDistance = (lat1, lon1, lat2, lon2) => {
-  const R = 6371; // Earth's radius in kilometers
-  const dLat = (lat2 - lat1) * (Math.PI / 180);
-  const dLon = (lon2 - lon1) * (Math.PI / 180);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * (Math.PI / 180)) *
-      Math.cos(lat2 * (Math.PI / 180)) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c; // Distance in kilometers
-};
-
-// Find nearby locations along the route
-const findNearbyAlongRoute = (routeCoordinates, allLocations, radius = 2) => {
-  const nearby = new Set();
-  routeCoordinates.forEach((routePoint) => {
-    allLocations.forEach((location) => {
-      const distance = getDistance(
-        routePoint.latitude,
-        routePoint.longitude,
-        location.latitude,
-        location.longitude
-      );
-      if (distance <= radius) {
-        nearby.add(location);
-      }
-    });
-  });
-  return Array.from(nearby);
-};
-
 const VoiceNavigation = () => {
-  const { setDestination, destination, locationsData, isLoading, error, refreshLocations } = useLocation();
+  const { setDestination, destination, locationsData, routeCoordinates, isLoading, error, refreshLocations } = useLocation();
   const params = useLocalSearchParams();
   const router = useRouter();
   const mapRef = useRef();
@@ -88,12 +54,10 @@ const VoiceNavigation = () => {
   const [weatherData, setWeatherData] = useState(null);
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
-  const [nearbyLocations, setNearbyLocations] = useState([]);
   const [currentActiveLocationId, setCurrentActiveLocationId] = useState(null);
-  const [routeMode, setRouteMode] = useState('BICYCLING');
   const [isTracking, setIsTracking] = useState(false);
   const watchSubscription = useRef(null);
-  const [isInitialized, setIsInitialized] = useState(false); // Add flag to prevent multiple runs
+  const [isInitialized, setIsInitialized] = useState(false);
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
@@ -101,39 +65,18 @@ const VoiceNavigation = () => {
     console.log("locationsData in VoiceNavigation:", locationsData.map(loc => loc.id));
   }, [locationsData]);
 
-  const findLocationWithinRange = (
-    latitude,
-    longitude,
-    visitedLocations,
-    currentActiveLocationId
-  ) => {
-    return locationsData.find((location) => {
-      const distance = getDistance(
-        latitude,
-        longitude,
-        location.latitude,
-        location.longitude
-      );
-      const isNewLocation =
-        !visitedLocations.has(location.id) &&
-        location.id !== currentActiveLocationId;
-      return distance < 0.05 && isNewLocation; // 0.05 km = 50 meters
-    });
-  };
-
   // Automatically clear storage and refresh on app load (run once)
   useEffect(() => {
     if (!isInitialized) {
       const initializeApp = async () => {
-        console.log('Initializing app: Clearing storage and refreshing locations...');
+        console.log('Initializing app: Clearing storage...');
         await AsyncStorage.removeItem('locations');
-        console.log('AsyncStorage cleared');
-        await refreshLocations();
-        setIsInitialized(true); // Mark as initialized to prevent re-running
+        await AsyncStorage.removeItem('route_coordinates');
+        setIsInitialized(true);
       };
       initializeApp();
     }
-  }, [isInitialized]); // Dependency on isInitialized to ensure it runs once
+  }, [isInitialized]);
 
   const fetchWeatherData = async (latitude, longitude) => {
     try {
@@ -197,6 +140,8 @@ const VoiceNavigation = () => {
               }));
               setDestination(endCoords);
               fetchWeatherData(startCoords.latitude, startCoords.longitude);
+              // Refresh ML model data with start and end coordinates
+              await refreshLocations(startCoords, endCoords);
               mapRef.current?.fitToCoordinates([startCoords, endCoords], {
                 edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
                 animated: true,
@@ -220,14 +165,14 @@ const VoiceNavigation = () => {
         destinationCodes: destination,
         routeStart: prevState.curLoc,
       }));
+      refreshLocations(prevState.curLoc, destination);
       mapRef.current?.fitToCoordinates([state.curLoc, destination], {
         edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
         animated: true,
       });
-      setNearbyLocations(findNearbyLocations(state.curLoc, destination, locationsData));
       fetchWeatherData(state.curLoc.latitude, state.curLoc.longitude);
     }
-  }, [destination, locationsData]);
+  }, [destination]);
 
   const startLiveTracking = async () => {
     if (!(await requestLocationPermission())) {
@@ -303,11 +248,11 @@ const VoiceNavigation = () => {
       }
     }
 
-    const matchedLocation = findLocationWithinRange(
+    const matchedLocation = checkLocationMatch(
       latitude,
       longitude,
-      visitedLocations,
-      currentActiveLocationId
+      locationsData,
+      visitedLocations
     );
     if (matchedLocation) {
       setCurrentLocationInfo(matchedLocation);
@@ -315,6 +260,20 @@ const VoiceNavigation = () => {
       setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
       setCurrentActiveLocationId(matchedLocation.id);
     }
+  };
+
+  // Haversine formula for distance calculation
+  const getDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lon2 - lon1) * (Math.PI / 180);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * (Math.PI / 180)) *
+        Math.cos(lat2 * (Math.PI / 180)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c; // Distance in kilometers
   };
 
   const animate = (latitude, longitude) => {
@@ -358,10 +317,8 @@ const VoiceNavigation = () => {
       destinationCodes: { latitude: 0, longitude: 0 },
       routeStart: null,
     }));
-    setNearbyLocations([]);
     setVisitedLocations(new Set());
     setCurrentActiveLocationId(null);
-    setRouteMode('BICYCLING');
   };
 
   const openModal = (event) => {
@@ -370,16 +327,6 @@ const VoiceNavigation = () => {
       modalizeRef.current?.open();
     } else {
       showError('Please select a destination first.');
-    }
-  };
-
-  const handleRouteError = (errorMessage) => {
-    console.error('MapViewDirections Error:', errorMessage);
-    if (routeMode === 'BICYCLING') {
-      console.log('Falling back to DRIVING mode');
-      setRouteMode('DRIVING');
-    } else {
-      showError('Unable to load route. Please try again.');
     }
   };
 
@@ -402,34 +349,14 @@ const VoiceNavigation = () => {
         {destinationCodes.latitude !== 0 && (
           <>
             <Marker coordinate={destinationCodes} pinColor="green" />
-            <MapViewDirections
-              origin={isTracking ? curLoc : routeStart}
-              destination={destinationCodes}
-              apikey={GOOGLE_MAP_KEY}
+            <Polyline
+              coordinates={routeCoordinates}
+              strokeColor="#3498db"
               strokeWidth={5}
-              strokeColor={routeMode === 'BICYCLING' ? '#00CC00' : '#3498db'}
-              mode={routeMode}
-              optimizeWaypoints={true}
-              onReady={(result) => {
-                const routeCoordinates = result.coordinates;
-                const nearby = findNearbyAlongRoute(routeCoordinates, locationsData);
-                setNearbyLocations(nearby);
-                if (!isTracking) {
-                  mapRef.current.fitToCoordinates(routeCoordinates, {
-                    edgePadding: { right: 30, bottom: 300, left: 30, top: 100 },
-                  });
-                }
-                console.log('Route loaded successfully:', {
-                  mode: routeMode,
-                  distance: result.distance,
-                  duration: result.duration,
-                });
-              }}
-              onError={handleRouteError}
             />
           </>
         )}
-        {nearbyLocations.map((location) => (
+        {locationsData.map((location) => (
           <Marker
             key={location.id}
             coordinate={{ latitude: location.latitude, longitude: location.longitude }}
@@ -440,7 +367,7 @@ const VoiceNavigation = () => {
               setCurrentLocationInfo(location);
               modalizeRef.current?.open();
             }}
-            pinColor="blue"
+            pinColor={location.predicted_relevant === 1 ? 'green' : 'blue'}
           />
         ))}
       </MapView>
