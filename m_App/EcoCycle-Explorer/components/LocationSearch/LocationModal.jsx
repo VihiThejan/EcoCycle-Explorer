@@ -6,15 +6,15 @@ import { Ionicons } from '@expo/vector-icons';
 
 const LocationModal = React.forwardRef(({ location }, ref) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [currentWordIndex, setCurrentWordIndex] = useState(-1); // Tracks the highlighted word
-  const scrollViewRef = useRef(null); // For auto-scrolling to the highlighted text
+  const [currentWordIndex, setCurrentWordIndex] = useState(-1);
+  const scrollViewRef = useRef(null);
 
   useEffect(() => {
     if (location) {
       startSpeech();
     }
     return () => {
-      Speech.stop(); // Clean up on unmount
+      Speech.stop();
     };
   }, [location]);
 
@@ -29,10 +29,9 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
         rate: 1.0,
         onStart: () => {
           setIsSpeaking(true);
-          setCurrentWordIndex(0); // Start with the first word
+          setCurrentWordIndex(0);
         },
         onBoundary: (event) => {
-          // This works better on iOS; Android support is limited
           if (event.charIndex) {
             const spokenText = location.description.substring(0, event.charIndex);
             const spokenWords = spokenText.split(' ').length - 1;
@@ -42,17 +41,16 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
         },
         onDone: () => {
           setIsSpeaking(false);
-          setCurrentWordIndex(-1); // Reset highlighting
+          setCurrentWordIndex(-1);
         },
         onStopped: () => {
           setIsSpeaking(false);
-          setCurrentWordIndex(-1); // Reset highlighting
+          setCurrentWordIndex(-1);
         },
       });
 
-      // Fallback: Approximate timing if onBoundary isn’t reliable
       if (Platform.OS === 'android') {
-        const avgWordDuration = (location.description.length / words.length / 0.13) * 1000; // Rough estimate: 130 wpm
+        const avgWordDuration = (location.description.length / words.length / 0.13) * 1000;
         const interval = setInterval(() => {
           if (wordIndex < words.length) {
             setCurrentWordIndex(wordIndex);
@@ -61,9 +59,9 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
           } else {
             clearInterval(interval);
           }
-        }, avgWordDuration / words.length); // Adjust timing per word
+        }, avgWordDuration / words.length);
 
-        return () => clearInterval(interval); // Cleanup interval
+        return () => clearInterval(interval);
       }
     }
   };
@@ -85,7 +83,7 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
   const scrollToHighlightedWord = () => {
     if (scrollViewRef.current && currentWordIndex >= 0) {
       scrollViewRef.current.scrollTo({
-        y: currentWordIndex * 24, // Approximate line height (adjust as needed)
+        y: currentWordIndex * 24,
         animated: true,
       });
     }
@@ -111,10 +109,8 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
   return (
     <Modalize ref={ref} snapPoint={500} modalHeight={700}>
       <View style={styles.modalContent}>
-        {/* Large Image */}
         <Image source={{ uri: location?.images[0] }} style={styles.largeImage} />
 
-        {/* Title and Speech Button Row */}
         <View style={styles.titleRow}>
           <Text style={styles.modalTitle}>{location?.title}</Text>
           <TouchableOpacity onPress={toggleSpeech}>
@@ -126,17 +122,21 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
           </TouchableOpacity>
         </View>
 
-        {/* Scrollable Content */}
         <ScrollView
           ref={scrollViewRef}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={true}
         >
+          <View style={styles.infoContainer}>
+            <Text style={styles.infoLabel}>Rating: {location?.rating.toFixed(1)}</Text>
+            <Text style={styles.infoLabel}>Distance from Route: {location?.distance_km.toFixed(2)} km</Text>
+            <Text style={styles.infoLabel}>Relevant: {location?.predicted_relevant === 1 ? 'Yes' : 'No'}</Text>
+          </View>
+
           <View style={styles.descriptionContainer}>
             {renderDescription()}
           </View>
 
-          {/* Image Gallery */}
           <View style={styles.imageGallery}>
             {location?.images?.map((img, index) => (
               <Image key={index} source={{ uri: img }} style={styles.galleryImage} />
@@ -174,6 +174,14 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingBottom: 20,
   },
+  infoContainer: {
+    marginBottom: 15,
+  },
+  infoLabel: {
+    fontSize: 16,
+    color: '#444',
+    marginBottom: 5,
+  },
   descriptionContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -184,7 +192,7 @@ const styles = StyleSheet.create({
     color: '#444',
   },
   highlightedWord: {
-    backgroundColor: '#FFFF99', // Light yellow highlight
+    backgroundColor: '#FFFF99',
     paddingHorizontal: 4,
     borderRadius: 4,
   },

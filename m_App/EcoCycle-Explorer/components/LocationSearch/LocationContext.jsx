@@ -1,108 +1,155 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
+import { showError } from '@/components/LocationSearch/HelperFunction';
+
+// API URL
+const BASE_URL = 'http://192.168.142.227:4000'; // Change to :5000 if backend uses 5000
 
 const LocationContext = createContext();
 
 export const LocationProvider = ({ children }) => {
   const [destination, setDestination] = useState(null);
   const [locationsData, setLocationsData] = useState([]);
+  const [routeCoordinates, setRouteCoordinates] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const loadLocations = async (forceRefresh = false) => {
+  const loadLocations = async (forceRefresh = false, startCoords = null, endCoords = null) => {
     try {
       setIsLoading(true);
       setError(null);
 
       if (forceRefresh) {
         console.log('Forcing refresh, clearing AsyncStorage...');
-        await AsyncStorage.removeItem('locations'); // Clear old data
+        await AsyncStorage.removeItem('locations');
+        await AsyncStorage.removeItem('route_coordinates');
       }
 
-      // Check if locations are already in AsyncStorage
+      // Check AsyncStorage
       const cachedLocations = await AsyncStorage.getItem('locations');
-      if (cachedLocations && !forceRefresh) {
+      const cachedRoute = await AsyncStorage.getItem('route_coordinates');
+      if (cachedLocations && cachedRoute && !forceRefresh) {
         try {
           const parsedLocations = JSON.parse(cachedLocations);
-          if (Array.isArray(parsedLocations)) {
+          const parsedRoute = JSON.parse(cachedRoute);
+          if (Array.isArray(parsedLocations) && Array.isArray(parsedRoute)) {
             setLocationsData(parsedLocations);
-            console.log("Retrieved from AsyncStorage:", parsedLocations);
+            setRouteCoordinates(parsedRoute);
+            console.log("Retrieved from AsyncStorage:", parsedLocations.length, "locations,", parsedRoute.length, "route points");
             return;
           } else {
-            console.warn('Cached locations is not an array:', parsedLocations);
+            console.warn('Cached data is invalid:', parsedLocations, parsedRoute);
             await AsyncStorage.removeItem('locations');
+            await AsyncStorage.removeItem('route_coordinates');
           }
         } catch (parseError) {
-          console.error('Error parsing cached locations:', parseError);
+          console.error('Error parsing cached data:', parseError);
           await AsyncStorage.removeItem('locations');
+          await AsyncStorage.removeItem('route_coordinates');
         }
       }
 
-      // Fetch from backend
-      console.log('Fetching from API...');
-      const response = await axios.get('http://178.128.27.126/api/locations', {
-        headers: { 'Cache-Control': 'no-cache' } // Prevent browser/server caching
-      });
-      const data = response.data;
-      console.log("Raw API data:", data);
-
-      if (!Array.isArray(data)) {
-        throw new Error('API response is not an array');
+      // Validate coordinates
+      if (!startCoords || !endCoords) {
+        console.log('No start/end coordinates provided, skipping API call');
+        setLocationsData([]);
+        setRouteCoordinates([]);
+        return;
       }
 
-      const formattedLocations = data.map(loc => {
+      const payload = {
+        start_lat: startCoords.latitude,
+        start_lon: startCoords.longitude,
+        end_lat: endCoords.latitude,
+        end_lon: endCoords.longitude,
+      };
+
+      console.log('Sending POST request to:', `${BASE_URL}/api/get-route`, 'Payload:', payload);
+      const response = await axios.post(`${BASE_URL}/api/get-route`, payload, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache',
+        },
+        timeout: 30000, // Increased for Python script
+      });
+      console.log('Response headers:', response.headers);
+      console.log('Raw API data:', response.data);
+
+      const data = response.data;
+
+      if (!data.attractions || !Array.isArray(data.attractions) || !data.route_coordinates || !Array.isArray(data.route_coordinates)) {
+        throw new Error('Invalid API response structure');
+      }
+
+      const formattedLocations = data.attractions.map((loc, index) => {
         if (!loc.latitude || !loc.longitude) {
           console.warn('Invalid location data:', loc);
           return null;
         }
         return {
-          id: loc._id || loc.id || `temp-id-${Math.random()}`,
+          id: loc.name + '-' + index,
           latitude: parseFloat(loc.latitude),
           longitude: parseFloat(loc.longitude),
-          title: loc.title || 'Unnamed Location',
-          description: loc.description || 'No description',
-          images: loc.images || [],
+          title: loc.name || 'Unnamed Location',
+          description: loc.description || 'No description available',
+          images: ['https://via.placeholder.com/400'],
+          rating: loc.rating || 0.0,
+          distance_km: loc.distance_km || 0.0,
+          predicted_relevant: loc.predicted_relevant || 0,
         };
       }).filter(loc => loc !== null);
 
+      const formattedRoute = data.route_coordinates.map(coord => ({
+        latitude: parseFloat(coord.lat),
+        longitude: parseFloat(coord.lon),
+      }));
+
       console.log("Formatted locations:", formattedLocations);
+      console.log("Formatted route coordinates:", formattedRoute);
 
       if (formattedLocations.length === 0) {
         throw new Error('No valid locations after formatting');
       }
 
       await AsyncStorage.setItem('locations', JSON.stringify(formattedLocations));
+      await AsyncStorage.setItem('route_coordinates', JSON.stringify(formattedRoute));
       setLocationsData(formattedLocations);
+      setRouteCoordinates(formattedRoute);
     } catch (err) {
-      console.error('Error loading locations:', err.message);
+      console.error('Error loading locations:', err.message, err);
+      let errorMessage = 'Failed to load locations. Please try again.';
       if (err.response) {
         console.error('API Response Error:', err.response.status, err.response.data);
+        errorMessage = `Server error: ${err.response.status} - ${err.response.data.message || 'Unknown error'}`;
       } else if (err.request) {
-        console.error('No response received from API. Possible CORS or network issue.');
+        console.error('No response received from API. Likely CORS or network issue.');
+        errorMessage = 'Network error: Cannot connect to server at 192.168.142.227:4000. Verify CORS, port, and network.';
+      } else {
+        errorMessage = `Request error: ${err.message}`;
       }
-      setError('Failed to load locations. Please try again later.');
-      setLocationsData([]); // Reset to empty array on error
+      setError(errorMessage);
+      setLocationsData([]);
+      setRouteCoordinates([]);
+      showError(errorMessage);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Initial load
-  useEffect(() => {
-    loadLocations();
-  }, []);
-
-  // Log locationsData when it updates
-  useEffect(() => {
-    console.log("Updated locationsData in LocationProvider:", locationsData);
-  }, [locationsData]);
-
-  // Refresh function to force a new fetch
-  const refreshLocations = () => loadLocations(true);
+  // Refresh function
+  const refreshLocations = (startCoords, endCoords) => loadLocations(true, startCoords, endCoords);
 
   return (
-    <LocationContext.Provider value={{ destination, setDestination, locationsData, isLoading, error, refreshLocations }}>
+    <LocationContext.Provider value={{
+      destination,
+      setDestination,
+      locationsData,
+      routeCoordinates,
+      isLoading,
+      error,
+      refreshLocations,
+    }}>
       {children}
     </LocationContext.Provider>
   );
