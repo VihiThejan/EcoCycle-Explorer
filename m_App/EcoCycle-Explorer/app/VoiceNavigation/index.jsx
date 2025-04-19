@@ -6,6 +6,8 @@ import {
   Dimensions,
   Platform,
   Text,
+  ActivityIndicator,
+  Image, // Added for resizing the bicycle icon
 } from 'react-native';
 import MapView, { AnimatedRegion, Marker, Polyline } from 'react-native-maps';
 import * as Location from 'expo-location';
@@ -23,8 +25,11 @@ import {
 } from '@/components/LocationSearch/locationUtils';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import polyline from '@mapbox/polyline';
 
 const OPEN_WEATHER_API_KEY = '2a6a6470635eba7b2b7c94cb528ee610';
+const BASE_URL = 'http://192.168.142.227:4000';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
@@ -56,8 +61,12 @@ const VoiceNavigation = () => {
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
   const [currentActiveLocationId, setCurrentActiveLocationId] = useState(null);
   const [isTracking, setIsTracking] = useState(false);
+  const [isTrackingLoading, setIsTrackingLoading] = useState(false);
   const watchSubscription = useRef(null);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [liveToStartRoute, setLiveToStartRoute] = useState([]);
+  const [nearbyLiveToStart, setNearbyLiveToStart] = useState([]);
+  const [nearbyStartToEnd, setNearbyStartToEnd] = useState([]);
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
@@ -65,7 +74,6 @@ const VoiceNavigation = () => {
     console.log("locationsData in VoiceNavigation:", locationsData.map(loc => loc.id));
   }, [locationsData]);
 
-  // Automatically clear storage and refresh on app load (run once)
   useEffect(() => {
     if (!isInitialized) {
       const initializeApp = async () => {
@@ -116,6 +124,79 @@ const VoiceNavigation = () => {
     }
   };
 
+  const getDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lon2 - lon1) * (Math.PI / 180);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * (Math.PI / 180)) *
+        Math.cos(lat2 * (Math.PI / 180)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  const isLocationNearRoute = (location, routeCoords) => {
+    return routeCoords.some(coord => {
+      const distance = getDistance(
+        location.latitude,
+        location.longitude,
+        coord.latitude,
+        coord.longitude
+      );
+      return distance <= 2;
+    });
+  };
+
+  useEffect(() => {
+    if (routeCoordinates.length > 0) {
+      const nearby = locationsData.filter(loc =>
+        isLocationNearRoute(loc, routeCoordinates)
+      );
+      setNearbyStartToEnd(nearby);
+      console.log('Nearby start-to-end locations:', nearby.length);
+    } else {
+      setNearbyStartToEnd([]);
+    }
+  }, [routeCoordinates, locationsData]);
+
+  const fetchLiveToStartRoute = async (liveCoords, startCoords) => {
+    try {
+      const origin = `${liveCoords.latitude},${liveCoords.longitude}`;
+      const destination = `${startCoords.latitude},${startCoords.longitude}`;
+      const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=driving&key=${GOOGLE_MAP_KEY}`;
+
+      console.log('Fetching live-to-start route from Google Maps Directions API:', url);
+      const response = await axios.get(url, {
+        timeout: 30000,
+      });
+
+      const data = response.data;
+      console.log('Google Maps Directions API response:', data);
+
+      if (data.status !== 'OK') {
+        throw new Error(`Directions API error: ${data.status}`);
+      }
+
+      if (!data.routes || data.routes.length === 0) {
+        throw new Error('No routes found');
+      }
+
+      const encodedPolyline = data.routes[0].overview_polyline.points;
+      const decodedCoords = polyline.decode(encodedPolyline);
+      const routeCoords = decodedCoords.map(point => ({
+        latitude: point[0],
+        longitude: point[1],
+      }));
+
+      return routeCoords;
+    } catch (error) {
+      console.error('Error fetching live-to-start route:', error.message, error);
+      throw error;
+    }
+  };
+
   useEffect(() => {
     const fetchRouteCoordinates = async () => {
       if (params.routeData) {
@@ -140,7 +221,6 @@ const VoiceNavigation = () => {
               }));
               setDestination(endCoords);
               fetchWeatherData(startCoords.latitude, startCoords.longitude);
-              // Refresh ML model data with start and end coordinates
               await refreshLocations(startCoords, endCoords);
               mapRef.current?.fitToCoordinates([startCoords, endCoords], {
                 edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
@@ -165,7 +245,7 @@ const VoiceNavigation = () => {
         destinationCodes: destination,
         routeStart: prevState.curLoc,
       }));
-      refreshLocations(prevState.curLoc, destination);
+      refreshLocations(state.curLoc, destination);
       mapRef.current?.fitToCoordinates([state.curLoc, destination], {
         edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
         animated: true,
@@ -181,27 +261,71 @@ const VoiceNavigation = () => {
     }
 
     setIsTracking(true);
-    const location = await getCurrentLocation();
-    updateLocation(
-      location.coords.latitude,
-      location.coords.longitude,
-      destinationCodes
-    );
-    mapRef.current?.animateToRegion({
-      latitude: location.coords.latitude,
-      longitude: location.coords.longitude,
-      latitudeDelta: LATITUDE_DELTA,
-      longitudeDelta: LONGITUDE_DELTA,
-    });
+    setIsTrackingLoading(true);
 
-    watchSubscription.current = await startWatchingLocation((lat, lon) => {
-      updateLocation(lat, lon, destinationCodes);
-      fetchWeatherData(lat, lon);
-    });
+    try {
+      const location = await getCurrentLocation();
+      const liveCoords = {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+      };
+
+      updateLocation(liveCoords.latitude, liveCoords.longitude, destinationCodes);
+
+      if (routeStart && routeStart.latitude !== 0) {
+        try {
+          const liveToStart = await fetchLiveToStartRoute(liveCoords, routeStart);
+          setLiveToStartRoute(liveToStart);
+
+          const nearby = locationsData.filter(loc =>
+            isLocationNearRoute(loc, liveToStart)
+          );
+          setNearbyLiveToStart(nearby);
+
+          const coordsToFit = [
+            liveCoords,
+            routeStart,
+            ...(nearby.map(loc => ({
+              latitude: loc.latitude,
+              longitude: loc.longitude,
+            }))),
+          ].filter(coord => coord.latitude !== 0 && coord.longitude !== 0);
+          mapRef.current?.fitToCoordinates(coordsToFit, {
+            edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
+            animated: true,
+          });
+        } catch (error) {
+          showError('Failed to fetch route to starting point');
+          setLiveToStartRoute([]);
+          setNearbyLiveToStart([]);
+          mapRef.current?.fitToCoordinates([liveCoords, routeStart], {
+            edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
+            animated: true,
+          });
+        }
+      } else {
+        showError('No starting point set');
+        mapRef.current?.animateToRegion({
+          latitude: liveCoords.latitude,
+          longitude: liveCoords.longitude,
+          latitudeDelta: LATITUDE_DELTA,
+          longitudeDelta: LONGITUDE_DELTA,
+        });
+      }
+
+      watchSubscription.current = await startWatchingLocation((lat, lon) => {
+        updateLocation(lat, lon, destinationCodes);
+        fetchWeatherData(lat, lon);
+      });
+    } finally {
+      setIsTrackingLoading(false);
+    }
   };
 
   const stopLiveTracking = () => {
     setIsTracking(false);
+    setLiveToStartRoute([]);
+    setNearbyLiveToStart([]);
     if (watchSubscription.current) {
       watchSubscription.current.remove();
       watchSubscription.current = null;
@@ -232,7 +356,7 @@ const VoiceNavigation = () => {
     if (!dest) return;
 
     if (currentActiveLocationId) {
-      const activeLocation = locationsData.find(
+      const activeLocation = nearbyStartToEnd.find(
         (loc) => loc.id === currentActiveLocationId
       );
       if (activeLocation) {
@@ -251,7 +375,7 @@ const VoiceNavigation = () => {
     const matchedLocation = checkLocationMatch(
       latitude,
       longitude,
-      locationsData,
+      nearbyStartToEnd,
       visitedLocations
     );
     if (matchedLocation) {
@@ -260,20 +384,6 @@ const VoiceNavigation = () => {
       setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
       setCurrentActiveLocationId(matchedLocation.id);
     }
-  };
-
-  // Haversine formula for distance calculation
-  const getDistance = (lat1, lon1, lat2, lon2) => {
-    const R = 6371; // Earth's radius in kilometers
-    const dLat = (lat2 - lat1) * (Math.PI / 180);
-    const dLon = (lon2 - lon1) * (Math.PI / 180);
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * (Math.PI / 180)) *
-        Math.cos(lat2 * (Math.PI / 180)) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c; // Distance in kilometers
   };
 
   const animate = (latitude, longitude) => {
@@ -319,6 +429,9 @@ const VoiceNavigation = () => {
     }));
     setVisitedLocations(new Set());
     setCurrentActiveLocationId(null);
+    setLiveToStartRoute([]);
+    setNearbyLiveToStart([]);
+    setNearbyStartToEnd([]);
   };
 
   const openModal = (event) => {
@@ -330,7 +443,6 @@ const VoiceNavigation = () => {
     }
   };
 
-  if (isLoading) return <Text>Loading locations...</Text>;
   if (error) return <Text>Error: {error}</Text>;
 
   return (
@@ -343,20 +455,61 @@ const VoiceNavigation = () => {
           latitudeDelta: LATITUDE_DELTA,
           longitudeDelta: LONGITUDE_DELTA,
         }}
-        showsUserLocation={isTracking}
+        showsUserLocation={isTracking} // Enable default blue dot for real-time tracking
       >
-        <Marker.Animated ref={markerRef} coordinate={curLoc} />
-        {destinationCodes.latitude !== 0 && (
-          <>
-            <Marker coordinate={destinationCodes} pinColor="green" />
-            <Polyline
-              coordinates={routeCoordinates}
-              strokeColor="#3498db"
-              strokeWidth={5}
+        {/* Current Location Marker (Bicycle Icon) - Show only when not tracking */}
+        {!isTracking && (
+          <Marker.Animated
+            ref={markerRef}
+            coordinate={curLoc}
+            title="Current Location"
+          >
+            <Image
+              source={{ uri: 'https://img.icons8.com/color/48/000000/bicycle.png' }}
+              style={{ width: 64, height: 64 }} // Increased size to 64x64
             />
-          </>
+          </Marker.Animated>
         )}
-        {locationsData.map((location) => (
+
+        {/* Start Location Marker (Flag Icon) */}
+        {routeStart && routeStart.latitude !== 0 && (
+          <Marker
+            coordinate={routeStart}
+            title="Start Location"
+            image={{ uri: 'https://img.icons8.com/fluency/48/000000/flag.png' }}
+          />
+        )}
+
+        {/* End Location Marker (Checkered Flag Icon) */}
+        {destinationCodes.latitude !== 0 && (
+          <Marker
+            coordinate={destinationCodes}
+            title="Destination"
+            image={{ uri: 'https://img.icons8.com/fluency/48/000000/finish-flag.png' }}
+          />
+        )}
+
+        {/* Live-to-Start Route (Black, Solid Line) */}
+        {liveToStartRoute.length > 0 && (
+          <Polyline
+            coordinates={liveToStartRoute}
+            strokeColor="#04b533" // Changed to black
+            strokeWidth={4}
+            // Removed lineDashPattern to make it a solid line
+          />
+        )}
+
+        {/* Start-to-End Route (Blue, Solid, Uber-inspired) */}
+        {routeCoordinates.length > 0 && (
+          <Polyline
+            coordinates={routeCoordinates}
+            strokeColor="#1A73E8"
+            strokeWidth={4}
+          />
+        )}
+
+        {/* Nearby Locations (Modern Pin Icon) */}
+        {nearbyStartToEnd.map((location) => (
           <Marker
             key={location.id}
             coordinate={{ latitude: location.latitude, longitude: location.longitude }}
@@ -367,10 +520,17 @@ const VoiceNavigation = () => {
               setCurrentLocationInfo(location);
               modalizeRef.current?.open();
             }}
-            pinColor={location.predicted_relevant === 1 ? 'green' : 'blue'}
+            image={{ uri: 'https://img.icons8.com/fluency/48/000000/marker.png' }}
           />
         ))}
       </MapView>
+
+      {(isLoading || isTrackingLoading) && (
+        <View style={styles.preloaderContainer}>
+          <ActivityIndicator size="large" color="#00FF00" />
+          <Text style={styles.preloaderText}>Finding your perfect route...</Text>
+        </View>
+      )}
 
       {weatherData && (
         <View style={styles.weatherContainer}>
@@ -428,6 +588,18 @@ const VoiceNavigation = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
+  preloaderContainer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
+  },
+  preloaderText: {
+    color: '#fff',
+    fontSize: 18,
+    marginTop: 10,
+  },
   centerButton: {
     position: 'absolute',
     bottom: 50,
