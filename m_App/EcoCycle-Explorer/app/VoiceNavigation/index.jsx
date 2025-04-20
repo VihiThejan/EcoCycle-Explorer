@@ -520,7 +520,7 @@ const VoiceNavigation = () => {
               setCurrentLocationInfo(location);
               modalizeRef.current?.open();
             }}
-            image={{ uri: 'https://img.icons8.com/fluency/48/000000/marker.png' }}
+            image={{ uri: 'https://img.icons8.com/fluency/48/000000/marker.png'}}
           />
         ))}
       </MapView>
