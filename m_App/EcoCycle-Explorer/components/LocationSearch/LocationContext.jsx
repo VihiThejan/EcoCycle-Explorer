@@ -4,7 +4,7 @@ import axios from 'axios';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 
 // API URL
-const BASE_URL = 'http://192.168.142.227:4000'; // Change to :5000 if backend uses 5000
+const BASE_URL = 'http://192.168.174.227:4000'; // Change to :5000 if backend uses 5000
 
 const LocationContext = createContext();
 

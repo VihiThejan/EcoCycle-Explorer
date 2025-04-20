@@ -29,7 +29,7 @@ import axios from 'axios';
 import polyline from '@mapbox/polyline';
 
 const OPEN_WEATHER_API_KEY = '2a6a6470635eba7b2b7c94cb528ee610';
-const BASE_URL = 'http://192.168.142.227:4000';
+const BASE_URL = 'http://192.168.174.227:4000';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
