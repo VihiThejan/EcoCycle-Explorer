@@ -1,109 +1,127 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Platform, ActivityIndicator, Alert } from 'react-native';
 import { Modalize } from 'react-native-modalize';
 import * as Speech from 'expo-speech';
 import { Ionicons } from '@expo/vector-icons';
+import axios from 'axios';
+import { getPreferredLanguage, setPreferredLanguage, SUPPORTED_LANGUAGES } from '../../utils/languageUtils';
+import { Picker } from '@react-native-picker/picker';
 
 const LocationModal = React.forwardRef(({ location }, ref) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [currentWordIndex, setCurrentWordIndex] = useState(-1);
+  const [translatedDescription, setTranslatedDescription] = useState('');
+  const [preferredLanguage, setPreferredLanguage] = useState('en');
+  const [isTranslating, setIsTranslating] = useState(false);
   const scrollViewRef = useRef(null);
 
   useEffect(() => {
-    if (location) {
-      startSpeech();
+    // Fetch the user's preferred language on mount
+    const fetchPreferredLanguage = async () => {
+      const lang = await getPreferredLanguage();
+      setPreferredLanguage(lang);
+    };
+
+    fetchPreferredLanguage();
+  }, []);
+
+  useEffect(() => {
+    if (location && location.description) {
+      // Translate the description when the location or language changes
+      translateDescription(location.description, preferredLanguage);
     }
     return () => {
       Speech.stop();
     };
-  }, [location]);
+  }, [location, preferredLanguage]);
 
-  const startSpeech = () => {
-    if (location?.description) {
-      const words = location.description.split(' ');
-      let wordIndex = 0;
+  // Handle language selection change
+  const handleLanguageChange = async (languageCode) => {
+    setPreferredLanguage(languageCode);
+    await setPreferredLanguage(languageCode); // Save the new language preference
+    if (isSpeaking) {
+      stopSpeech(); // Stop current speech if playing
+    }
+  };
 
-      Speech.speak(location.description, {
-        language: 'en',
+  // Function to translate the description using MyMemory API
+  const translateDescription = async (text, targetLanguage) => {
+    if (targetLanguage === 'en') {
+      // If the target language is English, no translation needed
+      setTranslatedDescription(text);
+      startSpeech(text, targetLanguage);
+      return;
+    }
+
+    setIsTranslating(true);
+    try {
+      const response = await axios.get('https://api.mymemory.translated.net/get', {
+        params: {
+          q: text,
+          langpair: `en|${targetLanguage}`,
+        },
+      });
+
+      if (response.data.responseStatus !== 200) {
+        throw new Error(`MyMemory API error: ${response.data.responseDetails}`);
+      }
+
+      const translatedText = response.data.responseData.translatedText;
+      setTranslatedDescription(translatedText);
+      startSpeech(translatedText, targetLanguage);
+    } catch (error) {
+      console.error('Error translating description:', error);
+      Alert.alert('Translation Error', 'Unable to translate the description. Displaying in English.');
+      setTranslatedDescription(text);
+      startSpeech(text, 'en');
+    } finally {
+      setIsTranslating(false);
+    }
+  };
+
+  const startSpeech = (textToSpeak, language) => {
+    if (textToSpeak) {
+      Speech.speak(textToSpeak, {
+        language: language,
         pitch: 1.0,
         rate: 1.0,
         onStart: () => {
           setIsSpeaking(true);
-          setCurrentWordIndex(0);
-        },
-        onBoundary: (event) => {
-          if (event.charIndex) {
-            const spokenText = location.description.substring(0, event.charIndex);
-            const spokenWords = spokenText.split(' ').length - 1;
-            setCurrentWordIndex(spokenWords);
-            scrollToHighlightedWord();
-          }
         },
         onDone: () => {
           setIsSpeaking(false);
-          setCurrentWordIndex(-1);
         },
         onStopped: () => {
           setIsSpeaking(false);
-          setCurrentWordIndex(-1);
+        },
+        onError: (error) => {
+          console.warn(`Speech error for language ${language}: ${error}. Falling back to English.`);
+          Speech.speak(textToSpeak, { language: 'en' });
         },
       });
-
-      if (Platform.OS === 'android') {
-        const avgWordDuration = (location.description.length / words.length / 0.13) * 1000;
-        const interval = setInterval(() => {
-          if (wordIndex < words.length) {
-            setCurrentWordIndex(wordIndex);
-            scrollToHighlightedWord();
-            wordIndex++;
-          } else {
-            clearInterval(interval);
-          }
-        }, avgWordDuration / words.length);
-
-        return () => clearInterval(interval);
-      }
     }
   };
 
   const stopSpeech = () => {
     Speech.stop();
     setIsSpeaking(false);
-    setCurrentWordIndex(-1);
   };
 
   const toggleSpeech = () => {
     if (isSpeaking) {
       stopSpeech();
     } else {
-      startSpeech();
-    }
-  };
-
-  const scrollToHighlightedWord = () => {
-    if (scrollViewRef.current && currentWordIndex >= 0) {
-      scrollViewRef.current.scrollTo({
-        y: currentWordIndex * 24,
-        animated: true,
-      });
+      startSpeech(translatedDescription, preferredLanguage);
     }
   };
 
   const renderDescription = () => {
-    if (!location?.description) return null;
+    if (!translatedDescription) return null;
 
-    const words = location.description.split(' ');
-    return words.map((word, index) => (
-      <Text
-        key={index}
-        style={[
-          styles.word,
-          currentWordIndex === index ? styles.highlightedWord : null,
-        ]}
-      >
-        {word}{' '}
+    return (
+      <Text style={styles.descriptionText}>
+        {translatedDescription}
       </Text>
-    ));
+    );
   };
 
   return (
@@ -111,15 +129,30 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
       <View style={styles.modalContent}>
         <Image source={{ uri: location?.images[0] }} style={styles.largeImage} />
 
-        <View style={styles.titleRow}>
-          <Text style={styles.modalTitle}>{location?.title}</Text>
-          <TouchableOpacity onPress={toggleSpeech}>
-            <Ionicons
-              name={isSpeaking ? 'stop-circle' : 'play-circle'}
-              size={50}
-              color={isSpeaking ? '#FF4444' : '#000'}
-            />
-          </TouchableOpacity>
+        <View style={styles.headerRow}>
+          <View style={styles.titleRow}>
+            <Text style={styles.modalTitle}>{location?.title}</Text>
+            <TouchableOpacity onPress={toggleSpeech}>
+              <Ionicons
+                name={isSpeaking ? 'stop-circle' : 'play-circle'}
+                size={50}
+                color={isSpeaking ? '#FF4444' : '#000'}
+              />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.pickerContainer}>
+            <Picker
+              selectedValue={preferredLanguage}
+              onValueChange={(itemValue) => handleLanguageChange(itemValue)}
+              style={styles.languagePicker}
+              mode="dropdown"
+              accessibilityLabel="Select language"
+            >
+              {Object.entries(SUPPORTED_LANGUAGES).map(([code, name]) => (
+                <Picker.Item key={code} label={name} value={code} />
+              ))}
+            </Picker>
+          </View>
         </View>
 
         <ScrollView
@@ -143,6 +176,15 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
             ))}
           </View>
         </ScrollView>
+
+        {isTranslating && (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#00FF00" />
+            <Text style={styles.translatingCaption}>
+              Translating into {SUPPORTED_LANGUAGES[preferredLanguage]}...
+            </Text>
+          </View>
+        )}
       </View>
     </Modalize>
   );
@@ -150,8 +192,29 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
 
 const styles = StyleSheet.create({
   modalContent: {
-    padding: 20,
     flex: 1,
+    backgroundColor: '#fff',
+    position: 'relative',
+  },
+  loadingContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff', // Solid white background
+  },
+  translatingCaption: {
+    marginTop: 20,
+    fontSize: 18,
+    color: '#000', // Black text for visibility on white background
+    textAlign: 'center',
+  },
+  headerRow: {
+    marginBottom: 10,
+    paddingHorizontal: 20,
   },
   titleRow: {
     flexDirection: 'row',
@@ -163,6 +226,19 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: 'bold',
     flex: 1,
+    color: '#000',
+  },
+  pickerContainer: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 5,
+    overflow: 'hidden',
+    backgroundColor: '#f9f9f9',
+  },
+  languagePicker: {
+    height: Platform.OS === 'ios' ? 150 : 50,
+    width: '100%',
+    color: '#000',
   },
   largeImage: {
     width: '100%',
@@ -173,6 +249,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingBottom: 20,
+    paddingHorizontal: 20,
   },
   infoContainer: {
     marginBottom: 15,
@@ -183,18 +260,12 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   descriptionContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    marginBottom: 15,
   },
-  word: {
+  descriptionText: {
     fontSize: 16,
     lineHeight: 24,
     color: '#444',
-  },
-  highlightedWord: {
-    backgroundColor: '#FFFF99',
-    paddingHorizontal: 4,
-    borderRadius: 4,
   },
   imageGallery: {
     flexDirection: 'row',
