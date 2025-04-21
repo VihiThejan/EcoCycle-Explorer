@@ -7,7 +7,7 @@ import {
   Platform,
   Text,
   ActivityIndicator,
-  Image, // Added for resizing the bicycle icon
+  Image,
 } from 'react-native';
 import MapView, { AnimatedRegion, Marker, Polyline } from 'react-native-maps';
 import * as Location from 'expo-location';
@@ -455,9 +455,8 @@ const VoiceNavigation = () => {
           latitudeDelta: LATITUDE_DELTA,
           longitudeDelta: LONGITUDE_DELTA,
         }}
-        showsUserLocation={isTracking} // Enable default blue dot for real-time tracking
+        showsUserLocation={isTracking}
       >
-        {/* Current Location Marker (Bicycle Icon) - Show only when not tracking */}
         {!isTracking && (
           <Marker.Animated
             ref={markerRef}
@@ -466,12 +465,11 @@ const VoiceNavigation = () => {
           >
             <Image
               source={{ uri: 'https://img.icons8.com/color/48/000000/bicycle.png' }}
-              style={{ width: 64, height: 64 }} // Increased size to 64x64
+              style={{ width: 64, height: 64 }}
             />
           </Marker.Animated>
         )}
 
-        {/* Start Location Marker (Flag Icon) */}
         {routeStart && routeStart.latitude !== 0 && (
           <Marker
             coordinate={routeStart}
@@ -480,7 +478,6 @@ const VoiceNavigation = () => {
           />
         )}
 
-        {/* End Location Marker (Checkered Flag Icon) */}
         {destinationCodes.latitude !== 0 && (
           <Marker
             coordinate={destinationCodes}
@@ -489,17 +486,14 @@ const VoiceNavigation = () => {
           />
         )}
 
-        {/* Live-to-Start Route (Black, Solid Line) */}
         {liveToStartRoute.length > 0 && (
           <Polyline
             coordinates={liveToStartRoute}
-            strokeColor="#04b533" // Changed to black
+            strokeColor="#04b533"
             strokeWidth={4}
-            // Removed lineDashPattern to make it a solid line
           />
         )}
 
-        {/* Start-to-End Route (Blue, Solid, Uber-inspired) */}
         {routeCoordinates.length > 0 && (
           <Polyline
             coordinates={routeCoordinates}
@@ -508,7 +502,6 @@ const VoiceNavigation = () => {
           />
         )}
 
-        {/* Nearby Locations (Modern Pin Icon) */}
         {nearbyStartToEnd.map((location) => (
           <Marker
             key={location.id}
@@ -544,38 +537,35 @@ const VoiceNavigation = () => {
       )}
 
       <TouchableOpacity style={styles.centerButton} onPress={focusCurrentLocation}>
-        <Ionicons name="locate" size={24} color="#fff" />
+        <Ionicons name="locate" size={24} color="#000" />
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.destinationButton} onPress={onPressLocation}>
-        <Ionicons name="navigate" size={24} color="#fff" />
+        <Ionicons name="navigate" size={24} color="#000" />
       </TouchableOpacity>
 
       {destination && (
         <TouchableOpacity style={styles.openModalButton} onPress={openModal}>
-          <Ionicons name="information-circle" size={24} color="#fff" />
+          <Ionicons name="information-circle" size={24} color="#000" />
         </TouchableOpacity>
       )}
 
-      <TouchableOpacity style={styles.clearButton} onPress={clearDestination}>
-        <Ionicons name="close-circle" size={24} color="#fff" />
+      {/* <TouchableOpacity style={styles.clearButton} onPress={clearDestination}>
+        <Ionicons name="close-circle" size={24} color="#000" />
         <Text style={styles.clearButtonText}>Clear</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
       {destination && (
         <TouchableOpacity
-          style={[
-            styles.toggleTrackingButton,
-            { backgroundColor: isTracking ? '#FF4444' : '#4CAF50' },
-          ]}
+          style={[styles.toggleTrackingButton, { backgroundColor: isTracking ? '#FF0000' : '#fff' }]}
           onPress={toggleTracking}
         >
           <Ionicons
             name={isTracking ? 'stop' : 'play'}
             size={24}
-            color="#fff"
+            color={isTracking ? '#fff' : '#000'}
           />
-          <Text style={styles.toggleTrackingText}>
+          <Text style={[styles.toggleTrackingText, { color: isTracking ? '#fff' : '#000' }]}>
             {isTracking ? 'Stop Tracking' : 'Start Tracking'}
           </Text>
         </TouchableOpacity>
@@ -604,7 +594,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 50,
     right: 20,
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#fff',
     width: 50,
     height: 50,
     borderRadius: 25,
@@ -616,7 +606,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 50,
     left: 20,
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#fff',
     width: 50,
     height: 50,
     borderRadius: 25,
@@ -628,7 +618,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 125,
     right: 20,
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#fff',
     width: 50,
     height: 50,
     borderRadius: 25,
@@ -640,7 +630,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 125,
     left: 20,
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#fff',
     width: 100,
     height: 50,
     borderRadius: 25,
@@ -650,7 +640,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   clearButtonText: {
-    color: '#fff',
+    color: '#000',
     marginLeft: 5,
     fontSize: 16,
   },
@@ -670,7 +660,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   toggleTrackingText: {
-    color: '#fff',
     marginLeft: 5,
     fontSize: 16,
   },
