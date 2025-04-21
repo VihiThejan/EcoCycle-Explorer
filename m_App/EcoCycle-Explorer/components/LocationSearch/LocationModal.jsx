@@ -1,11 +1,34 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Platform, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Platform, ActivityIndicator, Alert, Modal } from 'react-native';
 import { Modalize } from 'react-native-modalize';
 import * as Speech from 'expo-speech';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import { getPreferredLanguage, setPreferredLanguage, SUPPORTED_LANGUAGES } from '../../utils/languageUtils';
-import { Picker } from '@react-native-picker/picker';
+
+// Map language codes to country codes for flags
+const LANGUAGE_FLAG_MAP = {
+  en: 'gb', // English -> Great Britain
+  es: 'es', // Spanish -> Spain
+  fr: 'fr', // French -> France
+  de: 'de', // German -> Germany
+  si: 'lk', // Sinhala -> Sri Lanka
+  ta: 'lk', // Tamil -> Sri Lanka
+  zh: 'cn', // Chinese (Mandarin) -> China
+  hi: 'in', // Hindi -> India
+  ar: 'sa', // Arabic -> Saudi Arabia (representative)
+  pt: 'pt', // Portuguese -> Portugal
+  ru: 'ru', // Russian -> Russia
+  ja: 'jp', // Japanese -> Japan
+  ko: 'kr', // Korean -> South Korea
+  it: 'it', // Italian -> Italy
+  nl: 'nl', // Dutch -> Netherlands
+  tr: 'tr', // Turkish -> Turkey
+  pl: 'pl', // Polish -> Poland
+  vi: 'vn', // Vietnamese -> Vietnam
+  th: 'th', // Thai -> Thailand
+  sw: 'ke', // Swahili -> Kenya (representative)
+};
 
 const LocationModal = React.forwardRef(({ location }, ref) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -21,6 +44,7 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
   });
   const [preferredLanguage, setPreferredLanguage] = useState('en');
   const [isTranslating, setIsTranslating] = useState(false);
+  const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
   const scrollViewRef = useRef(null);
 
   useEffect(() => {
@@ -50,6 +74,7 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
     if (isSpeaking) {
       stopSpeech(); // Stop current speech if playing
     }
+    setIsLanguageModalVisible(false); // Close the language modal
   };
 
   // Function to translate all text content using MyMemory API
@@ -206,6 +231,17 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
         <View style={styles.headerRow}>
           <View style={styles.titleRow}>
             <Text style={styles.modalTitle}>{translatedTitle || location?.title}</Text>
+            {/* Language Button with Flag Filling the Circle */}
+            <TouchableOpacity
+              style={styles.languageButton}
+              onPress={() => setIsLanguageModalVisible(true)}
+            >
+              <Image
+                source={{ uri: `https://flagcdn.com/48x36/${LANGUAGE_FLAG_MAP[preferredLanguage]}.png` }}
+                style={styles.languageIcon}
+              />
+            </TouchableOpacity>
+            {/* Text-to-Speech Button */}
             <TouchableOpacity onPress={toggleSpeech}>
               <Ionicons
                 name={isSpeaking ? 'stop-circle' : 'play-circle'}
@@ -214,20 +250,40 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
               />
             </TouchableOpacity>
           </View>
-          <View style={styles.pickerContainer}>
-            <Picker
-              selectedValue={preferredLanguage}
-              onValueChange={(itemValue) => handleLanguageChange(itemValue)}
-              style={styles.languagePicker}
-              mode="dropdown"
-              accessibilityLabel="Select language"
-            >
-              {Object.entries(SUPPORTED_LANGUAGES).map(([code, name]) => (
-                <Picker.Item key={code} label={name} value={code} />
-              ))}
-            </Picker>
-          </View>
         </View>
+
+        {/* Language Selection Modal */}
+        <Modal
+          visible={isLanguageModalVisible}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setIsLanguageModalVisible(false)}
+        >
+          <TouchableOpacity
+            style={styles.modalOverlay}
+            activeOpacity={1}
+            onPress={() => setIsLanguageModalVisible(false)}
+          >
+            <View style={styles.languageModal}>
+              {/* Scrollable Language List */}
+              <ScrollView style={styles.languageScroll}>
+                {Object.entries(SUPPORTED_LANGUAGES).map(([code, name]) => (
+                  <TouchableOpacity
+                    key={code}
+                    style={styles.languageOption}
+                    onPress={() => handleLanguageChange(code)}
+                  >
+                    <Image
+                      source={{ uri: `https://flagcdn.com/32x24/${LANGUAGE_FLAG_MAP[code]}.png` }}
+                      style={styles.languageOptionIcon}
+                    />
+                    <Text style={styles.languageOptionText}>{name}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          </TouchableOpacity>
+        </Modal>
 
         <ScrollView
           ref={scrollViewRef}
@@ -284,12 +340,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff', // Solid white background
+    backgroundColor: '#fff',
   },
   translatingCaption: {
     marginTop: 20,
     fontSize: 18,
-    color: '#000', // Black text for visibility on white background
+    color: '#000',
     textAlign: 'center',
   },
   headerRow: {
@@ -308,16 +364,50 @@ const styles = StyleSheet.create({
     flex: 1,
     color: '#000',
   },
-  pickerContainer: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 5,
+  languageButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
     overflow: 'hidden',
-    backgroundColor: '#f9f9f9',
   },
-  languagePicker: {
-    height: Platform.OS === 'ios' ? 150 : 50,
-    width: '100%',
+  languageIcon: {
+    width: 36,
+    height: 46,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  languageModal: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    padding: 20,
+    width: '80%',
+    maxHeight: '70%',
+  },
+  languageScroll: {
+    flexGrow: 1,
+  },
+  languageOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  languageOptionIcon: {
+    width: 32,
+    height: 24,
+    marginRight: 10,
+    borderRadius: 4,
+  },
+  languageOptionText: {
+    fontSize: 16,
     color: '#000',
   },
   largeImage: {
@@ -346,6 +436,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
     color: '#444',
+    textAlign: 'justify',
   },
   imageGallery: {
     flexDirection: 'row',
