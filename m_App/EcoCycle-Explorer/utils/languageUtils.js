@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Supported languages
+// Supported languages (expanded to include main world languages)
 const SUPPORTED_LANGUAGES = {
   en: 'English',
   es: 'Spanish',
@@ -8,6 +8,20 @@ const SUPPORTED_LANGUAGES = {
   de: 'German',
   si: 'Sinhala',
   ta: 'Tamil',
+  zh: 'Chinese (Mandarin)', // Simplified Chinese
+  hi: 'Hindi',
+  ar: 'Arabic',
+  pt: 'Portuguese',
+  ru: 'Russian',
+  ja: 'Japanese',
+  ko: 'Korean',
+  it: 'Italian',
+  nl: 'Dutch',
+  tr: 'Turkish',
+  pl: 'Polish',
+  vi: 'Vietnamese',
+  th: 'Thai',
+  sw: 'Swahili',
 };
 
 // Store the user's preferred language
