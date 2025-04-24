@@ -87,16 +87,20 @@ export const LocationProvider = ({ children }) => {
           console.warn('Invalid location data:', loc);
           return null;
         }
+        // Log the image_urls to verify the structure
+        console.log(`Location ${loc.name} image_urls:`, loc.image_urls);
         return {
           id: loc.name + '-' + index,
           latitude: parseFloat(loc.latitude),
           longitude: parseFloat(loc.longitude),
           title: loc.name || 'Unnamed Location',
           description: loc.description || 'No description available',
-          images: ['https://via.placeholder.com/400'],
+          images: Array.isArray(loc.image_urls) && loc.image_urls.length > 0 ? loc.image_urls : ['https://via.placeholder.com/400'],
           rating: loc.rating || 0.0,
           distance_km: loc.distance_km || 0.0,
           predicted_relevant: loc.predicted_relevant || 0,
+          category: loc.category || 'N/A',
+          source: loc.source || 'N/A',
         };
       }).filter(loc => loc !== null);
 
