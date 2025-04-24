@@ -71,7 +71,10 @@ const VoiceNavigation = () => {
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
   useEffect(() => {
-    console.log("locationsData in VoiceNavigation:", locationsData.map(loc => loc.id));
+    console.log("locationsData in VoiceNavigation:", locationsData.map(loc => ({
+      id: loc.id,
+      images: loc.images,
+    })));
   }, [locationsData]);
 
   useEffect(() => {
@@ -502,20 +505,27 @@ const VoiceNavigation = () => {
           />
         )}
 
-        {nearbyStartToEnd.map((location) => (
-          <Marker
-            key={location.id}
-            coordinate={{ latitude: location.latitude, longitude: location.longitude }}
-            title={location.title}
-            description={location.description}
-            onPress={(event) => {
-              event.persist();
-              setCurrentLocationInfo(location);
-              modalizeRef.current?.open();
-            }}
-            image={{ uri: 'https://img.icons8.com/fluency/48/000000/marker.png'}}
-          />
-        ))}
+        {nearbyStartToEnd.map((location, index) => {
+          console.log(`Marker ${index}:`, JSON.stringify(location, null, 2));
+
+          const markerId = location.id;
+
+          return (
+            <Marker
+              key={markerId}
+              coordinate={{ latitude: location.latitude, longitude: location.longitude }}
+              title={location.title}
+              description={location.description || 'No description available'}
+              onPress={(event) => {
+                event.persist();
+                console.log(`Opening modal for location:`, JSON.stringify(location, null, 2));
+                setCurrentLocationInfo(location);
+                modalizeRef.current?.open();
+              }}
+              image={{ uri: 'https://img.icons8.com/fluency/48/000000/marker.png'}}
+            />
+          );
+        })}
       </MapView>
 
       {(isLoading || isTrackingLoading) && (
@@ -549,11 +559,6 @@ const VoiceNavigation = () => {
           <Ionicons name="information-circle" size={24} color="#000" />
         </TouchableOpacity>
       )}
-
-      {/* <TouchableOpacity style={styles.clearButton} onPress={clearDestination}>
-        <Ionicons name="close-circle" size={24} color="#000" />
-        <Text style={styles.clearButtonText}>Clear</Text>
-      </TouchableOpacity> */}
 
       {destination && (
         <TouchableOpacity
@@ -625,24 +630,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 5,
-  },
-  clearButton: {
-    position: 'absolute',
-    bottom: 125,
-    left: 20,
-    backgroundColor: '#fff',
-    width: 100,
-    height: 50,
-    borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 5,
-    flexDirection: 'row',
-  },
-  clearButtonText: {
-    color: '#000',
-    marginLeft: 5,
-    fontSize: 16,
   },
   toggleTrackingButton: {
     position: 'absolute',
