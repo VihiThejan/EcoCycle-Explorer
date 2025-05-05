@@ -4,7 +4,7 @@ import axios from 'axios';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 
 // API URL
-const BASE_URL = 'http://192.168.174.227:4000'; // Change to :5000 if backend uses 5000
+const BASE_URL = 'http://192.168.174.227:4001'; // Backend URL
 
 const LocationContext = createContext();
 
@@ -65,13 +65,13 @@ export const LocationProvider = ({ children }) => {
         end_lon: endCoords.longitude,
       };
 
-      console.log('Sending POST request to:', `${BASE_URL}/api/get-route`, 'Payload:', payload);
-      const response = await axios.post(`${BASE_URL}/api/get-route`, payload, {
+      console.log('Sending POST request to:', `${BASE_URL}/predict`, 'Payload:', payload);
+      const response = await axios.post(`${BASE_URL}/predict`, payload, {
         headers: {
           'Content-Type': 'application/json',
           'Cache-Control': 'no-cache',
         },
-        timeout: 30000, // Increased for Python script
+        timeout: 30000,
       });
       console.log('Response headers:', response.headers);
       console.log('Raw API data:', response.data);
@@ -87,7 +87,6 @@ export const LocationProvider = ({ children }) => {
           console.warn('Invalid location data:', loc);
           return null;
         }
-        // Log the image_urls to verify the structure
         console.log(`Location ${loc.name} image_urls:`, loc.image_urls);
         return {
           id: loc.name + '-' + index,
@@ -128,7 +127,7 @@ export const LocationProvider = ({ children }) => {
         errorMessage = `Server error: ${err.response.status} - ${err.response.data.message || 'Unknown error'}`;
       } else if (err.request) {
         console.error('No response received from API. Likely CORS or network issue.');
-        errorMessage = 'Network error: Cannot connect to server at 192.168.142.227:4000. Verify CORS, port, and network.';
+        errorMessage = 'Network error: Cannot connect to server at 192.168.174.227:4000. Verify CORS, port, and network.';
       } else {
         errorMessage = `Request error: ${err.message}`;
       }
@@ -141,7 +140,6 @@ export const LocationProvider = ({ children }) => {
     }
   };
 
-  // Refresh function
   const refreshLocations = (startCoords, endCoords) => loadLocations(true, startCoords, endCoords);
 
   return (
