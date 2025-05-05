@@ -381,7 +381,6 @@ const VoiceNavigation = () => {
           <Marker
             coordinate={routeStart}
             title="Start Location"
-            image={{ uri: 'https://img.icons8.com/fluency/48/000000/flag.png' }}
           />
         )}
 
@@ -389,7 +388,6 @@ const VoiceNavigation = () => {
           <Marker
             coordinate={destinationCodes}
             title="Destination"
-            image={{ uri: 'https://img.icons8.com/fluency/48/000000/finish-flag.png' }}
           />
         )}
 
@@ -419,7 +417,10 @@ const VoiceNavigation = () => {
               setCurrentLocationInfo(location);
               modalizeRef.current?.open();
             }}
-            image={{ uri: 'https://img.icons8.com/fluency/48/000000/marker.png' }}
+            icon={{
+              uri: 'https://img.icons8.com/fluency/48/000000/marker.png',
+              scaledSize: { width: 100, height: 100 }
+            }}
           />
         ))}
       </MapView>
