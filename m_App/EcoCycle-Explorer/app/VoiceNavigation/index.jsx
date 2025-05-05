@@ -10,7 +10,6 @@ import {
   Image,
 } from 'react-native';
 import MapView, { AnimatedRegion, Marker, Polyline } from 'react-native-maps';
-import * as Location from 'expo-location';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
 import { useLocation } from '@/components/LocationSearch/LocationContext';
@@ -29,7 +28,6 @@ import axios from 'axios';
 import polyline from '@mapbox/polyline';
 
 const OPEN_WEATHER_API_KEY = '2a6a6470635eba7b2b7c94cb528ee610';
-const BASE_URL = 'http://192.168.174.227:4000';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
@@ -65,17 +63,8 @@ const VoiceNavigation = () => {
   const watchSubscription = useRef(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [liveToStartRoute, setLiveToStartRoute] = useState([]);
-  const [nearbyLiveToStart, setNearbyLiveToStart] = useState([]);
-  const [nearbyStartToEnd, setNearbyStartToEnd] = useState([]);
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
-
-  useEffect(() => {
-    console.log("locationsData in VoiceNavigation:", locationsData.map(loc => ({
-      id: loc.id,
-      images: loc.images,
-    })));
-  }, [locationsData]);
 
   useEffect(() => {
     if (!isInitialized) {
@@ -140,75 +129,40 @@ const VoiceNavigation = () => {
     return R * c;
   };
 
-  const isLocationNearRoute = (location, routeCoords) => {
-    return routeCoords.some(coord => {
-      const distance = getDistance(
-        location.latitude,
-        location.longitude,
-        coord.latitude,
-        coord.longitude
-      );
-      return distance <= 2;
-    });
-  };
-
-  useEffect(() => {
-    if (routeCoordinates.length > 0) {
-      const nearby = locationsData.filter(loc =>
-        isLocationNearRoute(loc, routeCoordinates)
-      );
-      setNearbyStartToEnd(nearby);
-      console.log('Nearby start-to-end locations:', nearby.length);
-    } else {
-      setNearbyStartToEnd([]);
-    }
-  }, [routeCoordinates, locationsData]);
-
   const fetchLiveToStartRoute = async (liveCoords, startCoords) => {
     try {
       const origin = `${liveCoords.latitude},${liveCoords.longitude}`;
       const destination = `${startCoords.latitude},${startCoords.longitude}`;
       const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=driving&key=${GOOGLE_MAP_KEY}`;
 
-      console.log('Fetching live-to-start route from Google Maps Directions API:', url);
-      const response = await axios.get(url, {
-        timeout: 30000,
-      });
+      console.log('Fetching live-to-start route:', url);
+      const response = await axios.get(url, { timeout: 30000 });
 
       const data = response.data;
-      console.log('Google Maps Directions API response:', data);
-
-      if (data.status !== 'OK') {
+      if (data.status !== 'OK' || !data.routes || data.routes.length === 0) {
         throw new Error(`Directions API error: ${data.status}`);
-      }
-
-      if (!data.routes || data.routes.length === 0) {
-        throw new Error('No routes found');
       }
 
       const encodedPolyline = data.routes[0].overview_polyline.points;
       const decodedCoords = polyline.decode(encodedPolyline);
-      const routeCoords = decodedCoords.map(point => ({
+      return decodedCoords.map(point => ({
         latitude: point[0],
         longitude: point[1],
       }));
-
-      return routeCoords;
     } catch (error) {
-      console.error('Error fetching live-to-start route:', error.message, error);
-      throw error;
+      console.error('Error fetching live-to-start route:', error.message);
+      showError('Failed to fetch route to starting point');
+      return [];
     }
   };
 
   useEffect(() => {
-    const fetchRouteCoordinates = async () => {
-      if (params.routeData) {
+    if (params.routeData) {
+      const fetchRouteCoordinates = async () => {
         try {
           const route = JSON.parse(params.routeData);
           if (route.mainCitiesCovered) {
-            const cities = route.mainCitiesCovered
-              .split(',')
-              .map((city) => city.trim());
+            const cities = route.mainCitiesCovered.split(',').map(city => city.trim());
             const startCity = cities[0];
             const endCity = cities[cities.length - 1];
 
@@ -216,7 +170,7 @@ const VoiceNavigation = () => {
             const endCoords = await geocodeLocation(endCity);
 
             if (startCoords && endCoords) {
-              setState((prevState) => ({
+              setState(prevState => ({
                 ...prevState,
                 curLoc: startCoords,
                 destinationCodes: endCoords,
@@ -235,15 +189,14 @@ const VoiceNavigation = () => {
           console.error('Error parsing route data:', error);
           showError('Failed to load route');
         }
-      }
-    };
-
-    fetchRouteCoordinates();
+      };
+      fetchRouteCoordinates();
+    }
   }, [params.routeData]);
 
   useEffect(() => {
     if (destination && !params.routeData) {
-      setState((prevState) => ({
+      setState(prevState => ({
         ...prevState,
         destinationCodes: destination,
         routeStart: prevState.curLoc,
@@ -276,36 +229,21 @@ const VoiceNavigation = () => {
       updateLocation(liveCoords.latitude, liveCoords.longitude, destinationCodes);
 
       if (routeStart && routeStart.latitude !== 0) {
-        try {
-          const liveToStart = await fetchLiveToStartRoute(liveCoords, routeStart);
-          setLiveToStartRoute(liveToStart);
+        const liveToStart = await fetchLiveToStartRoute(liveCoords, routeStart);
+        setLiveToStartRoute(liveToStart);
 
-          const nearby = locationsData.filter(loc =>
-            isLocationNearRoute(loc, liveToStart)
-          );
-          setNearbyLiveToStart(nearby);
-
-          const coordsToFit = [
-            liveCoords,
-            routeStart,
-            ...(nearby.map(loc => ({
-              latitude: loc.latitude,
-              longitude: loc.longitude,
-            }))),
-          ].filter(coord => coord.latitude !== 0 && coord.longitude !== 0);
-          mapRef.current?.fitToCoordinates(coordsToFit, {
-            edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
-            animated: true,
-          });
-        } catch (error) {
-          showError('Failed to fetch route to starting point');
-          setLiveToStartRoute([]);
-          setNearbyLiveToStart([]);
-          mapRef.current?.fitToCoordinates([liveCoords, routeStart], {
-            edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
-            animated: true,
-          });
-        }
+        const coordsToFit = [
+          liveCoords,
+          routeStart,
+          ...(locationsData.map(loc => ({
+            latitude: loc.latitude,
+            longitude: loc.longitude,
+          }))),
+        ].filter(coord => coord.latitude !== 0 && coord.longitude !== 0);
+        mapRef.current?.fitToCoordinates(coordsToFit, {
+          edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
+          animated: true,
+        });
       } else {
         showError('No starting point set');
         mapRef.current?.animateToRegion({
@@ -320,6 +258,8 @@ const VoiceNavigation = () => {
         updateLocation(lat, lon, destinationCodes);
         fetchWeatherData(lat, lon);
       });
+    } catch (error) {
+      showError('Failed to start tracking');
     } finally {
       setIsTrackingLoading(false);
     }
@@ -328,7 +268,6 @@ const VoiceNavigation = () => {
   const stopLiveTracking = () => {
     setIsTracking(false);
     setLiveToStartRoute([]);
-    setNearbyLiveToStart([]);
     if (watchSubscription.current) {
       watchSubscription.current.remove();
       watchSubscription.current = null;
@@ -350,41 +289,19 @@ const VoiceNavigation = () => {
   };
 
   const updateLocation = (latitude, longitude, dest) => {
-    setState((prevState) => ({
+    setState(prevState => ({
       ...prevState,
       curLoc: { latitude, longitude },
     }));
     animate(latitude, longitude);
 
-    if (!dest) return;
+    if (!dest || !isTracking) return;
 
-    if (currentActiveLocationId) {
-      const activeLocation = nearbyStartToEnd.find(
-        (loc) => loc.id === currentActiveLocationId
-      );
-      if (activeLocation) {
-        const distanceFromActive = getDistance(
-          latitude,
-          longitude,
-          activeLocation.latitude,
-          activeLocation.longitude
-        );
-        if (distanceFromActive > 0.05) {
-          setCurrentActiveLocationId(null);
-        }
-      }
-    }
-
-    const matchedLocation = checkLocationMatch(
-      latitude,
-      longitude,
-      nearbyStartToEnd,
-      visitedLocations
-    );
-    if (matchedLocation) {
+    const matchedLocation = checkLocationMatch(latitude, longitude, locationsData, visitedLocations);
+    if (matchedLocation && !visitedLocations.has(matchedLocation.id)) {
       setCurrentLocationInfo(matchedLocation);
       modalizeRef.current?.open();
-      setVisitedLocations((prev) => new Set(prev).add(matchedLocation.id));
+      setVisitedLocations(prev => new Set(prev).add(matchedLocation.id));
       setCurrentActiveLocationId(matchedLocation.id);
     }
   };
@@ -398,8 +315,7 @@ const VoiceNavigation = () => {
     }
   };
 
-  const onPressLocation = (event) => {
-    event.persist();
+  const onPressLocation = () => {
     router.push({
       pathname: '/VoiceNavigation/ChooseLocation',
       params: { getCordinates: fetchValues },
@@ -421,11 +337,10 @@ const VoiceNavigation = () => {
     }
   };
 
-  const clearDestination = (event) => {
-    event.persist();
+  const clearDestination = () => {
     stopLiveTracking();
     setDestination(null);
-    setState((prevState) => ({
+    setState(prevState => ({
       ...prevState,
       destinationCodes: { latitude: 0, longitude: 0 },
       routeStart: null,
@@ -433,17 +348,6 @@ const VoiceNavigation = () => {
     setVisitedLocations(new Set());
     setCurrentActiveLocationId(null);
     setLiveToStartRoute([]);
-    setNearbyLiveToStart([]);
-    setNearbyStartToEnd([]);
-  };
-
-  const openModal = (event) => {
-    event.persist();
-    if (destination) {
-      modalizeRef.current?.open();
-    } else {
-      showError('Please select a destination first.');
-    }
   };
 
   if (error) return <Text>Error: {error}</Text>;
@@ -505,27 +409,19 @@ const VoiceNavigation = () => {
           />
         )}
 
-        {nearbyStartToEnd.map((location, index) => {
-          console.log(`Marker ${index}:`, JSON.stringify(location, null, 2));
-
-          const markerId = location.id;
-
-          return (
-            <Marker
-              key={markerId}
-              coordinate={{ latitude: location.latitude, longitude: location.longitude }}
-              title={location.title}
-              description={location.description || 'No description available'}
-              onPress={(event) => {
-                event.persist();
-                console.log(`Opening modal for location:`, JSON.stringify(location, null, 2));
-                setCurrentLocationInfo(location);
-                modalizeRef.current?.open();
-              }}
-              image={{ uri: 'https://img.icons8.com/fluency/48/000000/marker.png'}}
-            />
-          );
-        })}
+        {locationsData.map((location, index) => (
+          <Marker
+            key={location.id}
+            coordinate={{ latitude: location.latitude, longitude: location.longitude }}
+            title={location.title}
+            description={location.description || 'No description available'}
+            onPress={() => {
+              setCurrentLocationInfo(location);
+              modalizeRef.current?.open();
+            }}
+            image={{ uri: 'https://img.icons8.com/fluency/48/000000/marker.png' }}
+          />
+        ))}
       </MapView>
 
       {(isLoading || isTrackingLoading) && (
@@ -555,7 +451,7 @@ const VoiceNavigation = () => {
       </TouchableOpacity>
 
       {destination && (
-        <TouchableOpacity style={styles.openModalButton} onPress={openModal}>
+        <TouchableOpacity style={styles.openModalButton} onPress={() => modalizeRef.current?.open()}>
           <Ionicons name="information-circle" size={24} color="#000" />
         </TouchableOpacity>
       )}
