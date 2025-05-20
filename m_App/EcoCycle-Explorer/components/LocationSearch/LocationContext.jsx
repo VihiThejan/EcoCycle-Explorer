@@ -4,7 +4,7 @@ import axios from 'axios';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 
 // API URL
-const BASE_URL = 'http://192.168.174.227:4001'; // Backend URL
+const BASE_URL = 'http://192.168.8.187:8000'; // Backend URL port should change base on base end port
 
 const LocationContext = createContext();
 
