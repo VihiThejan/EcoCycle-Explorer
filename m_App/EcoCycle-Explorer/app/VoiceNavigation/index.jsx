@@ -12,7 +12,7 @@ import {
 import MapView, { AnimatedRegion, Marker, Polyline } from 'react-native-maps';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { GOOGLE_MAP_KEY } from '../../components/api/GOOGLE_MAP_KEY';
-import { useLocation } from '@/components/LocationSearch/LocationContext';
+import { LocationProvider, useLocation } from '@/components/LocationSearch/LocationContext';
 import { Ionicons } from '@expo/vector-icons';
 import { Modalize } from 'react-native-modalize';
 import LocationModal from '@/components/LocationSearch/LocationModal';
@@ -35,9 +35,9 @@ const LATITUDE_DELTA = 0.04;
 const LONGITUDE_DELTA = LATITUDE_DELTA * ASPECT_RATIO;
 
 const VoiceNavigation = () => {
+  const router = useRouter();
   const { setDestination, destination, locationsData, routeCoordinates, isLoading, error, refreshLocations } = useLocation();
   const params = useLocalSearchParams();
-  const router = useRouter();
   const mapRef = useRef();
   const markerRef = useRef();
   const modalizeRef = useRef(null);
@@ -350,7 +350,9 @@ const VoiceNavigation = () => {
     setLiveToStartRoute([]);
   };
 
-  if (error) return <Text>Error: {error}</Text>;
+  if (error && !error.includes('No route found')) {
+    return <Text>Error: {error}</Text>;
+  }
 
   return (
     <View style={styles.container}>
@@ -478,6 +480,15 @@ const VoiceNavigation = () => {
   );
 };
 
+const AppWrapper = () => {
+  const router = useRouter();
+  return (
+    <LocationProvider router={router}>
+      <VoiceNavigation />
+    </LocationProvider>
+  );
+};
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   preloaderContainer: {
@@ -569,4 +580,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default VoiceNavigation;
+export default AppWrapper;

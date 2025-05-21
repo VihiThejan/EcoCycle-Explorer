@@ -8,7 +8,7 @@ const BASE_URL = 'http://192.168.8.187:8000'; // Backend URL port should change 
 
 const LocationContext = createContext();
 
-export const LocationProvider = ({ children }) => {
+export const LocationProvider = ({ children, router }) => {
   const [destination, setDestination] = useState(null);
   const [locationsData, setLocationsData] = useState([]);
   const [routeCoordinates, setRouteCoordinates] = useState([]);
@@ -78,6 +78,14 @@ export const LocationProvider = ({ children }) => {
 
       const data = response.data;
 
+      if (data.error && data.code === 'ZERO_RESULTS') {
+        showError('No route found for the selected locations');
+        router.back(); // Navigate back to the previous screen
+        setLocationsData([]);
+        setRouteCoordinates([]);
+        return;
+      }
+
       if (!data.attractions || !Array.isArray(data.attractions) || !data.route_coordinates || !Array.isArray(data.route_coordinates)) {
         throw new Error('Invalid API response structure');
       }
@@ -124,17 +132,21 @@ export const LocationProvider = ({ children }) => {
       let errorMessage = 'Failed to load locations. Please try again.';
       if (err.response) {
         console.error('API Response Error:', err.response.status, err.response.data);
-        errorMessage = `Server error: ${err.response.status} - ${err.response.data.message || 'Unknown error'}`;
+        if (err.response.data.code !== 'ZERO_RESULTS') {
+          errorMessage = `Server error: ${err.response.status} - ${err.response.data.message || err.response.data.error || 'Unknown error'}`;
+          showError(errorMessage);
+        }
       } else if (err.request) {
         console.error('No response received from API. Likely CORS or network issue.');
-        errorMessage = 'Network error: Cannot connect to server at 192.168.174.227:4000. Verify CORS, port, and network.';
+        errorMessage = 'Network error: Cannot connect to server at 192.168.8.187:8000. Verify CORS, port, and network.';
+        showError(errorMessage);
       } else {
         errorMessage = `Request error: ${err.message}`;
+        showError(errorMessage);
       }
       setError(errorMessage);
       setLocationsData([]);
       setRouteCoordinates([]);
-      showError(errorMessage);
     } finally {
       setIsLoading(false);
     }
