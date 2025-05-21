@@ -36,7 +36,7 @@ export default function RootLayout() {
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="VoiceNavigation/index" options={{ headerTitle: "Voice Navigation" }} />
+          <Stack.Screen name="VoiceNavigation/index" options={{ headerTitle: "Voice Navigation", headerShown: false }} />
           <Stack.Screen name="VoiceNavigation/ChooseLocation" options={{ headerTitle: "Choose Location" }} />
           <Stack.Screen name="VoiceNavigation/testing" options={{ headerTitle: "Testing" }} />
           <Stack.Screen name="+not-found" />
