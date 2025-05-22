@@ -63,6 +63,7 @@ const VoiceNavigation = () => {
   const watchSubscription = useRef(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [liveToStartRoute, setLiveToStartRoute] = useState([]);
+  const [subRoutes, setSubRoutes] = useState({}); // { locationId: { toDestination: [], fromDestination: [] } }
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
@@ -156,6 +157,61 @@ const VoiceNavigation = () => {
     }
   };
 
+  const fetchAllSubRoutes = async (locations, routeCoords) => {
+    const newSubRoutes = {};
+    for (const location of locations) {
+      try {
+        let closestPoint = routeCoords[0];
+        let minDistance = Infinity;
+        routeCoords.forEach(coord => {
+          const dist = getDistance(
+            location.latitude, location.longitude,
+            coord.latitude, coord.longitude
+          );
+          if (dist < minDistance) {
+            minDistance = dist;
+            closestPoint = coord;
+          }
+        });
+        const origin = `${closestPoint.latitude},${closestPoint.longitude}`;
+        const destination = `${location.latitude},${location.longitude}`;
+
+        const toDestUrl = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=walking&key=${GOOGLE_MAP_KEY}`;
+        const toDestResponse = await axios.get(toDestUrl, { timeout: 30000 });
+        const toDestData = toDestResponse.data;
+        if (toDestData.status !== 'OK' || !toDestData.routes || toDestData.routes.length === 0) {
+          throw new Error(`To destination API error: ${toDestData.status}`);
+        }
+        const toDestPolyline = toDestData.routes[0].overview_polyline.points;
+        const toDestCoords = polyline.decode(toDestPolyline).map(point => ({
+          latitude: point[0],
+          longitude: point[1],
+        }));
+
+        const fromDestUrl = `https://maps.googleapis.com/maps/api/directions/json?origin=${destination}&destination=${origin}&mode=walking&key=${GOOGLE_MAP_KEY}`;
+        const fromDestResponse = await axios.get(fromDestUrl, { timeout: 30000 });
+        const fromDestData = fromDestResponse.data;
+        if (fromDestData.status !== 'OK' || !fromDestData.routes || fromDestData.routes.length === 0) {
+          throw new Error(`From destination API error: ${fromDestData.status}`);
+        }
+        const fromDestPolyline = fromDestData.routes[0].overview_polyline.points;
+        const fromDestCoords = polyline.decode(fromDestPolyline).map(point => ({
+          latitude: point[0],
+          longitude: point[1],
+        }));
+
+        newSubRoutes[location.id] = {
+          toDestination: toDestCoords,
+          fromDestination: fromDestCoords,
+        };
+      } catch (error) {
+        console.error(`Error fetching sub-route for ${location.title}:`, error.message);
+        showError(`Failed to fetch sub-route for ${location.title}`);
+      }
+    }
+    setSubRoutes(newSubRoutes);
+  };
+
   useEffect(() => {
     if (params.routeData) {
       const fetchRouteCoordinates = async () => {
@@ -209,6 +265,12 @@ const VoiceNavigation = () => {
       fetchWeatherData(state.curLoc.latitude, state.curLoc.longitude);
     }
   }, [destination]);
+
+  useEffect(() => {
+    if (locationsData.length > 0 && routeCoordinates.length > 0) {
+      fetchAllSubRoutes(locationsData, routeCoordinates);
+    }
+  }, [locationsData, routeCoordinates]);
 
   const startLiveTracking = async () => {
     if (!(await requestLocationPermission())) {
@@ -268,6 +330,7 @@ const VoiceNavigation = () => {
   const stopLiveTracking = () => {
     setIsTracking(false);
     setLiveToStartRoute([]);
+    setSubRoutes({});
     if (watchSubscription.current) {
       watchSubscription.current.remove();
       watchSubscription.current = null;
@@ -348,15 +411,16 @@ const VoiceNavigation = () => {
     setVisitedLocations(new Set());
     setCurrentActiveLocationId(null);
     setLiveToStartRoute([]);
+    setSubRoutes({});
   };
 
   if (error) return <Text>Error: {error}</Text>;
 
   return (
-    <View style={styles.container}>
+    <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <MapView
         ref={mapRef}
-        style={StyleSheet.absoluteFill}
+        style={{ ...StyleSheet.absoluteFill }}
         initialRegion={{
           ...curLoc,
           latitudeDelta: LATITUDE_DELTA,
@@ -416,50 +480,147 @@ const VoiceNavigation = () => {
             onPress={() => {
               setCurrentLocationInfo(location);
               modalizeRef.current?.open();
+              setCurrentActiveLocationId(location.id);
             }}
             icon={{
               uri: 'https://img.icons8.com/fluency/48/000000/marker.png',
               scaledSize: { width: 100, height: 100 }
             }}
+            pinColor={currentActiveLocationId === location.id ? 'purple' : 'red'}
           />
+        ))}
+
+        {Object.entries(subRoutes).map(([locationId, routes]) => (
+          <React.Fragment key={locationId}>
+            {routes.toDestination.length > 0 && (
+              <Polyline
+                coordinates={routes.toDestination}
+                strokeColor="#FF4444" // Red for main route to location
+                strokeWidth={5} // Bolder for visibility
+                lineDashPattern={[10, 10]}
+              />
+            )}
+            {routes.fromDestination.length > 0 && (
+              <Polyline
+                coordinates={routes.fromDestination}
+                strokeColor="#9932CC" // Purple for location to main route
+                strokeWidth={5} // Bolder for visibility
+                lineDashPattern={[10, 10]}
+              />
+            )}
+          </React.Fragment>
         ))}
       </MapView>
 
       {(isLoading || isTrackingLoading) && (
-        <View style={styles.preloaderContainer}>
+        <View style={{
+          ...StyleSheet.absoluteFillObject,
+          backgroundColor: 'rgba(0, 0, 0, 0.9)',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000,
+        }}>
           <ActivityIndicator size="large" color="#00FF00" />
-          <Text style={styles.preloaderText}>Finding your perfect route...</Text>
+          <Text style={{ color: '#fff', fontSize: 18, marginTop: 10 }}>
+            Finding your perfect route...
+          </Text>
         </View>
       )}
 
       {weatherData && (
-        <View style={styles.weatherContainer}>
-          <Text style={styles.weatherText}>
+        <View style={{
+          position: 'absolute',
+          top: 40,
+          left: 10,
+          right: 10,
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          padding: 10,
+          borderRadius: 8,
+          elevation: 5,
+        }}>
+          <Text style={{ fontSize: 16, color: '#333', fontWeight: 'bold' }}>
             {Math.round(weatherData.temperature)}°C - {weatherData.description}
           </Text>
-          <Text style={styles.weatherCoordinates}>
+          <Text style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
             Lat: {curLoc.latitude.toFixed(4)}, Lon: {curLoc.longitude.toFixed(4)}
           </Text>
         </View>
       )}
 
-      <TouchableOpacity style={styles.centerButton} onPress={focusCurrentLocation}>
+      <TouchableOpacity
+        style={{
+          position: 'absolute',
+          bottom: 50,
+          right: 20,
+          backgroundColor: '#fff',
+          width: 50,
+          height: 50,
+          borderRadius: 25,
+          justifyContent: 'center',
+          alignItems: 'center',
+          elevation: 5,
+        }}
+        onPress={focusCurrentLocation}
+      >
         <Ionicons name="locate" size={24} color="#000" />
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.destinationButton} onPress={onPressLocation}>
+      <TouchableOpacity
+        style={{
+          position: 'absolute',
+          bottom: 50,
+          left: 20,
+          backgroundColor: '#fff',
+          width: 50,
+          height: 50,
+          borderRadius: 25,
+          justifyContent: 'center',
+          alignItems: 'center',
+          elevation: 5,
+        }}
+        onPress={onPressLocation}
+      >
         <Ionicons name="navigate" size={24} color="#000" />
       </TouchableOpacity>
 
       {destination && (
-        <TouchableOpacity style={styles.openModalButton} onPress={() => modalizeRef.current?.open()}>
+        <TouchableOpacity
+          style={{
+            position: 'absolute',
+            bottom: 125,
+            right: 20,
+            backgroundColor: '#fff',
+            width: 50,
+            height: 50,
+            borderRadius: 25,
+            justifyContent: 'center',
+            alignItems: 'center',
+            elevation: 5,
+          }}
+          onPress={() => modalizeRef.current?.open()}
+        >
           <Ionicons name="information-circle" size={24} color="#000" />
         </TouchableOpacity>
       )}
 
       {destination && (
         <TouchableOpacity
-          style={[styles.toggleTrackingButton, { backgroundColor: isTracking ? '#FF0000' : '#fff' }]}
+          style={{
+            position: 'absolute',
+            bottom: 50,
+            left: '50%',
+            transform: [{ translateX: -75 }],
+            width: 175,
+            height: 50,
+            borderRadius: 25,
+            justifyContent: 'center',
+            alignItems: 'center',
+            elevation: 5,
+            flexDirection: 'row',
+            paddingHorizontal: 15,
+            paddingVertical: 10,
+            backgroundColor: isTracking ? '#FF0000' : '#fff',
+          }}
           onPress={toggleTracking}
         >
           <Ionicons
@@ -467,13 +628,23 @@ const VoiceNavigation = () => {
             size={24}
             color={isTracking ? '#fff' : '#000'}
           />
-          <Text style={[styles.toggleTrackingText, { color: isTracking ? '#fff' : '#000' }]}>
+          <Text style={{
+            marginLeft: 5,
+            fontSize: 16,
+            color: isTracking ? '#fff' : '#000',
+          }}>
             {isTracking ? 'Stop Tracking' : 'Start Tracking'}
           </Text>
         </TouchableOpacity>
       )}
 
-      <LocationModal ref={modalizeRef} location={currentLocationInfo} />
+      <LocationModal
+        ref={modalizeRef}
+        location={currentLocationInfo}
+        onClose={() => {
+          setCurrentActiveLocationId(null);
+        }}
+      />
     </View>
   );
 };
