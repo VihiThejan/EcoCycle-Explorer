@@ -1,10 +1,26 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Platform, ActivityIndicator, Alert, Modal, Dimensions } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  Platform,
+  ActivityIndicator,
+  Alert,
+  Modal,
+  Dimensions,
+} from 'react-native';
 import { Modalize } from 'react-native-modalize';
 import * as Speech from 'expo-speech';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
-import { getPreferredLanguage, setPreferredLanguage, SUPPORTED_LANGUAGES } from '../../utils/languageUtils';
+import {
+  getPreferredLanguage,
+  setPreferredLanguage,
+  SUPPORTED_LANGUAGES,
+} from '../../utils/languageUtils';
 
 // Get screen width for dynamic image sizing
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -64,8 +80,15 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
 
   useEffect(() => {
     if (location) {
-      console.log('LocationModal received location:', JSON.stringify(location, null, 2));
-      translateAllText(location.title || 'Unknown Location', location.description || 'No description available', preferredLanguage);
+      console.log(
+        'LocationModal received location:',
+        JSON.stringify(location, null, 2)
+      );
+      translateAllText(
+        location.title || 'Unknown Location',
+        location.description || 'No description available',
+        preferredLanguage
+      );
     }
     return () => {
       Speech.stop();
@@ -103,27 +126,39 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
     setIsTranslating(true);
     try {
       console.log(`Translating name: "${name}" to ${targetLanguage}`);
-      const nameResponse = await axios.get('https://api.mymemory.translated.net/get', {
-        params: {
-          q: name,
-          langpair: `en|${targetLanguage}`,
-        },
-      });
+      const nameResponse = await axios.get(
+        'https://api.mymemory.translated.net/get',
+        {
+          params: {
+            q: name,
+            langpair: `en|${targetLanguage}`,
+          },
+        }
+      );
 
       if (nameResponse.data.responseStatus !== 200) {
-        throw new Error(`MyMemory API error for name: ${nameResponse.data.responseDetails}`);
+        throw new Error(
+          `MyMemory API error for name: ${nameResponse.data.responseDetails}`
+        );
       }
 
-      console.log(`Translating description: "${description}" to ${targetLanguage}`);
-      const descriptionResponse = await axios.get('https://api.mymemory.translated.net/get', {
-        params: {
-          q: description,
-          langpair: `en|${targetLanguage}`,
-        },
-      });
+      console.log(
+        `Translating description: "${description}" to ${targetLanguage}`
+      );
+      const descriptionResponse = await axios.get(
+        'https://api.mymemory.translated.net/get',
+        {
+          params: {
+            q: description,
+            langpair: `en|${targetLanguage}`,
+          },
+        }
+      );
 
       if (descriptionResponse.data.responseStatus !== 200) {
-        throw new Error(`MyMemory API error for description: ${descriptionResponse.data.responseDetails}`);
+        throw new Error(
+          `MyMemory API error for description: ${descriptionResponse.data.responseDetails}`
+        );
       }
 
       const labelsToTranslate = {
@@ -137,38 +172,57 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
         no: 'No',
       };
 
-      const translatedLabelsPromises = Object.entries(labelsToTranslate).map(async ([key, text]) => {
-        console.log(`Translating label "${key}": "${text}" to ${targetLanguage}`);
-        const response = await axios.get('https://api.mymemory.translated.net/get', {
-          params: {
-            q: text,
-            langpair: `en|${targetLanguage}`,
-          },
-        });
+      const translatedLabelsPromises = Object.entries(labelsToTranslate).map(
+        async ([key, text]) => {
+          console.log(
+            `Translating label "${key}": "${text}" to ${targetLanguage}`
+          );
+          const response = await axios.get(
+            'https://api.mymemory.translated.net/get',
+            {
+              params: {
+                q: text,
+                langpair: `en|${targetLanguage}`,
+              },
+            }
+          );
 
-        if (response.data.responseStatus !== 200) {
-          throw new Error(`MyMemory API error for label ${key}: ${response.data.responseDetails}`);
+          if (response.data.responseStatus !== 200) {
+            throw new Error(
+              `MyMemory API error for label ${key}: ${response.data.responseDetails}`
+            );
+          }
+
+          return [key, response.data.responseData.translatedText];
         }
-
-        return [key, response.data.responseData.translatedText];
-      });
+      );
 
       const translatedLabelsArray = await Promise.all(translatedLabelsPromises);
       const translatedLabelsObject = Object.fromEntries(translatedLabelsArray);
 
       setTranslatedName(nameResponse.data.responseData.translatedText);
-      setTranslatedDescription(descriptionResponse.data.responseData.translatedText);
+      setTranslatedDescription(
+        descriptionResponse.data.responseData.translatedText
+      );
       setTranslatedLabels(translatedLabelsObject);
 
       console.log('Translation successful:', {
         translatedName: nameResponse.data.responseData.translatedText,
-        translatedDescription: descriptionResponse.data.responseData.translatedText,
+        translatedDescription:
+          descriptionResponse.data.responseData.translatedText,
       });
 
-      startSpeech(nameResponse.data.responseData.translatedText, descriptionResponse.data.responseData.translatedText, targetLanguage);
+      startSpeech(
+        nameResponse.data.responseData.translatedText,
+        descriptionResponse.data.responseData.translatedText,
+        targetLanguage
+      );
     } catch (error) {
       console.error('Error translating text:', error.message);
-      Alert.alert('Translation Error', 'Unable to translate the content. Displaying in English.');
+      Alert.alert(
+        'Translation Error',
+        'Unable to translate the content. Displaying in English.'
+      );
       setTranslatedName(name);
       setTranslatedDescription(description);
       setTranslatedLabels({
@@ -208,7 +262,9 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
           setIsSpeaking(false);
         },
         onError: (error) => {
-          console.warn(`Speech error for language ${language}: ${error}. Falling back to English.`);
+          console.warn(
+            `Speech error for language ${language}: ${error}. Falling back to English.`
+          );
           Speech.speak(fullText, { language: 'en' });
         },
       });
@@ -243,7 +299,11 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
   const renderImages = () => {
     console.log('Rendering images for images:', location?.images);
 
-    if (!location?.images || !Array.isArray(location.images) || location.images.length === 0) {
+    if (
+      !location?.images ||
+      !Array.isArray(location.images) ||
+      location.images.length === 0
+    ) {
       console.log('No images to render');
       return (
         <View style={styles.noImagesContainer}>
@@ -260,7 +320,7 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
         contentContainerStyle={styles.imageScrollContent}
         pagingEnabled={true}
       >
-        {location.images.map((item, index) => (
+        {location.images.map((item, index) =>
           imageLoadErrors[index] ? (
             <View key={index} style={styles.errorImageContainer}>
               <Text style={styles.errorImageText}>Failed to load image</Text>
@@ -275,7 +335,7 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
               onLoad={() => handleImageLoad(index)}
             />
           )
-        ))}
+        )}
       </ScrollView>
     );
   };
@@ -283,9 +343,20 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
   if (!location) {
     console.log('No location data provided to LocationModal');
     return (
-      <Modalize ref={ref} snapPoint={500} modalHeight={700}>
-        <View style={styles.modalContent}>
-          <Text style={styles.modalTitle}>No Location Data</Text>
+      <Modalize ref={ref} snapPoint={500} modalHeight={100}>
+        <View
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <Text style={{ fontSize: 18, fontWeight: 'bold', paddingTop: 20 }}>
+            No Location Data
+          </Text>
         </View>
       </Modalize>
     );
@@ -306,7 +377,9 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
               onPress={() => setIsLanguageModalVisible(true)}
             >
               <Image
-                source={{ uri: `https://flagcdn.com/48x36/${LANGUAGE_FLAG_MAP[preferredLanguage]}.png` }}
+                source={{
+                  uri: `https://flagcdn.com/48x36/${LANGUAGE_FLAG_MAP[preferredLanguage]}.png`,
+                }}
                 style={styles.languageIcon}
               />
             </TouchableOpacity>
@@ -340,7 +413,9 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
                     onPress={() => handleLanguageChange(code)}
                   >
                     <Image
-                      source={{ uri: `https://flagcdn.com/32x24/${LANGUAGE_FLAG_MAP[code]}.png` }}
+                      source={{
+                        uri: `https://flagcdn.com/32x24/${LANGUAGE_FLAG_MAP[code]}.png`,
+                      }}
                       style={styles.languageOptionIcon}
                     />
                     <Text style={styles.languageOptionText}>{name}</Text>
@@ -357,7 +432,8 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
               {translatedLabels.rating}: {location.rating?.toFixed(1) || 'N/A'}
             </Text>
             <Text style={styles.infoLabel}>
-              {translatedLabels.distance}: {location.distance_km?.toFixed(2) || 'N/A'} km
+              {translatedLabels.distance}:{' '}
+              {location.distance_km?.toFixed(2) || 'N/A'} km
             </Text>
             <Text style={styles.infoLabel}>
               {translatedLabels.category}: {location.category || 'N/A'}
@@ -366,7 +442,10 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
               {translatedLabels.source}: {location.source || 'N/A'}
             </Text>
             <Text style={styles.infoLabel}>
-              {translatedLabels.relevant}: {location.predicted_relevant === 1 ? translatedLabels.yes : translatedLabels.no}
+              {translatedLabels.relevant}:{' '}
+              {location.predicted_relevant === 1
+                ? translatedLabels.yes
+                : translatedLabels.no}
             </Text>
             <Text style={styles.infoLabel}>
               Latitude: {location.latitude?.toFixed(6) || 'N/A'}
@@ -378,9 +457,13 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
 
           <View style={styles.descriptionContainer}>
             {translatedDescription ? (
-              <Text style={styles.descriptionText}>{translatedDescription}</Text>
+              <Text style={styles.descriptionText}>
+                {translatedDescription}
+              </Text>
             ) : (
-              <Text style={styles.descriptionText}>No description available</Text>
+              <Text style={styles.descriptionText}>
+                No description available
+              </Text>
             )}
           </View>
         </View>
@@ -389,7 +472,8 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#00FF00" />
             <Text style={styles.translatingCaption}>
-              {translatedLabels.translatingCaption} {SUPPORTED_LANGUAGES[preferredLanguage]}...
+              {translatedLabels.translatingCaption}{' '}
+              {SUPPORTED_LANGUAGES[preferredLanguage]}...
             </Text>
           </View>
         )}
@@ -424,25 +508,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 10,
   },
   modalTitle: {
     fontSize: 22,
-    fontWeight: "bold",
+    fontWeight: 'bold',
     flex: 1,
-    color: "#000",
+    color: '#000',
   },
   languageButton: {
     width: 36,
     height: 36,
     borderRadius: 50,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: 10,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   languageIcon: {
     width: 36,
@@ -450,26 +534,26 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   languageModal: {
-    backgroundColor: "#fff",
+    backgroundColor: '#fff',
     borderRadius: 10,
     padding: 20,
-    width: "80%",
-    maxHeight: "70%",
+    width: '80%',
+    maxHeight: '70%',
   },
   languageScroll: {
     flexGrow: 1,
   },
   languageOption: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
+    borderBottomColor: '#eee',
   },
   languageOptionIcon: {
     width: 32,
@@ -479,7 +563,7 @@ const styles = StyleSheet.create({
   },
   languageOptionText: {
     fontSize: 16,
-    color: "#000",
+    color: '#000',
   },
   imageScroll: {
     margin: 15,
@@ -492,28 +576,28 @@ const styles = StyleSheet.create({
     width: SCREEN_WIDTH,
     height: 200,
     borderRadius: 8,
-    marginRight: 8 
+    marginRight: 8,
   },
   noImagesContainer: {
     padding: 20,
-    alignItems: "center",
+    alignItems: 'center',
   },
   noImagesText: {
     fontSize: 16,
-    color: "#666",
+    color: '#666',
   },
   errorImageContainer: {
     width: SCREEN_WIDTH,
     height: 200,
     borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#f0f0f0",
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f0f0f0',
   },
   errorImageText: {
     fontSize: 14,
-    color: "#666",
-    textAlign: "center",
+    color: '#666',
+    textAlign: 'center',
   },
   contentContainer: {
     paddingHorizontal: 20,
@@ -523,7 +607,7 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 16,
-    color: "#444",
+    color: '#444',
     marginBottom: 5,
   },
   descriptionContainer: {
@@ -532,8 +616,8 @@ const styles = StyleSheet.create({
   descriptionText: {
     fontSize: 16,
     lineHeight: 24,
-    color: "#444",
-    textAlign: "justify",
+    color: '#444',
+    textAlign: 'justify',
   },
 });
 
