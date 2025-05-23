@@ -8,39 +8,39 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Platform, // For platform-specific components or styling
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
-// import { NavigationProp } from "@react-navigation/native"; // Not used if only using expo-router
 import { useRouter } from 'expo-router';
+import SegmentedControl from '@react-native-segmented-control/segmented-control'; // For a native look
 
 // Type definitions
 interface Preferences {
   terrain: string;
   maxDistance: number;
-  preferredWeather: string; // Assuming you still want this, even if backend doesn't use it yet
-  monthOfTravel: string;   // New preference
+  preferredWeather: string;
+  monthOfTravel: string;
 }
 
 interface Option {
   value: string;
-  icon?: string; // Icon is optional now for months
+  icon?: string;
   color: string;
 }
 
-// interface PreferenceScreenProps { // Not strictly needed if navigation prop isn't used directly
-//   navigation: NavigationProp<any>;
-// }
+type RecommendationEngine = "rule-based" | "ml-based"; // Define types for engine choice
 
-const PreferenceScreen: React.FC /* <PreferenceScreenProps> */ = (/* { navigation } */) => {
+const PreferenceScreen: React.FC = () => {
   const [preferences, setPreferences] = useState<Preferences>({
     terrain: "",
     maxDistance: 50,
-    preferredWeather: "", // Keep for now, can be removed if backend fully ignores it
-    monthOfTravel: "",   // Initialize new preference
+    preferredWeather: "",
+    monthOfTravel: "",
   });
 
-  const [loading, setLoading] = useState<boolean>(false); // Keep for future API calls from this screen
+  const [selectedEngine, setSelectedEngine] = useState<RecommendationEngine>("ml-based"); // Default to ML
+  const [loading, setLoading] = useState<boolean>(false);
 
   const terrainOptions: Option[] = [
     { value: "Coastal", icon: "water-outline", color: "#03A9F4" },
@@ -52,14 +52,10 @@ const PreferenceScreen: React.FC /* <PreferenceScreenProps> */ = (/* { navigatio
     { value: "Mixed", icon: "shuffle-outline", color: "#9C27B0" },
   ];
 
-  // Assuming you still want weather preference, even if backend isn't using it yet.
-  // If not, you can remove this section.
   const weatherOptions: Option[] = [
     { value: "Clear", icon: "sunny-outline", color: "#FFC107" },
     { value: "Clouds", icon: "cloud-outline", color: "#78909C" },
     { value: "Rain", icon: "rainy-outline", color: "#03A9F4" },
-    // { value: "Drizzle", icon: "umbrella-outline", color: "#4FC3F7" },
-    // { value: "Snow", icon: "snow-outline", color: "#E1F5FE" },
   ];
 
   const monthOptions: Option[] = [
@@ -75,33 +71,32 @@ const PreferenceScreen: React.FC /* <PreferenceScreenProps> */ = (/* { navigatio
   const handleTerrainSelect = (terrain: string) => {
     setPreferences((prev) => ({ ...prev, terrain }));
   };
-
   const handleWeatherSelect = (preferredWeather: string) => {
-    setPreferences((prev) => ({ ...prev, preferredWeather, }));
+    setPreferences((prev) => ({ ...prev, preferredWeather }));
   };
-
   const handleMonthSelect = (monthOfTravel: string) => {
-    setPreferences((prev) => ({ ...prev, monthOfTravel, }));
+    setPreferences((prev) => ({ ...prev, monthOfTravel }));
   };
 
   const validatePreferences = (): boolean => {
     const { terrain, maxDistance, preferredWeather, monthOfTravel } = preferences;
-
     if (!terrain) {
       Alert.alert("Missing Selection", "Please select a terrain type.");
       return false;
     }
-    if (maxDistance < 5 || maxDistance > 150) {
-      Alert.alert("Invalid Distance", "Please select a distance between 5 and 150 km.");
-      return false;
-    }
-    // Keep weather validation if UI still has it, otherwise remove
-    if (!preferredWeather) {
-      Alert.alert("Missing Selection", "Please select a preferred weather condition.");
-      return false;
-    }
+    if (maxDistance < 5 || maxDistance > 150) { // Validation for maxDistance
+        Alert.alert(
+          "Invalid Distance",
+          "Please select a distance between 5 and 150 km."
+        );
+        return false;
+      }
     if (!monthOfTravel) {
       Alert.alert("Missing Selection", "Please select a month of travel.");
+      return false;
+    }
+    if (!preferredWeather) {
+      Alert.alert("Missing Selection", "Please select a preferred weather condition.");
       return false;
     }
     return true;
@@ -114,17 +109,26 @@ const PreferenceScreen: React.FC /* <PreferenceScreenProps> */ = (/* { navigatio
       return;
     }
     
-    // Note: The `preferredWeather` is passed but your backend might not use it.
-    // Adjust if your backend expects it or if you remove it from the model.
-    router.push({
-      pathname: '/(tabs)/routes/ResultScreen', // Ensure this path is correct for your Expo Router setup
-      params: {
-        terrain: preferences.terrain,
-        maxDistance: preferences.maxDistance.toString(), // Pass as string if needed by router/params
-        preferredWeather: preferences.preferredWeather,
-        monthOfTravel: preferences.monthOfTravel, // Pass the new preference
-      }
-    });
+    const paramsToPass = {
+      terrain: preferences.terrain,
+      maxDistance: preferences.maxDistance.toString(),
+      preferredWeather: preferences.preferredWeather,
+      monthOfTravel: preferences.monthOfTravel,
+      // engineType: selectedEngine, // This was the missing piece for navigating to a single ResultScreen
+    };
+
+    // Navigate based on selected engine
+    if (selectedEngine === 'ml-based') {
+      router.push({
+        pathname: '/(tabs)/routes/MLResultScreen', // Path to your new ML result screen
+        params: paramsToPass // Pass all collected preferences
+      });
+    } else { // 'rule-based'
+      router.push({
+        pathname: '/(tabs)/routes/ResultScreen', // Path to your existing rule-based result screen
+        params: paramsToPass // Pass all collected preferences
+      });
+    }
   };
 
   return (
@@ -134,6 +138,33 @@ const PreferenceScreen: React.FC /* <PreferenceScreenProps> */ = (/* { navigatio
         <Text style={styles.subtitle}>
           Tell us your preferences and we'll recommend the best routes for you
         </Text>
+      </View>
+
+      {/* Recommendation Engine Choice */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Recommendation Engine</Text>
+        <Text style={styles.sectionSubtitle}>Choose how you want to find routes:</Text>
+        <SegmentedControl
+          values={['ML-Based (Smart)', 'Rule-Based (Classic)']}
+          selectedIndex={selectedEngine === 'ml-based' ? 0 : 1}
+          onChange={(event) => {
+            setSelectedEngine(event.nativeEvent.selectedSegmentIndex === 0 ? 'ml-based' : 'rule-based');
+          }}
+          tintColor={styles.segmentedControl.tintColor}
+          fontStyle={styles.segmentedControl.fontStyle}
+          activeFontStyle={styles.segmentedControl.activeFontStyle}
+          style={styles.segmentedControl.style}
+        />
+        {selectedEngine === 'ml-based' && (
+            <Text style={styles.engineDescription}>
+                Uses advanced learning for personalized route suggestions.
+            </Text>
+        )}
+        {selectedEngine === 'rule-based' && (
+            <Text style={styles.engineDescription}>
+                Uses traditional rules, including real-time weather.
+            </Text>
+        )}
       </View>
 
       {/* Preferred Terrain Section */}
@@ -189,26 +220,26 @@ const PreferenceScreen: React.FC /* <PreferenceScreenProps> */ = (/* { navigatio
         </View>
       </View>
 
-      {/* Month of Travel Section - NEW */}
+      {/* Month of Travel Section */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Month of Travel</Text>
-        <Text style={styles.sectionSubtitle}>When are you planning to cycle?</Text>
+        <Text style={styles.sectionSubtitle}>
+          {selectedEngine === 'ml-based' 
+            ? "Crucial for ML recommendations (events, seasonal trends)." 
+            : "When are you planning to cycle?"}
+        </Text>
         <View style={styles.optionsContainer}>
           {monthOptions.map((option) => (
             <TouchableOpacity
               key={option.value}
               style={[
-                styles.optionButton, // Can reuse optionButton style or create a new one
+                styles.optionButton,
                 preferences.monthOfTravel === option.value && [
-                  styles.selectedOption, { borderColor: option.color }, // Use month's color
+                  styles.selectedOption, { borderColor: option.color },
                 ],
               ]}
               onPress={() => handleMonthSelect(option.value)}
             >
-              {/* Optional: Add a generic calendar icon or different icons per month */}
-              {/* <View style={[styles.optionIcon, { backgroundColor: option.color }]}>
-                 <Ionicons name={"calendar-outline" as any} size={20} color="#FFFFFF" />
-              </View> */}
               <Text style={[styles.optionText, styles.monthOptionText, preferences.monthOfTravel === option.value && styles.selectedOptionText]}>
                 {option.value}
               </Text>
@@ -217,11 +248,14 @@ const PreferenceScreen: React.FC /* <PreferenceScreenProps> */ = (/* { navigatio
         </View>
       </View>
 
-      {/* Preferred Weather Section - Conditionally include or remove if not used */}
-      {/* If your backend doesn't use weather, you might remove this section to simplify */}
+      {/* Preferred Weather Section */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Preferred Weather</Text>
-        <Text style={styles.sectionSubtitle}>What weather conditions do you prefer?</Text>
+        <Text style={styles.sectionSubtitle}>
+          {selectedEngine === 'rule-based' 
+            ? "Rule-based system will try to match this with real-time conditions." 
+            : "What weather conditions do you generally prefer?"}
+        </Text>
         <View style={styles.weatherOptionsContainer}>
           {weatherOptions.map((option) => (
             <TouchableOpacity
@@ -229,7 +263,7 @@ const PreferenceScreen: React.FC /* <PreferenceScreenProps> */ = (/* { navigatio
               style={[
                 styles.weatherOption,
                 preferences.preferredWeather === option.value && [
-                  styles.selectedWeatherOption, { backgroundColor: `${option.color}33` }, // Semi-transparent background
+                  styles.selectedWeatherOption, { backgroundColor: `${option.color}33` },
                 ],
               ]}
               onPress={() => handleWeatherSelect(option.value)}
@@ -250,43 +284,44 @@ const PreferenceScreen: React.FC /* <PreferenceScreenProps> */ = (/* { navigatio
         ) : (
           <>
             <Ionicons name="search" size={20} color="#FFFFFF" style={styles.searchIcon} />
-            <Text style={styles.searchButtonText}>Find Cycling Routes</Text>
+            <Text style={styles.searchButtonText}>
+                Find Routes ({selectedEngine === 'ml-based' ? 'Smart' : 'Classic'})
+            </Text>
           </>
         )}
       </TouchableOpacity>
-
       <View style={styles.spacer} />
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
+  scrollContentContainer: {
+    paddingBottom: 30,
+  },
   container: {
     flex: 1,
     backgroundColor: "#121212",
   },
-  scrollContentContainer: {
-    paddingBottom: 30, // Ensure space at the bottom if content is long
-  },
   header: {
     paddingHorizontal: 20,
-    paddingTop: 20, // Adjusted padding
+    paddingTop: 20,
     paddingBottom: 10,
   },
   title: {
-    fontSize: 24, // Slightly larger
+    fontSize: 24,
     fontWeight: "bold",
     color: "#4CAF50",
     marginBottom: 8,
   },
   subtitle: {
-    fontSize: 15, // Slightly larger
+    fontSize: 15,
     color: "#AAAAAA",
     lineHeight: 22,
   },
   section: {
     paddingHorizontal: 20,
-    paddingVertical: 15, // Consistent vertical padding
+    paddingVertical: 15,
     borderBottomWidth: 1,
     borderBottomColor: "#1E1E1E",
   },
@@ -294,40 +329,46 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
     color: "#FFFFFF",
-    marginBottom: 6, // Adjusted margin
+    marginBottom: 6,
   },
   sectionSubtitle: {
     fontSize: 14,
     color: "#AAAAAA",
-    marginBottom: 18, // Adjusted margin
+    marginBottom: 18,
+  },
+  engineDescription: {
+    fontSize: 12,
+    color: "#888888",
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  segmentedControl: { 
+    tintColor: "#4CAF50", 
+    style: { 
+        height: 36, 
+    },
+    fontStyle: { color: Platform.OS === 'android' ? '#FFFFFF' : '#FFFFFF' }, 
+    activeFontStyle: { color: Platform.OS === 'android' ? '#121212' : '#121212', fontWeight: 'bold' }, 
   },
   optionsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
-    // Removed justifyContent: 'space-between' to allow for margin based spacing
-    // Add gap or margin to children for spacing
   },
   optionButton: {
-    // width: "48%", // Adjust if you want fixed width or flex-basis
-    flexGrow: 1, // Allow buttons to grow
-    flexBasis: '47%', // Try to fit two per row, adjust with marginRight
+    flexGrow: 1,
+    flexBasis: '47%',
     backgroundColor: "#1E1E1E",
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
-    marginRight: '2%', // Spacing between buttons
+    marginRight: '2%',
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 2,
-    borderColor: "#1E1E1E", // Default border
+    borderColor: "#1E1E1E",
   },
-  // Ensure last item in a row doesn't have extra margin if using 'space-between' type layout
-  // For a simple two-column, marginRight on all but every second item might be complex.
-  // Using flex-basis and marginRight on all is simpler for wrapping.
-
   selectedOption: {
-    // borderColor is set dynamically
-    backgroundColor: "#2a2a2a", // Slightly different selected background
+    backgroundColor: "#2a2a2a",
   },
   optionIcon: {
     width: 36,
@@ -340,26 +381,22 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 14,
     color: "#FFFFFF",
-    flexShrink: 1, // Allow text to shrink if container is small
+    flexShrink: 1,
   },
-  monthOptionText: { // If you need specific styling for month text
+  monthOptionText: {
     textAlign: 'center',
-    width: '100%', // Make month text take full width if no icon
+    width: '100%',
   },
   selectedOptionText: {
     fontWeight: "bold",
-    // color: is dynamically set based on selection or can be fixed
   },
-  sliderContainer: {
-    // paddingHorizontal: 10, // Already have padding in section
-  },
+  sliderContainer: {},
   slider: {
     height: 40,
   },
   sliderLabels: {
     flexDirection: "row",
     justifyContent: "space-between",
-    // paddingHorizontal: 5, // Not needed if sliderContainer has no extra padding
     marginTop: 5,
   },
   sliderMinLabel: {
@@ -377,12 +414,11 @@ const styles = StyleSheet.create({
   },
   weatherOptionsContainer: {
     flexDirection: "row",
-    justifyContent: "space-around", // Distribute items evenly
+    justifyContent: "space-around",
     alignItems: 'center',
   },
   weatherOption: {
-    // flex: 1, // Removed to allow items to size based on content + padding
-    minWidth: 70, // Ensure a minimum width for touchability
+    minWidth: 70,
     alignItems: "center",
     paddingVertical: 12,
     paddingHorizontal: 8,
@@ -391,8 +427,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   selectedWeatherOption: {
-    borderWidth: 1.5, // Slightly thicker border for selection
-    // backgroundColor is set dynamically (semi-transparent)
+    borderWidth: 1.5,
   },
   weatherOptionText: {
     fontSize: 12,
@@ -404,7 +439,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#4CAF50",
     marginHorizontal: 20,
     marginTop: 30,
-    paddingVertical: 16, // Slightly taller button
+    paddingVertical: 16,
     borderRadius: 30,
     flexDirection: "row",
     justifyContent: "center",
@@ -412,14 +447,14 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   searchIcon: {
-    marginRight: 10, // More space for icon
+    marginRight: 10,
   },
   searchButtonText: {
-    fontSize: 17, // Slightly larger text
+    fontSize: 17,
     fontWeight: "bold",
     color: "#FFFFFF",
   },
-  spacer: { // Kept for explicit bottom spacing, or use contentContainerStyle paddingBottom
+  spacer: {
     height: 30,
   },
 });
