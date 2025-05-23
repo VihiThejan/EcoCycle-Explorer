@@ -35,6 +35,8 @@ if (__DEV__) {
     'Warning: Invariant Violation "react-native-modalize": You can\'t use both \'modalHeight\' and \'adjustToContentHeight\' props at the same time. Only choose one of the two.',
     // Suppress synthetic event warning if still relevant
     'Warning: This synthetic event is reused for performance reasons',
+    // Suppress custom error message
+    'No locations found around this route',
   ]);
 }
 
@@ -236,7 +238,7 @@ const VoiceNavigation = () => {
         const fromDestUrl = `https://maps.googleapis.com/maps/api/directions/json?origin=${destination}&destination=${origin}&mode=walking&key=${GOOGLE_MAP_KEY}`;
         const fromDestResponse = await axios.get(fromDestUrl, { timeout: 30000 });
         const fromDestData = fromDestResponse.data;
-        if (fromDestData.status !== 'OK' || !fromDestData.routes || fromDestData.routes.length === 0) {
+        if (fromDestData.status !== 'OK' || !fromDestData.routes || toDestData.routes.length === 0) {
           throw new Error(`From destination API error: ${toDestData.status}`);
         }
         const fromDestPolyline = fromDestData.routes[0].overview_polyline.points;
@@ -340,7 +342,7 @@ const VoiceNavigation = () => {
       updateLocation(liveCoords.latitude, liveCoords.longitude, destinationCodes);
 
       if (routeStart && routeStart.latitude !== 0) {
-        const liveToStart = await fetchLiveToStartRoute(liveCoords, routeStart);
+        const liveToStart = await fetchLiveToStartRoute(liveCoords, startCoords);
         setLiveToStartRoute(liveToStart);
 
         const coordsToFit = [
@@ -442,7 +444,7 @@ const VoiceNavigation = () => {
     if (mapRef.current) {
       mapRef.current.animateToRegion({
         latitude: curLoc.latitude,
-        longitude: curLoc.latitude,
+        longitude: curLoc.longitude,
         latitudeDelta: LATITUDE_DELTA,
         longitudeDelta: LONGITUDE_DELTA,
       });
@@ -465,7 +467,16 @@ const VoiceNavigation = () => {
     setEndLocationName('');
   };
 
-  if (error) return <Text>Error: {error}</Text>;
+  // Handle errors or no locations
+  if (error || (!isLoading && locationsData.length === 0)) {
+    const isNoLocationsError = error === 'No locations found around this route' || locationsData.length === 0;
+    if (!isNoLocationsError && !error?.includes("Server error: 'name'")) {
+      console.error('Error:', error);
+      showError(error);
+    } else {
+      console.error('Error:', error);
+    }
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
@@ -577,6 +588,18 @@ const VoiceNavigation = () => {
           <Text style={{ color: '#fff', fontSize: 18, marginTop: 10 }}>
             Finding your perfect route...
           </Text>
+        </View>
+      )}
+
+      {(error === 'No locations found around this route' || (!isLoading && locationsData.length === 0)) && (
+        <View style={styles.mapErrorOverlay}>
+          <Text style={styles.mapErrorText}>No locations found around this route</Text>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.backButtonText}>Go Back</Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -807,6 +830,49 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     marginTop: 2,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    padding: 20,
+  },
+  errorText: {
+    fontSize: 18,
+    color: '#333',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  backButton: {
+    backgroundColor: '#4CAF50',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    elevation: 5,
+  },
+  backButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  mapErrorOverlay: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -150 }, { translateY: -100 }],
+    width: 300,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    zIndex: 1000,
+  },
+  mapErrorText: {
+    fontSize: 18,
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 15,
   },
 });
 

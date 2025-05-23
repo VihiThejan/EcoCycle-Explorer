@@ -4,7 +4,7 @@ import axios from 'axios';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 
 // API URL
-const BASE_URL = 'http://192.168.8.187:8000'; // Backend URL port should change base on base end port
+const BASE_URL = 'http://192.168.8.187:8000';
 
 const LocationContext = createContext();
 
@@ -55,6 +55,7 @@ export const LocationProvider = ({ children }) => {
         console.log('No start/end coordinates provided, skipping API call');
         setLocationsData([]);
         setRouteCoordinates([]);
+        setError('No locations found around this route');
         return;
       }
 
@@ -112,7 +113,12 @@ export const LocationProvider = ({ children }) => {
       console.log("Formatted route coordinates:", formattedRoute);
 
       if (formattedLocations.length === 0) {
-        throw new Error('No valid locations after formatting');
+        setError('No locations found around this route');
+        setLocationsData([]);
+        setRouteCoordinates(formattedRoute);
+        await AsyncStorage.setItem('locations', JSON.stringify([]));
+        await AsyncStorage.setItem('route_coordinates', JSON.stringify(formattedRoute));
+        return;
       }
 
       await AsyncStorage.setItem('locations', JSON.stringify(formattedLocations));
@@ -121,20 +127,25 @@ export const LocationProvider = ({ children }) => {
       setRouteCoordinates(formattedRoute);
     } catch (err) {
       console.error('Error loading locations:', err.message, err);
-      let errorMessage = 'Failed to load locations. Please try again.';
+      let errorMessage;
       if (err.response) {
         console.error('API Response Error:', err.response.status, err.response.data);
-        errorMessage = `Server error: ${err.response.status} - ${err.response.data.message || 'Unknown error'}`;
+        errorMessage = err.response.data.detail || err.response.data.error || 'Server error';
+        if (errorMessage.includes('Server error') || errorMessage.includes('No tourist attractions')) {
+          errorMessage = 'No locations found around this route';
+        }
       } else if (err.request) {
         console.error('No response received from API. Likely CORS or network issue.');
-        errorMessage = 'Network error: Cannot connect to server at 192.168.174.227:4000. Verify CORS, port, and network.';
+        errorMessage = 'Network error: Cannot connect to server';
       } else {
         errorMessage = `Request error: ${err.message}`;
       }
       setError(errorMessage);
       setLocationsData([]);
       setRouteCoordinates([]);
-      showError(errorMessage);
+      if (errorMessage !== 'No locations found around this route') {
+        showError(errorMessage);
+      }
     } finally {
       setIsLoading(false);
     }
