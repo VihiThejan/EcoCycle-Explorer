@@ -26,6 +26,17 @@ import { showError } from '@/components/LocationSearch/HelperFunction';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import polyline from '@mapbox/polyline';
+import { LogBox } from 'react-native';
+
+// Suppress specific warnings in development mode
+if (__DEV__) {
+  LogBox.ignoreLogs([
+    // Suppress Modalize prop conflict warning
+    'Warning: Invariant Violation "react-native-modalize": You can\'t use both \'modalHeight\' and \'adjustToContentHeight\' props at the same time. Only choose one of the two.',
+    // Suppress synthetic event warning if still relevant
+    'Warning: This synthetic event is reused for performance reasons',
+  ]);
+}
 
 const OPEN_WEATHER_API_KEY = '2a6a6470635eba7b2b7c94cb528ee610';
 
@@ -63,7 +74,9 @@ const VoiceNavigation = () => {
   const watchSubscription = useRef(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [liveToStartRoute, setLiveToStartRoute] = useState([]);
-  const [subRoutes, setSubRoutes] = useState({}); // { locationId: { toDestination: [], fromDestination: [] } }
+  const [subRoutes, setSubRoutes] = useState({});
+  const [startLocationName, setStartLocationName] = useState('');
+  const [endLocationName, setEndLocationName] = useState('');
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
@@ -93,6 +106,38 @@ const VoiceNavigation = () => {
     } catch (error) {
       console.error('Weather fetch error:', error);
       showError('Could not fetch weather data');
+    }
+  };
+
+  const reverseGeocodeLocation = async (latitude, longitude) => {
+    try {
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAP_KEY}`
+      );
+      const data = await response.json();
+      if (data.results.length > 0) {
+        return data.results[0].formatted_address;
+      } else {
+        return 'Unknown Location';
+      }
+    } catch (error) {
+      console.error('Reverse geocoding error:', error);
+      return 'Unknown Location';
+    }
+  };
+
+  const updateLocationNames = async () => {
+    if (routeStart && routeStart.latitude !== 0) {
+      const startName = await reverseGeocodeLocation(routeStart.latitude, routeStart.longitude);
+      setStartLocationName(startName);
+    } else {
+      setStartLocationName('');
+    }
+    if (destinationCodes.latitude !== 0) {
+      const endName = await reverseGeocodeLocation(destinationCodes.latitude, destinationCodes.longitude);
+      setEndLocationName(endName);
+    } else {
+      setEndLocationName('');
     }
   };
 
@@ -192,7 +237,7 @@ const VoiceNavigation = () => {
         const fromDestResponse = await axios.get(fromDestUrl, { timeout: 30000 });
         const fromDestData = fromDestResponse.data;
         if (fromDestData.status !== 'OK' || !fromDestData.routes || fromDestData.routes.length === 0) {
-          throw new Error(`From destination API error: ${fromDestData.status}`);
+          throw new Error(`From destination API error: ${toDestData.status}`);
         }
         const fromDestPolyline = fromDestData.routes[0].overview_polyline.points;
         const fromDestCoords = polyline.decode(fromDestPolyline).map(point => ({
@@ -271,6 +316,10 @@ const VoiceNavigation = () => {
       fetchAllSubRoutes(locationsData, routeCoordinates);
     }
   }, [locationsData, routeCoordinates]);
+
+  useEffect(() => {
+    updateLocationNames();
+  }, [routeStart, destinationCodes]);
 
   const startLiveTracking = async () => {
     if (!(await requestLocationPermission())) {
@@ -393,7 +442,7 @@ const VoiceNavigation = () => {
     if (mapRef.current) {
       mapRef.current.animateToRegion({
         latitude: curLoc.latitude,
-        longitude: curLoc.longitude,
+        longitude: curLoc.latitude,
         latitudeDelta: LATITUDE_DELTA,
         longitudeDelta: LONGITUDE_DELTA,
       });
@@ -412,6 +461,8 @@ const VoiceNavigation = () => {
     setCurrentActiveLocationId(null);
     setLiveToStartRoute([]);
     setSubRoutes({});
+    setStartLocationName('');
+    setEndLocationName('');
   };
 
   if (error) return <Text>Error: {error}</Text>;
@@ -445,6 +496,7 @@ const VoiceNavigation = () => {
           <Marker
             coordinate={routeStart}
             title="Start Location"
+            pinColor="green"
           />
         )}
 
@@ -452,6 +504,7 @@ const VoiceNavigation = () => {
           <Marker
             coordinate={destinationCodes}
             title="Destination"
+            pinColor="red"
           />
         )}
 
@@ -495,16 +548,16 @@ const VoiceNavigation = () => {
             {routes.toDestination.length > 0 && (
               <Polyline
                 coordinates={routes.toDestination}
-                strokeColor="#FF4444" // Red for main route to location
-                strokeWidth={5} // Bolder for visibility
+                strokeColor="#FF4444"
+                strokeWidth={5}
                 lineDashPattern={[10, 10]}
               />
             )}
             {routes.fromDestination.length > 0 && (
               <Polyline
                 coordinates={routes.fromDestination}
-                strokeColor="#9932CC" // Purple for location to main route
-                strokeWidth={5} // Bolder for visibility
+                strokeColor="#9932CC"
+                strokeWidth={5}
                 lineDashPattern={[10, 10]}
               />
             )}
@@ -537,13 +590,30 @@ const VoiceNavigation = () => {
           padding: 10,
           borderRadius: 8,
           elevation: 5,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
         }}>
-          <Text style={{ fontSize: 16, color: '#333', fontWeight: 'bold' }}>
-            {Math.round(weatherData.temperature)}°C - {weatherData.description}
-          </Text>
-          <Text style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
-            Lat: {curLoc.latitude.toFixed(4)}, Lon: {curLoc.longitude.toFixed(4)}
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 16, color: '#333', fontWeight: 'bold' }}>
+              {Math.round(weatherData.temperature)}°C - {weatherData.description}
+            </Text>
+            <Text style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
+              Lat: {curLoc.latitude.toFixed(4)}, Lon: {curLoc.longitude.toFixed(4)}
+            </Text>
+          </View>
+          <View style={{ flex: 1, alignItems: 'flex-start' }}>
+            {startLocationName ? (
+              <Text style={{ fontSize: 14, color: '#008000', marginBottom: 4 }}>
+                Start: {startLocationName}
+              </Text>
+            ) : null}
+            {endLocationName ? (
+              <Text style={{ fontSize: 14, color: '#FF0000' }}>
+                End: {endLocationName}
+              </Text>
+            ) : null}
+          </View>
         </View>
       )}
 
