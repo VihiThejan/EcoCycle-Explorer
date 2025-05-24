@@ -323,7 +323,7 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
         {location.images.map((item, index) =>
           imageLoadErrors[index] ? (
             <View key={index} style={styles.errorImageContainer}>
-              <Text style={styles.errorImageText}>Failed to load image</Text>
+              <Text style={styles.errorImageText}>Images Unavailable..!</Text>
             </View>
           ) : (
             <Image
@@ -337,6 +337,44 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
           )
         )}
       </ScrollView>
+    );
+  };
+
+  const renderRatingStars = () => {
+    const rating = location.rating || 0;
+    const fullStars = Math.floor(rating);
+    const totalStars = 5;
+    const stars = [];
+
+    // Add filled stars
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(
+        <Ionicons
+          key={`star-filled-${i}`}
+          name="star"
+          size={20}
+          color="#FFD700" // Golden yellow for filled stars
+        />
+      );
+    }
+
+    // Add outlined stars
+    for (let i = fullStars; i < totalStars; i++) {
+      stars.push(
+        <Ionicons
+          key={`star-outline-${i}`}
+          name="star-outline"
+          size={20}
+          color="#FFD700" // Same color for outline consistency
+        />
+      );
+    }
+
+    return (
+      <View style={styles.ratingContainer}>
+        <Text style={styles.infoLabel}>{translatedLabels.rating}: </Text>
+        <View style={styles.starsContainer}>{stars}</View>
+      </View>
     );
   };
 
@@ -368,28 +406,34 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
         {renderImages()}
 
         <View style={styles.headerRow}>
-          <View style={styles.titleRow}>
+          <View style={styles.titleContainer}>
             <Text style={styles.modalTitle}>
               {translatedName || location.title || 'Unknown Location'}
             </Text>
-            <TouchableOpacity
-              style={styles.languageButton}
-              onPress={() => setIsLanguageModalVisible(true)}
-            >
-              <Image
-                source={{
-                  uri: `https://flagcdn.com/48x36/${LANGUAGE_FLAG_MAP[preferredLanguage]}.png`,
-                }}
-                style={styles.languageIcon}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={toggleSpeech}>
-              <Ionicons
-                name={isSpeaking ? 'stop-circle' : 'play-circle'}
-                size={50}
-                color={isSpeaking ? '#FF4444' : '#000'}
-              />
-            </TouchableOpacity>
+            <Text style={styles.coordinatesText}>
+              Lat: {location.latitude?.toFixed(4) || 'N/A'}, Lon:{' '}
+              {location.longitude?.toFixed(4) || 'N/A'}
+            </Text>
+            <View style={styles.buttonRow}>
+              <TouchableOpacity
+                style={styles.languageButton}
+                onPress={() => setIsLanguageModalVisible(true)}
+              >
+                <Image
+                  source={{
+                    uri: `https://flagcdn.com/48x36/${LANGUAGE_FLAG_MAP[preferredLanguage]}.png`,
+                  }}
+                  style={styles.languageIcon}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={toggleSpeech}>
+                <Ionicons
+                  name={isSpeaking ? 'stop-circle' : 'play-circle'}
+                  size={50}
+                  color={isSpeaking ? '#FF4444' : '#000'}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
 
@@ -428,9 +472,7 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
 
         <View style={styles.contentContainer}>
           <View style={styles.infoContainer}>
-            <Text style={styles.infoLabel}>
-              {translatedLabels.rating}: {location.rating?.toFixed(1) || 'N/A'}
-            </Text>
+            {renderRatingStars()}
             <Text style={styles.infoLabel}>
               {translatedLabels.distance}:{' '}
               {location.distance_km?.toFixed(2) || 'N/A'} km
@@ -438,20 +480,14 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
             <Text style={styles.infoLabel}>
               {translatedLabels.category}: {location.category || 'N/A'}
             </Text>
-            <Text style={styles.infoLabel}>
+            {/* <Text style={styles.infoLabel}>
               {translatedLabels.source}: {location.source || 'N/A'}
-            </Text>
+            </Text> */}
             <Text style={styles.infoLabel}>
               {translatedLabels.relevant}:{' '}
               {location.predicted_relevant === 1
                 ? translatedLabels.yes
                 : translatedLabels.no}
-            </Text>
-            <Text style={styles.infoLabel}>
-              Latitude: {location.latitude?.toFixed(6) || 'N/A'}
-            </Text>
-            <Text style={styles.infoLabel}>
-              Longitude: {location.longitude?.toFixed(6) || 'N/A'}
             </Text>
           </View>
 
@@ -507,17 +543,25 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     paddingHorizontal: 20,
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  titleContainer: {
+    flexDirection: 'column',
     marginBottom: 10,
   },
   modalTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    flex: 1,
     color: '#000',
+  },
+  coordinatesText: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 4,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    marginTop: 8,
   },
   languageButton: {
     width: 36,
@@ -573,7 +617,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   image: {
-    width: SCREEN_WIDTH,
+    width: SCREEN_WIDTH - 30,
     height: 200,
     borderRadius: 8,
     marginRight: 8,
@@ -587,7 +631,7 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   errorImageContainer: {
-    width: SCREEN_WIDTH,
+    width: SCREEN_WIDTH - 30,
     height: 200,
     borderRadius: 8,
     justifyContent: 'center',
@@ -609,6 +653,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#444',
     marginBottom: 5,
+  },
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 5,
+  },
+  starsContainer: {
+    flexDirection: 'row',
   },
   descriptionContainer: {
     marginBottom: 15,
