@@ -79,6 +79,7 @@ const VoiceNavigation = () => {
   const [subRoutes, setSubRoutes] = useState({});
   const [startLocationName, setStartLocationName] = useState('');
   const [endLocationName, setEndLocationName] = useState('');
+  const [zoomLevel, setZoomLevel] = useState(LATITUDE_DELTA); // Track zoom level
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
@@ -342,7 +343,7 @@ const VoiceNavigation = () => {
       updateLocation(liveCoords.latitude, liveCoords.longitude, destinationCodes);
 
       if (routeStart && routeStart.latitude !== 0) {
-        const liveToStart = await fetchLiveToStartRoute(liveCoords, startCoords);
+        const liveToStart = await fetchLiveToStartRoute(liveCoords, routeStart); // Fixed: Use routeStart
         setLiveToStartRoute(liveToStart);
 
         const coordsToFit = [
@@ -467,6 +468,11 @@ const VoiceNavigation = () => {
     setEndLocationName('');
   };
 
+  // Handle zoom level changes
+  const handleRegionChange = (region) => {
+    setZoomLevel(region.latitudeDelta);
+  };
+
   // Handle errors or no locations
   if (error || (!isLoading && locationsData.length === 0)) {
     const isNoLocationsError = error === 'No locations found around this route' || locationsData.length === 0;
@@ -489,6 +495,7 @@ const VoiceNavigation = () => {
           longitudeDelta: LONGITUDE_DELTA,
         }}
         showsUserLocation={isTracking}
+        onRegionChangeComplete={handleRegionChange} // Track zoom changes
       >
         {!isTracking && (
           <Marker.Animated
@@ -539,19 +546,25 @@ const VoiceNavigation = () => {
           <Marker
             key={location.id}
             coordinate={{ latitude: location.latitude, longitude: location.longitude }}
-            title={location.title}
-            description={location.description || 'No description available'}
             onPress={() => {
               setCurrentLocationInfo(location);
               modalizeRef.current?.open();
               setCurrentActiveLocationId(location.id);
             }}
-            icon={{
-              uri: 'https://img.icons8.com/fluency/48/000000/marker.png',
-              scaledSize: { width: 100, height: 100 }
-            }}
-            pinColor={currentActiveLocationId === location.id ? 'purple' : 'red'}
-          />
+            anchor={{ x: 0.5, y: 1 }} // Anchor marker at bottom center
+          >
+            <View style={styles.markerContainer}>
+              <Image
+                source={{ uri: 'https://img.icons8.com/fluency/48/000000/marker.png' }}
+                style={styles.markerImage}
+              />
+              {zoomLevel < 0.02 && (
+                <View style={styles.labelContainer}>
+                  <Text style={styles.labelText}>{location.title}</Text>
+                </View>
+              )}
+            </View>
+          </Marker>
         ))}
 
         {Object.entries(subRoutes).map(([locationId, routes]) => (
@@ -577,15 +590,9 @@ const VoiceNavigation = () => {
       </MapView>
 
       {(isLoading || isTrackingLoading) && (
-        <View style={{
-          ...StyleSheet.absoluteFillObject,
-          backgroundColor: 'rgba(0, 0, 0, 0.9)',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 1000,
-        }}>
+        <View style={styles.preloaderContainer}>
           <ActivityIndicator size="large" color="#00FF00" />
-          <Text style={{ color: '#fff', fontSize: 18, marginTop: 10 }}>
+          <Text style={styles.preloaderText}>
             Finding your perfect route...
           </Text>
         </View>
@@ -604,24 +611,12 @@ const VoiceNavigation = () => {
       )}
 
       {weatherData && (
-        <View style={{
-          position: 'absolute',
-          top: 40,
-          left: 10,
-          right: 10,
-          backgroundColor: 'rgba(255, 255, 255, 0.9)',
-          padding: 10,
-          borderRadius: 8,
-          elevation: 5,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}>
+        <View style={styles.weatherContainer}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 16, color: '#333', fontWeight: 'bold' }}>
+            <Text style={styles.weatherText}>
               {Math.round(weatherData.temperature)}°C - {weatherData.description}
             </Text>
-            <Text style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
+            <Text style={styles.weatherCoordinates}>
               Lat: {curLoc.latitude.toFixed(4)}, Lon: {curLoc.longitude.toFixed(4)}
             </Text>
           </View>
@@ -641,36 +636,14 @@ const VoiceNavigation = () => {
       )}
 
       <TouchableOpacity
-        style={{
-          position: 'absolute',
-          bottom: 50,
-          right: 20,
-          backgroundColor: '#fff',
-          width: 50,
-          height: 50,
-          borderRadius: 25,
-          justifyContent: 'center',
-          alignItems: 'center',
-          elevation: 5,
-        }}
+        style={styles.centerButton}
         onPress={focusCurrentLocation}
       >
         <Ionicons name="locate" size={24} color="#000" />
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={{
-          position: 'absolute',
-          bottom: 50,
-          left: 20,
-          backgroundColor: '#fff',
-          width: 50,
-          height: 50,
-          borderRadius: 25,
-          justifyContent: 'center',
-          alignItems: 'center',
-          elevation: 5,
-        }}
+        style={styles.destinationButton}
         onPress={onPressLocation}
       >
         <Ionicons name="navigate" size={24} color="#000" />
@@ -678,18 +651,7 @@ const VoiceNavigation = () => {
 
       {destination && (
         <TouchableOpacity
-          style={{
-            position: 'absolute',
-            bottom: 125,
-            right: 20,
-            backgroundColor: '#fff',
-            width: 50,
-            height: 50,
-            borderRadius: 25,
-            justifyContent: 'center',
-            alignItems: 'center',
-            elevation: 5,
-          }}
+          style={styles.openModalButton}
           onPress={() => modalizeRef.current?.open()}
         >
           <Ionicons name="information-circle" size={24} color="#000" />
@@ -698,22 +660,7 @@ const VoiceNavigation = () => {
 
       {destination && (
         <TouchableOpacity
-          style={{
-            position: 'absolute',
-            bottom: 50,
-            left: '50%',
-            transform: [{ translateX: -75 }],
-            width: 175,
-            height: 50,
-            borderRadius: 25,
-            justifyContent: 'center',
-            alignItems: 'center',
-            elevation: 5,
-            flexDirection: 'row',
-            paddingHorizontal: 15,
-            paddingVertical: 10,
-            backgroundColor: isTracking ? '#FF0000' : '#fff',
-          }}
+          style={[styles.toggleTrackingButton, { backgroundColor: isTracking ? '#FF0000' : '#fff' }]}
           onPress={toggleTracking}
         >
           <Ionicons
@@ -721,11 +668,7 @@ const VoiceNavigation = () => {
             size={24}
             color={isTracking ? '#fff' : '#000'}
           />
-          <Text style={{
-            marginLeft: 5,
-            fontSize: 16,
-            color: isTracking ? '#fff' : '#000',
-          }}>
+          <Text style={[styles.toggleTrackingText, { color: isTracking ? '#fff' : '#000' }]}>
             {isTracking ? 'Stop Tracking' : 'Start Tracking'}
           </Text>
         </TouchableOpacity>
@@ -820,6 +763,9 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     elevation: 5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   weatherText: {
     fontSize: 16,
@@ -830,31 +776,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     marginTop: 2,
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    padding: 20,
-  },
-  errorText: {
-    fontSize: 18,
-    color: '#333',
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  backButton: {
-    backgroundColor: '#4CAF50',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 25,
-    elevation: 5,
-  },
-  backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
   },
   mapErrorOverlay: {
     position: 'absolute',
@@ -873,6 +794,40 @@ const styles = StyleSheet.create({
     color: '#fff',
     textAlign: 'center',
     marginBottom: 15,
+  },
+  backButton: {
+    backgroundColor: '#4CAF50',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    elevation: 5,
+  },
+  backButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  markerContainer: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  markerImage: {
+    width: 20,
+    height: 20,
+  },
+  labelContainer: {
+    position: 'absolute',
+    bottom: 45, // Position above marker
+    backgroundColor: 'rgba(0, 0, 0, 0.6)', // Semi-transparent black
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+  },
+  labelText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+    textAlign: 'center',
   },
 });
 
