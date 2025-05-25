@@ -1,4 +1,8 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider,
+} from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -9,7 +13,7 @@ import 'react-native-reanimated';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { LocationProvider } from '@/components/LocationSearch/LocationContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -31,19 +35,35 @@ export default function RootLayout() {
   }
 
   return (
-    <LocationProvider>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="VoiceNavigation/index" options={{ headerTitle: "Voice Navigation", headerShown: false }}/>
-          <Stack.Screen name="VoiceNavigation/ChooseLocation" options={{ headerTitle: "Choose Location" }} />
-          <Stack.Screen name="VoiceNavigation/testing" options={{ headerTitle: "Testing" }} />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style="auto" />
-      </ThemeProvider>
-      </GestureHandlerRootView>
-    </LocationProvider>
+    <SafeAreaProvider>
+      <LocationProvider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <ThemeProvider
+            value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+          >
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="VoiceNavigation/index"
+                options={{
+                  headerTitle: 'Voice Navigation',
+                  headerShown: false,
+                }}
+              />
+              <Stack.Screen
+                name="VoiceNavigation/ChooseLocation"
+                options={{ headerTitle: 'Choose Location' }}
+              />
+              <Stack.Screen
+                name="VoiceNavigation/testing"
+                options={{ headerTitle: 'Testing' }}
+              />
+              <Stack.Screen name="+not-found" />
+            </Stack>
+            <StatusBar style="auto" />
+          </ThemeProvider>
+        </GestureHandlerRootView>
+      </LocationProvider>
+    </SafeAreaProvider>
   );
 }
