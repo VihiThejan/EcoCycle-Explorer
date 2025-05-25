@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { View, Modal, StyleSheet, Text, TouchableOpacity, SafeAreaView } from 'react-native';
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,28 @@ import { getCurrentLocation, requestLocationPermission, showError } from './loca
 const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
   const [startLocation, setStartLocation] = useState(null);
   const [endLocation, setEndLocation] = useState(null);
+  const startInputRef = useRef(null);
+  const endInputRef = useRef(null);
+
+  const reverseGeocodeLocation = async (latitude, longitude) => {
+    try {
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAP_KEY}`
+      );
+      const data = await response.json();
+      if (data.results.length > 0) {
+        console.log('Reverse geocoded address:', data.results[0].formatted_address);
+        return data.results[0].formatted_address;
+      } else {
+        console.warn('No geocoding results found');
+        return 'Unknown Location';
+      }
+    } catch (error) {
+      console.error('Reverse geocoding error:', error);
+      showError('Could not fetch location name');
+      return 'Unknown Location';
+    }
+  };
 
   const handleSelectLiveLocation = async (isStart) => {
     console.log(`Attempting to get live location for ${isStart ? 'start' : 'end'}...`);
@@ -24,12 +46,16 @@ const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,
       };
+      const placeName = await reverseGeocodeLocation(coords.latitude, coords.longitude);
+      const locationData = { ...coords, description: placeName };
       if (isStart) {
-        setStartLocation({ ...coords, description: 'Current Location' });
-        console.log('Set start location:', coords);
+        setStartLocation(locationData);
+        startInputRef.current?.setAddressText(placeName);
+        console.log('Set start location:', locationData);
       } else {
-        setEndLocation({ ...coords, description: 'Current Location' });
-        console.log('Set end location:', coords);
+        setEndLocation(locationData);
+        endInputRef.current?.setAddressText(placeName);
+        console.log('Set end location:', locationData);
       }
     } catch (error) {
       console.error('Error getting live location:', error);
@@ -48,6 +74,9 @@ const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
     );
     setStartLocation(null);
     setEndLocation(null);
+    startInputRef.current?.setAddressText('');
+    endInputRef.current?.setAddressText('');
+    onClose(); // Close the modal immediately
   };
 
   return (
@@ -69,6 +98,7 @@ const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Start Location</Text>
             <GooglePlacesAutocomplete
+              ref={startInputRef}
               placeholder="Search start location"
               onPress={(data, details) => {
                 setStartLocation({
@@ -82,6 +112,13 @@ const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
                 key: GOOGLE_MAP_KEY,
                 language: 'en',
                 components: 'country:lk',
+              }}
+              textInputProps={{
+                onChangeText: (text) => {
+                  if (!text && startLocation) {
+                    setStartLocation(null);
+                  }
+                },
               }}
               styles={{
                 container: styles.autocompleteContainer,
@@ -101,6 +138,7 @@ const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
           <View style={styles.inputContainer}>
             <Text style={styles.label}>End Location</Text>
             <GooglePlacesAutocomplete
+              ref={endInputRef}
               placeholder="Search end location"
               onPress={(data, details) => {
                 setEndLocation({
@@ -114,6 +152,13 @@ const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
                 key: GOOGLE_MAP_KEY,
                 language: 'en',
                 components: 'country:lk',
+              }}
+              textInputProps={{
+                onChangeText: (text) => {
+                  if (!text && endLocation) {
+                    setEndLocation(null);
+                  }
+                },
               }}
               styles={{
                 container: styles.autocompleteContainer,
@@ -201,6 +246,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
     borderRadius: 5,
     borderWidth: 0,
+    color: '#fff'
   },
 });
 

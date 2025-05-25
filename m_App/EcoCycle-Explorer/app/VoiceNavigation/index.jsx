@@ -539,7 +539,7 @@ const VoiceNavigation = () => {
           <Marker
             coordinate={routeStart}
             title="Start Location"
-            pinColor="green"
+            pinColor="#02b337"
           />
         )}
 
@@ -547,7 +547,7 @@ const VoiceNavigation = () => {
           <Marker
             coordinate={destinationCodes}
             title="Destination"
-            pinColor="red"
+            pinColor="#c21502"
           />
         )}
 
@@ -815,9 +815,10 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     elevation: 5,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'column',
+    // justifyContent: 'space-between',
+    // alignItems: 'center',
+    gap: 5
   },
   weatherText: {
     fontSize: 16,
@@ -876,8 +877,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   markerImage: {
-    width: 40,
-    height: 40,
+    width: 20,
+    height: 20,
   },
   labelContainer: {
     position: 'absolute',
