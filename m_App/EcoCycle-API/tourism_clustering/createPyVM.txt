@@ -1,9 +1,0 @@
-cd tourism_clustering
-python3 -m venv venv
-source venv/bin/activate
-pip install requests pandas numpy scikit-learn haversine overpy polyline folium
-
-or 
-this:
-
-pip install -r tourism_clustering/requirements.txt

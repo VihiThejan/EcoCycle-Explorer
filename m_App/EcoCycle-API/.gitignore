@@ -4,9 +4,6 @@ npm-debug.log
 yarn-debug.log
 yarn-error.log
 
-# Ignore Python virtual environment
-tourism_clustering/venv/
-
 # Environment variables
 # .env
 # .env.local
