@@ -1,5 +1,5 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { Tabs, useRouter } from 'expo-router';
+import React, { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -7,9 +7,22 @@ import { HapticTab } from '@/components/HapticTab';
 import TabBarBackground from '@/components/ui/TabBarBackground';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const { isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.replace('/(auth)/signin');
+    }
+  }, [isAuthenticated, isLoading, router]);
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <Tabs
@@ -34,12 +47,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-  name="trackLocation"
-  options={{
-    title: 'Navigate',
-    tabBarIcon: ({ color, size }) => <Ionicons name="navigate" size={size} color={color} />,
-  }}
-/>
+        name="trackLocation"
+        options={{
+          title: 'Navigate',
+          tabBarIcon: ({ color, size }) => <Ionicons name="navigate" size={size} color={color} />,
+        }}
+      />
       <Tabs.Screen
         name="map"
         options={{
@@ -64,11 +77,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="health_data"
         options={{
-        title: 'Health',
-        tabBarIcon: ({ color, size }) => <Ionicons name="heart" size={size} color={color} />,
+          title: 'Health',
+          tabBarIcon: ({ color, size }) => <Ionicons name="heart" size={size} color={color} />,
         }}
       />
     </Tabs>
-    
   );
 }
