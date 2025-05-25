@@ -495,7 +495,7 @@ const MLResultScreen = () => {
 
         console.log("Sending ML Request:", JSON.stringify(requestData));
 
-        const API_URL_ML = "http://178.128.27.126/api/route/recommend-routes/ml-based";
+        const API_URL_ML = "http://192.168.142.1:4000/api/route/recommend-routes/ml-based";
         
         const response = await axios.post(API_URL_ML, requestData, {
           headers: { "Content-Type": "application/json" },

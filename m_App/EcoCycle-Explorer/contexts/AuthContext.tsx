@@ -99,7 +99,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(true);
       console.log('🔐 Attempting login...');
       
-      const response = await fetch('http://178.128.27.126/api/auth/login', {
+      const response = await fetch('http://192.168.142.1:4000/api/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -152,7 +152,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return false;
       }
 
-      const response = await fetch('http://178.128.27.126/api/auth/register', {
+      const response = await fetch('http://192.168.142.1:4000/api/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

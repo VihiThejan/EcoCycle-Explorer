@@ -15,7 +15,7 @@ class SensorDataCollector {
     this.pointsToReport = [];
     this.onRoadConditionDetectedCallback = null;
     this.userId = null; // Set this when user logs in
-    this.apiBaseUrl = 'http://178.128.27.126';
+    this.apiBaseUrl = 'http://192.168.142.1:4000';
     this.lastReportedLocation = null;
     this.minDistanceBetweenReports = 10; // Minimum 10 meters between reports
   }
