@@ -16,7 +16,17 @@ const usersSchema = new mongoose.Schema(
     roleId: { type: Number, default: 1 },
     isVerifiedUser: { type: Boolean, default: false },
     twoFactorAuthSecret: { type: String, default: null },
-    status : { type: Number, default: 1 }
+    status : { type: Number, default: 1 },
+    // New fields for user type and additional info
+    userType: { 
+      type: String, 
+      enum: ['local', 'foreigner'], 
+      required: true,
+      default: 'local'
+    },
+    nationality: { type: String, default: null }, // For foreigners
+    passportNumber: { type: String, default: null }, // For foreigners
+    nicNumber: { type: String, default: null }, // For locals
   },
   {
     timestamps: true,

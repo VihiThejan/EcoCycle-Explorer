@@ -12,6 +12,7 @@ import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { LocationProvider } from '@/components/LocationSearch/LocationContext';
+import { AuthProvider } from '@/contexts/AuthContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -36,34 +37,37 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <LocationProvider>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <ThemeProvider
-            value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
-          >
-            <Stack>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="VoiceNavigation/index"
-                options={{
-                  headerTitle: 'Voice Navigation',
-                  headerShown: false,
-                }}
-              />
-              <Stack.Screen
-                name="VoiceNavigation/ChooseLocation"
-                options={{ headerTitle: 'Choose Location' }}
-              />
-              <Stack.Screen
-                name="VoiceNavigation/testing"
-                options={{ headerTitle: 'Testing' }}
-              />
-              <Stack.Screen name="+not-found" />
-            </Stack>
-            <StatusBar style="auto" />
-          </ThemeProvider>
-        </GestureHandlerRootView>
-      </LocationProvider>
+      <AuthProvider>
+        <LocationProvider>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <ThemeProvider
+              value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+            >
+              <Stack>
+                <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="VoiceNavigation/index"
+                  options={{
+                    headerTitle: 'Voice Navigation',
+                    headerShown: false,
+                  }}
+                />
+                <Stack.Screen
+                  name="VoiceNavigation/ChooseLocation"
+                  options={{ headerTitle: 'Choose Location' }}
+                />
+                <Stack.Screen
+                  name="VoiceNavigation/testing"
+                  options={{ headerTitle: 'Testing' }}
+                />
+                <Stack.Screen name="+not-found" />
+              </Stack>
+              <StatusBar style="auto" />
+            </ThemeProvider>
+          </GestureHandlerRootView>
+        </LocationProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }
