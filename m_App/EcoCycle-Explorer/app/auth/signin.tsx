@@ -25,7 +25,7 @@ export default function SignIn() {
     setLoading(true);
     try {
       const response = await fetch('http://178.128.27.126/auth/login', {
-        method: 'POST',
+        method: 'GET',
         headers: {
           'Content-Type': 'application/json',
         },

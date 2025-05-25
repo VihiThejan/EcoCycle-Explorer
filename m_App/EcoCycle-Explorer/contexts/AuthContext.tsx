@@ -159,6 +159,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         },
         body: JSON.stringify(userData),
       });
+      console.log(response);
+      
 
       const data = await response.json();
       console.log('📥 Registration response:', { status: response.status, message: data.message });
