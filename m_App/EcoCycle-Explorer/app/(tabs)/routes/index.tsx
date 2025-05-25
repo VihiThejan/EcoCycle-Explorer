@@ -1,4 +1,3 @@
-// pages/PreferenceScreen.tsx
 import React, { useState, useContext, createContext } from "react";
 import {
   StyleSheet,
@@ -81,14 +80,14 @@ const ThemeContext = createContext<{
   isDark: boolean;
   toggleTheme: () => void;
 }>({
-  theme: darkTheme,
-  isDark: true,
+  theme: lightTheme, // Changed to light theme as default
+  isDark: false, // Changed to false for light mode default
   toggleTheme: () => {},
 });
 
 // Theme Provider Component
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false); // Changed to false for light mode default
   
   const toggleTheme = () => {
     setIsDark(!isDark);
@@ -141,49 +140,49 @@ const PreferenceScreen: React.FC = () => {
   const [selectedEngine, setSelectedEngine] = useState<RecommendationEngine>("ml-based");
   const [loading, setLoading] = useState<boolean>(false);
 
-  // Enhanced terrain options with light mode colors
+  // Enhanced terrain options with light mode colors as primary
   const terrainOptions: Option[] = [
     { 
       value: "Coastal", 
       icon: "water-outline", 
-      color: "#03A9F4",
-      lightColor: "#0288D1"
+      color: "#0288D1", // Light color as primary
+      lightColor: "#03A9F4" // Dark color as fallback
     },
     { 
       value: "Mountainous", 
       icon: "triangle-outline", 
-      color: "#795548",
-      lightColor: "#5D4037"
+      color: "#5D4037",
+      lightColor: "#795548"
     },
     { 
       value: "Flat", 
       icon: "reorder-horizontal-outline", 
-      color: "#4CAF50",
-      lightColor: "#388E3C"
+      color: "#388E3C",
+      lightColor: "#4CAF50"
     },
     { 
       value: "Forest", 
       icon: "leaf-outline", 
-      color: "#8BC34A",
-      lightColor: "#689F38"
+      color: "#689F38",
+      lightColor: "#8BC34A"
     },
     { 
       value: "Urban", 
       icon: "business-outline", 
-      color: "#607D8B",
-      lightColor: "#455A64"
+      color: "#455A64",
+      lightColor: "#607D8B"
     },
     { 
       value: "Cultural", 
       icon: "color-palette-outline", 
-      color: "#FF9800",
-      lightColor: "#F57C00"
+      color: "#F57C00",
+      lightColor: "#FF9800"
     },
     { 
       value: "Mixed", 
       icon: "shuffle-outline", 
-      color: "#9C27B0",
-      lightColor: "#7B1FA2"
+      color: "#7B1FA2",
+      lightColor: "#9C27B0"
     },
   ];
 
@@ -191,36 +190,36 @@ const PreferenceScreen: React.FC = () => {
     { 
       value: "Clear", 
       icon: "sunny-outline", 
-      color: "#FFC107",
-      lightColor: "#FFA000"
+      color: "#FFA000",
+      lightColor: "#FFC107"
     },
     { 
       value: "Clouds", 
       icon: "cloud-outline", 
-      color: "#78909C",
-      lightColor: "#546E7A"
+      color: "#546E7A",
+      lightColor: "#78909C"
     },
     { 
       value: "Rain", 
       icon: "rainy-outline", 
-      color: "#03A9F4",
-      lightColor: "#0288D1"
+      color: "#0288D1",
+      lightColor: "#03A9F4"
     },
   ];
 
   const monthOptions: Option[] = [
-    { value: "January", color: "#E91E63", lightColor: "#C2185B" },
-    { value: "February", color: "#9C27B0", lightColor: "#7B1FA2" },
-    { value: "March", color: "#673AB7", lightColor: "#512DA8" },
-    { value: "April", color: "#3F51B5", lightColor: "#303F9F" },
-    { value: "May", color: "#2196F3", lightColor: "#1976D2" },
-    { value: "June", color: "#00BCD4", lightColor: "#0097A7" },
-    { value: "July", color: "#009688", lightColor: "#00796B" },
-    { value: "August", color: "#4CAF50", lightColor: "#388E3C" },
-    { value: "September", color: "#8BC34A", lightColor: "#689F38" },
-    { value: "October", color: "#CDDC39", lightColor: "#AFB42B" },
-    { value: "November", color: "#FFC107", lightColor: "#FFA000" },
-    { value: "December", color: "#FF9800", lightColor: "#F57C00" },
+    { value: "January", color: "#C2185B", lightColor: "#E91E63" },
+    { value: "February", color: "#7B1FA2", lightColor: "#9C27B0" },
+    { value: "March", color: "#512DA8", lightColor: "#673AB7" },
+    { value: "April", color: "#303F9F", lightColor: "#3F51B5" },
+    { value: "May", color: "#1976D2", lightColor: "#2196F3" },
+    { value: "June", color: "#0097A7", lightColor: "#00BCD4" },
+    { value: "July", color: "#00796B", lightColor: "#009688" },
+    { value: "August", color: "#388E3C", lightColor: "#4CAF50" },
+    { value: "September", color: "#689F38", lightColor: "#8BC34A" },
+    { value: "October", color: "#AFB42B", lightColor: "#CDDC39" },
+    { value: "November", color: "#FFA000", lightColor: "#FFC107" },
+    { value: "December", color: "#F57C00", lightColor: "#FF9800" },
   ];
 
   const handleTerrainSelect = (terrain: string) => {
@@ -287,7 +286,7 @@ const PreferenceScreen: React.FC = () => {
   };
 
   const getOptionColor = (option: Option) => {
-    return isDark ? option.color : (option.lightColor || option.color);
+    return isDark ? (option.lightColor || option.color) : option.color;
   };
 
   const styles = createStyles(theme, isDark);
@@ -344,7 +343,7 @@ const PreferenceScreen: React.FC = () => {
             }}
             tintColor={theme.primary}
             fontStyle={{ color: theme.textSecondary }}
-            activeFontStyle={{ color: isDark ? theme.background : theme.text, fontWeight: 'bold' }}
+            activeFontStyle={{ color: isDark ? theme.background : "#FFFFFF", fontWeight: 'bold' }}
             style={styles.segmentedControlStyle}
             backgroundColor={theme.surface}
           />
