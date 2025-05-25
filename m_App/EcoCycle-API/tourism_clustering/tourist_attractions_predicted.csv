@@ -1,0 +1,387 @@
+name,latitude,longitude,type,category,rating,description,image_urls,source,cluster,distance_to_user,relevant,predicted_relevant
+Temple of the Tooth,7.2937812,80.63591,attraction,temple,4.5,"Sri Dalada Maligawa, commonly known in English as the Temple of the Sacred Tooth Relic, is a Buddhist temple in Kandy, Sri Lanka. It is located in the Royal Palace Complex of the former Kingdom of Kandy, which houses the relic of the tooth of the Buddha.",[],database,0,0.43057519721080667,1,1
+Tea Breeze Cafe at Beira Lake,6.9164175,79.8527841,attraction,cafe,3.9,"B, 18 Perahera Mawatha, Colombo",[],google,1,95.68807241019016,0,0
+Cinnamon Nature Trails,6.929325,79.84968800000001,attraction,tourist_attraction,4.3,"WRHX+PVP, Colombo",[],google,1,95.38148279844837,0,0
+Sri Lanka Philatelic Bureau,6.9280856,79.85786929999999,attraction,museum,4.6,"310 McCallum Road, Colombo",[],google,1,94.62220772000045,0,0
+Woodnest - Summerside,7.248387999999999,79.8451248,attraction,tourist_attraction,4.3,"84 Palangathure, Negombo",[],google,1,87.11011918997225,0,0
+Korathota Royal Temple,6.915038,80.0021349,attraction,tourist_attraction,4.7,"W282+2V6, B174",[],google,1,81.2433912494694,0,0
+Sri Aanjaneyar Temple,6.8673147,79.8661651,attraction,hindu_temple,4.6,"112a Sri Saranankara Road, Dehiwala-Mount Lavinia",[],google,1,96.89589750684164,0,0
+Sambodhi Pagoda Temple,6.9383932,79.8420285,attraction,tourist_attraction,4.6,"WRQR+9R2, Chaithya Road, Colombo",[],google,1,95.73102860406382,0,0
+Christian Reformed Church of Sri Lanka,6.942084799999999,79.859072,attraction,tourist_attraction,4.0,"WVR5+RJP, Wolfendhal Lane, Colombo",[],google,1,93.8476141491374,0,0
+Manelwatta Temple,6.944921099999998,79.9513614,attraction,tourist_attraction,4.6,"WXW2+52M, Bollegala, Kalaniya,Sri Lanka",[],google,1,84.53353251738766,0,0
+Bellanwila Rajamaha Viharaya,6.8460686,79.8899933,attraction,tourist_attraction,4.8,"Dehiwala Road, Boralesgamuwa",[],google,1,95.80492633956516,0,0
+St. Mary's Church,7.210452999999999,79.8372024,attraction,tourist_attraction,4.7,"Main Street, No.100 Grand Street, Negombo",[],google,1,88.31179380626423,0,0
+Dilra Tours (OPEN),7.1020365,79.9099821,attraction,tourist_attraction,4.6,"Orexcity shopping complex, Ja-Ela",[],google,1,82.54919487204243,0,0
+JourneyScapes Travel,6.857984699999999,79.8636106,attraction,tourist_attraction,4.5,"No 08 2nd Lane, Dehiwala-Mount Lavinia",[],google,1,97.64997803841959,0,0
+Damro Tea Factory - Labookellie Tea Lounge,7.0240568,80.7193898,attraction,tourist_attraction,4.3,A5,[],google,0,31.105699765855768,0,0
+Galabedda Biso Pond ගලබැද්ද බිසෝ පොකුණ,6.91683,81.38750449999999,attraction,tourist_attraction,4.5,Colombo - Batticaloa Highway,[],google,-1,92.97750246281187,0,0
+Nuwara Eliya Mountains View point,6.983454699999999,80.7504763,attraction,tourist_attraction,4.3,"XQM2+95Q, Nuwara Eliya",[],google,0,36.49856794205111,0,0
+Udawatta Kele Sanctuary,7.2988782,80.6424033,attraction,tourist_attraction,4.4,"Forest Department Office, Sangamitta Mawatha, Kandy",[],google,0,1.3300691183148745,1,1
+Piduruthalagala Conservation Forest,7.0216667,80.7561111,attraction,tourist_attraction,4.6,"2QC4+MC9, Nuwara Eliya",[],google,0,32.8082755314506,0,0
+Kandyan Cultural Centre,7.2920019,80.6423871,attraction,tourist_attraction,4.5,"72 Sangaraja Mawatha, Kandy",[],google,0,0.9684128855081499,1,1
+Ceylon Wonders,7.164335599999998,80.57585089999999,attraction,tourist_attraction,4.0,"I, 52/1 Illawatura Road, Gampola",[],google,0,15.42049081958151,0,0
+Corbett's Gap අට්ටාලවෙට්ටුව,7.372764600000002,80.84087850000002,attraction,tourist_attraction,4.6,Hunnasgiriya - Meemure Road,[],google,2,24.606279940173646,0,0
+Bowatenna Reservoir | බෝවතැන්න ජලාශය,7.671418199999998,80.6668997,attraction,tourist_attraction,4.5,"MMC8+HQ6, Arangala",[],google,3,42.50591476333717,0,0
+Laxapana Falls,6.899600700000001,80.50104089999999,attraction,tourist_attraction,4.7,"Laxapana Falls, Laxapana",[],google,0,45.87317851507239,0,0
+Devon Falls,6.951407700000001,80.6300174,attraction,tourist_attraction,4.6,"XJ2J+H26, Nawalapitiya - Dimbula Road",[],google,0,37.71556605592486,0,0
+Pinnawala Elephant Orphanage,7.3008545,80.38885499999999,attraction,zoo,3.9,Rambukkana,[],google,0,27.032222412805822,0,0
+Ramboda Falls,7.054569199999999,80.705331,attraction,tourist_attraction,4.6,"3P34+R4G, A5, Ramboda",[],google,0,27.405559565297388,0,0
+Kotte Rajamaha Vihara කෝට්ටේ රජමහා විහාරය,6.881008100000001,79.9047497,attraction,tourist_attraction,4.7,"Mirihana South, Sri Jayawardenepura Kotte",[],google,1,92.43651117231086,0,0
+Daffodils Beach Negombo,7.238267,79.8430534,attraction,tourist_attraction,4.2,"31, Judes Mawatha Off, Beach Road, Negombo",[],google,1,87.40691124066988,0,0
+Excel World Entertainment Park,6.922451499999999,79.8612151,attraction,bowling_alley,3.9,"338 T. B. Jayah Mawatha, Colombo",[],google,1,94.55830716180112,0,0
+Sigiri Jungle Resort,7.939288,80.740802,attraction,tourist_attraction,5.0,"WPQR+P87, Polonnaruwa, Mahasengama, Sigiriya, Sigiriya",[],google,4,73.09305785169543,0,0
+Gimanhala Hotel,7.879958,80.650618,attraction,tourist_attraction,4.0,"Jaffna - Kandy Highway, 754 Anuradhapura Road, Dambulla",[],google,4,65.56332038285574,0,0
+Hotel Mahanuge,7.957742899999999,80.9966997,attraction,tourist_attraction,4.1,26th Mile Post,[],google,5,84.2846069430632,0,0
+Nalanda Gedige,7.669748599999999,80.645856,attraction,tourist_attraction,4.7,"MJ9W+V8X, Gedige Road, Matale",[],google,3,42.18383053329181,0,0
+Martin Wickramasinghe Folk Museum,5.989937,80.328019,attraction,museum,4.7,"Matara Road, Koggala",[],google,6,148.51322547226772,0,0
+Hikkaduwa Lagoon Safari and Adventure kayaking,6.1033254,80.1268865,attraction,tourist_attraction,4.9,"Lahiru's Place, No 9 Dammissara Road, Dodanduwa",[],google,6,143.39150932033726,0,0
+Dasa beach Viwe,5.9934074,80.3071104,attraction,tourist_attraction,4.1,"05 Matara Road, Habaraduwa",[],google,6,148.68078418317316,0,0
+Parappudūva Island Temple,6.1115676,80.13834250000001,attraction,tourist_attraction,4.8,"446Q+J8G, Rathgama",[],google,6,142.056002187025,0,0
+SP Unawatuna Lodge Guest House,6.005395999999998,80.258941,attraction,cafe,4.5,"2745+5H8, Meepegewatta, Maharamba Road, Unawatuna",[],google,6,148.77932460828177,0,0
+Rumassala South Beach,6.018462500000001,80.2354871,attraction,tourist_attraction,4.7,"269P+95Q, Unawatuna",[],google,6,148.13251806762185,0,0
+Sithuvili Gallery,6.0257719,80.21882459999999,attraction,art_gallery,4.7,"60 Leyn Baan Street, Galle",[],google,6,147.91620743784466,0,0
+BTR SL,6.0367169,80.2090398,attraction,tourist_attraction,4.9,"104/1/1 Colombo Road, Galle",[],google,6,147.10037019519487,0,0
+Sholay Villa Galle,6.038945499999999,80.22670699999999,attraction,tourist_attraction,3.9,"143 143/12 Abdul Wahab Mawatha, 143/12 Talapitiya Road, Galle",[],google,6,146.25404044811154,0,0
+Āriapāla Mask Museum,6.241271800000001,80.0506997,attraction,museum,4.3,"426 Main Street, Ambalangoda",[],google,6,133.25893580199656,0,0
+Hotel Alta Vista,6.873472899999999,81.0480231,attraction,tourist_attraction,3.9,"Wellawaya-Ella-Kumbalwela Highway, Ella",[],google,0,65.12305190896623,0,0
+Sigiriya,7.9542748,80.7592244,attraction,tourist_attraction,5.0,"Sigiriya Road, Sigiriya",[],google,4,75.08546708603004,0,0
+Ritigala Strict Natural Reserve,8.1166667,80.64999999999999,attraction,tourist_attraction,4.7,"4J8X+MX9, Palugaswewa",[],google,-1,91.87522370616786,0,0
+Pitawala Patana Trail,7.546518000000001,80.746873,attraction,tourist_attraction,4.7,"33 Km post, Illukkumbura,, Matale",[],google,2,31.07447147970286,0,0
+Wasgamuwa National Park,7.7532419,80.92077370000001,attraction,tourist_attraction,4.5,"QW3C+78R, Nuwaragala",[],google,-1,60.39927430405656,0,0
+Nā Uyana Forest Monastery | නා උයන ආරණ්‍ය සේනාසනය,7.7387408,80.51590670000002,attraction,tourist_attraction,4.8,"PGQ8+F9V, Polgahangoda",[],google,-1,51.49900999046059,0,0
+Dambulla Royal Cave Temple and Golden Temple,7.854914099999999,80.6505699,attraction,tourist_attraction,4.5,"Kandy - Jaffna Highway, Dambulla",[],google,4,62.779579405110326,0,0
+Hotel Sannasa,7.8589127,80.6620717,attraction,tourist_attraction,4.0,"1st Post, Kandalama Road, Dambulla",[],google,4,63.273930351924,0,0
+Hurulu Eco Park - Wild Elephant Safari,8.0584446,80.770258,attraction,tourist_attraction,4.3,"trincomalee road, Habarana",[],google,4,86.69917501484166,0,0
+Kashyapa Tours And Travel Sri Lanka,7.947860300000002,80.7414407,attraction,tourist_attraction,5.0,"No 207, Sigiriya",[],google,4,74.04514376506003,0,0
+Menikdena Archeological Reserve and Arboretum | මැණික්දෙන පුරාවිද්‍යා රක්ෂිතය සහ වෘක්ෂෝද්‍යානය,7.766630500000001,80.6403223,attraction,tourist_attraction,4.5,"QJ8R+M44, Dambulla",[],google,4,52.940412442714255,0,0
+Angammedilla National Park,7.925445299999999,80.92077370000001,attraction,tourist_attraction,4.4,"WWGC+58C, Diyabeduma",[],google,5,77.3598052339471,0,0
+Mallipotha Tank - මාලිප්පොත වැව,7.147922899999998,81.167884,attraction,tourist_attraction,3.8,"45X9+556, Kiriwandeniya Road, Rambukkana",[],google,-1,61.022410179925934,0,0
+Auslink Hotel Walapane Sri Lanka,7.095043299999999,80.86279139999999,attraction,tourist_attraction,3.9,"47 Walapane - Nildandahinna Road, Walapane",[],google,-1,33.33618346052109,0,0
+St. Francis Xavier's Church,6.9773709,80.7649881,attraction,tourist_attraction,4.7,"2016 Bandaranaike Mawatha, Nuwara Eliya",[],google,0,37.71767977492213,0,0
+Moon Plains,6.9523269,80.79640409999999,attraction,tourist_attraction,4.5,"Ranhawadigama Road, Nuwara Eliya",[],google,0,41.67467809822707,0,0
+Tunnel NO 18/ Pattipola Tunnel [Up Country Line],6.8426174,80.83722120000002,attraction,tourist_attraction,4.8,"RRVP+2VX, Pattipola",[],google,0,54.63811525094704,0,0
+Diyawatanalla Waterfall,6.849332000000001,80.8589566,attraction,tourist_attraction,3.1,"RVX5+PHP, Gatalagamuwa - Alawathugoda Road, Alawathugoda",[],google,0,54.999685913969905,0,0
+Upper Diyaluma Waterfall,6.734827800000001,81.03244720000001,attraction,tourist_attraction,4.8,"Colombo - Batticaloa Highway, Uva-Gampaha",[],google,0,75.86230879002777,0,0
+Porawagala Viewpoint,6.8301766,81.0127674,attraction,tourist_attraction,4.4,"Mahaulpatha, Galkanda, Bandarawela",[],google,0,66.10865683519282,0,0
+Uva Halpewatte Tea Factory Tour,6.8892883,81.0345068,attraction,tourist_attraction,4.6,"Uva Halpewatte Tea Factory, Badulla Road, Hela Halpe, Ella, Sri Lanka",[],google,0,62.82331210275022,0,0
+Ravana's Cave,6.8644786,81.04864169999999,attraction,tourist_attraction,4.0,"V27X+QFR, Ella",[],google,0,65.88678456356241,0,0
+Dematamal Viharaya| දෙමටමල් විහාරය,6.7539904,81.2880131,attraction,tourist_attraction,4.8,B522,[],google,-1,93.66883253047614,0,0
+Muthiyangana Raja Maha Vihara,6.9842184,81.0613561,attraction,tourist_attraction,4.7,"X3M6+MGQ, Station Road, Badulla",[],google,0,58.194029361885555,0,0
+Weli Oya Bridge,6.767487599999999,80.8468142,attraction,tourist_attraction,4.6,"QR8W+XPW, Walhaputenna",[],google,0,62.738366749947126,0,0
+Hotel Hasara,6.0493841,80.2062607,attraction,tourist_attraction,3.8,"1 Wakunugoda Road, ගාල්ල",[],google,6,145.86490852882918,0,0
+Midigama Right,5.964814599999999,80.38364229999999,attraction,tourist_attraction,4.6,Asian Highway 43,[],google,6,149.98305188933205,0,0
+Parewi Duwa Temple,5.941381399999999,80.54925539999999,attraction,tourist_attraction,4.3,"Golden Island Pathway, Matara",[],google,6,150.3131371306921,0,0
+Dilana Cab Service & Tours,5.974342,80.42475379999999,attraction,tourist_attraction,5.0,"46 Hetti Weediya Weligama 81700 Hetti Weediya, Weligama",[],google,6,148.16697618650244,0,0
+Mirissa whale Explorers,5.947407,80.45163199999999,attraction,tourist_attraction,3.5,"81740 Harbour Road, Weligama",[],google,6,150.70141931937204,0,0
+Mahamevnawa Buddhist Monastery - Galle | මහමෙව්නාව භාවනා අසපුව - ගාල්ල,6.0414191,80.27381679999999,attraction,tourist_attraction,4.7,Sri Lanka,[],google,6,144.47513729263048,0,0
+Weherahena Poorwarama Rajamaha Viharaya - Matara | වෙහෙරහේන පුර්වාරාම රජමහා විහාරය - මාතර,5.953037999999999,80.57528599999999,attraction,tourist_attraction,4.6,"Weherahena Road, Matara",[],google,6,148.8671472866009,0,0
+The Long Beach Resort,5.990508000000001,80.31938199999999,attraction,tourist_attraction,3.8,"The Long Beach Resort, මාතර පාර, කොග්ගල",[],google,6,148.671258978606,0,0
+Wilpattu National Park,8.4581819,80.0518306,attraction,tourist_attraction,4.5,Sri Lanka,[],google,-1,144.79072357564382,0,0
+Tantirimale Rajamaha Viharaya - තන්තිරිමලේ රජමහා විහාරය,8.5736017,80.2558288,attraction,tourist_attraction,4.7,"H7F4+C8W, Thanthirimale Road, Thanthirimale",[],google,-1,148.61284493679315,0,0
+Pankuliya Ashokaramaya (අශෝකාරාමය),8.3854823,80.4102217,attraction,tourist_attraction,4.7,"9CP6+53X, Ashokaramaya Road, Anuradhapura",[],google,7,124.2130828696568,0,0
+Ruwanweli Maha Seya,8.349970499999998,80.39615990000001,attraction,tourist_attraction,4.9,"Ruwanweliseya Temple, Abhayawewa Road, Anuradhapura",[],google,7,120.67189259489295,0,0
+Manawila Wildlife Department Bungalow,8.4859286,79.9897653,attraction,tourist_attraction,4.4,Sri Lanka,[],google,-1,150.65755146158142,0,0
+Samadhi Buddha Statue,8.3698774,80.3981853,attraction,tourist_attraction,4.8,"999X+X73, Anuradhapura",[],google,7,122.78622226394106,0,0
+Hotel Moonstone,8.331613599999999,80.3668866,attraction,tourist_attraction,4.1,"Thisawewa Road Pandulagama, Anuradhapura",[],google,7,119.43277213534694,0,0
+Gamodh Citadel Resort - Anuradhapura,8.3640036,80.3646787,attraction,tourist_attraction,4.3,"Thanthirimale Road, Lolugaswewa",[],google,7,122.98488935704667,0,0
+Kithul Kanda Mountain Resort,6.858332099999999,80.0973705,attraction,tourist_attraction,4.3,"No. 07, Meepe, Ingiriya Road, Padukka",[],google,8,76.2431322484479,0,0
+Haus Chandra Beach Hotel,6.842429699999999,79.86343819999999,attraction,tourist_attraction,4.1,"37 Beach Road, Dehiwala-Mount Lavinia",[],google,1,98.53111613150779,0,0
+Dahayyagama junction,8.3287301,80.4075281,attraction,tourist_attraction,4.3,"8CH5+F2R, Maithripala Senanayake Mawatha, Anuradhapura",[],google,7,118.09695876985914,0,0
+Malwathu Oya Boat Safari,8.327608999999999,80.397103,attraction,tourist_attraction,5.0,"89GX+H46, Anuradhapura",[],google,7,118.22301847623658,0,0
+Kada Panaha Wewa,8.3209999,80.41366599999999,attraction,tourist_attraction,5.0,"8CC7+9FV, Anuradhapura",[],google,7,117.11510935226379,0,0
+Musthak recidency,8.323658499999997,80.407516,attraction,tourist_attraction,0.0,"8CF4+CX7, Anuradhapura",[],google,7,117.54609387261851,0,0
+Bicycle repair center Anudarapura,8.3155456,80.4143496,attraction,tourist_attraction,0.0,"8C87+7JX, Anuradhapura",[],google,7,116.50621026514237,0,0
+Kunbichchan Kulama Wewa - කුම්බිච්චන්කුලම වැව,8.3186338,80.4030367,attraction,tourist_attraction,4.8,"Kumbichchan Kulama Tank, Anuradhapura",[],google,7,117.10625926739719,0,0
+Nuwara wewa viewpoint,8.311351799999997,80.4036508,attraction,tourist_attraction,4.7,"K8CJ9+4X6, අනුරාධපුර පෞරාණික නගරය",[],google,7,116.30125310233663,0,0
+Happy Leoni Hotel,8.357708700000002,80.4239316,attraction,tourist_attraction,3.3,"Happy Leoni Hote Mihintale, Road, Anuradhapura",[],google,7,120.88999976590176,0,0
+Rawana Abyss,8.582018399999999,81.2453797,attraction,tourist_attraction,4.5,"H6JW+R52, Trincomalee",[],google,9,158.61604674649138,0,0
+Mayan Water Park,7.068894299999999,79.9022359,attraction,tourist_attraction,3.9,"3WC3+X77, 266 Road Batagama North, ජා-ඇළ",[],google,1,84.38086227240863,0,0
+Royal Park Land,7.0763357,79.89582899999999,attraction,landmark,4.1,"48 Mount Kalvary Road, Ja-Ela",[],google,1,84.8203793180393,0,0
+Miraj Tours & Rent a Car,7.264808999999999,79.89494599999999,attraction,car_rental,4.8,"01/01A ""Franklyn"" St.Theresa Rd, Katana North,, Kochchikade",[],google,1,81.53724878285338,0,0
+AxioTravel,7.1530194,79.87205999999999,attraction,tourist_attraction,4.6,"124 Negombo Road, Katunayake",[],google,1,85.40242469011332,0,0
+Sri Lanka Travel Partner Travel Agent,7.261181999999998,79.866742,attraction,travel_agency,4.6,"The Finanes Waththa, No. 33/2C Thoppuwa, Negombo",[],google,1,84.66122836756122,0,0
+tuktukrental.com (Tuktuk Rental Sri Lanka - Official),7.167506400000001,79.8671325,attraction,travel_agency,4.8,"No 11/A Negombo Road, Katunayake",[],google,1,85.66388662976745,0,0
+St. Anne's Church - Kurana,7.191215400000001,79.86046,attraction,tourist_attraction,4.6,"51 Saint Anne's Road, Negombo",[],google,1,86.01015466302253,0,0
+T-TEC Tours,7.205241000000002,79.840689,attraction,tourist_attraction,3.0,"35, 36 Greens Road, Negombo",[],google,1,87.9902815113872,0,0
+YAD POINT,8.571040499999999,81.2102944,attraction,tourist_attraction,0.0,"H6C6+C47, Trincomalee",[],google,9,155.898858202446,0,0
+Mud Cove,8.5754519,81.2033569,attraction,tourist_attraction,4.5,"Cod bay, Trincomalee",[],google,9,156.03811381553956,0,0
+Seaview infront of School,8.5754232,81.2254731,attraction,tourist_attraction,5.0,"infront of Sinhala central college, Trincomalee",[],google,9,157.03025039104222,0,0
+Lake side cabana,8.5742414,81.2205383,attraction,tourist_attraction,5.0,"6th mail post, 6th Lane, Trincomalee",[],google,9,156.68580864717902,0,0
+City Centre,8.5813295,81.2273499,attraction,tourist_attraction,2.0,"345 Main Street, Trincomalee",[],google,9,157.71337498809478,0,0
+Uppuvely beach,8.595711,81.22278279999999,attraction,tourist_attraction,0.0,"H6WF+74M, Trincomalee",[],google,9,158.96365933954792,0,0
+திருகோணமலை நகர கடற்கரை | ත්‍රිකුණාමලය නගර වෙරළ තීරය | Trincomalee Town Beach,8.5902013,81.22614829999999,attraction,tourist_attraction,4.4,Trincomalee,[],google,9,158.55686586109957,0,0
+Green Bay Beach,8.587363800000002,81.2152121,attraction,tourist_attraction,5.0,"Easter Naval Command Headquarters, Trincomalee",[],google,9,157.77679839721375,0,0
+Aqua Creed,8.680864999999999,81.20116,attraction,tourist_attraction,4.9,"8.680865, 81.201160",[],google,9,166.74317853666435,0,0
+Velgam Vehera Buddhist Temple | වෙල්ගම් වෙහෙර,8.6471866,81.1696845,attraction,tourist_attraction,4.6,Vilgam Vihara Road,[],google,9,161.983448455411,0,0
+Commonwealth WAR Cemetery,8.615208299999999,81.2134641,attraction,museum,4.6,"J687+39P, Nilaveli Road, Trincomalee",[],google,9,160.53385675842316,0,0
+Kirindi Ella Waterfall,6.6419593,80.5639401,attraction,tourist_attraction,4.7,"Kuttapitiya, Pelmadulla",[],google,-1,72.53262778968063,0,0
+Batadombalena,6.776506499999999,80.3959493,attraction,tourist_attraction,4.5,"Q9GW+J94, Kuruwita",[],google,-1,62.896772816332785,0,0
+Isha Water Park and rooms,8.6049322,81.21769619999999,attraction,tourist_attraction,3.5,Trincomalee,[],google,9,159.67356384399793,0,0
+Kottagala Mohideen Jumma Masjid,6.924072999999999,80.6060729,attraction,mosque,4.1,"WJF4+JCG, Kotagala",[],google,0,40.866899334989995,0,0
+Sathmahal Prasadaya (සත්මහල් ප්‍රාසාදය) - 51,7.947952399999999,81.0018178,attraction,tourist_attraction,4.8,"W2X2+5PP, Polonnaruwa",[],google,5,83.60048032089274,0,0
+1st canel jumping pot,7.941499899999999,81.0003019,attraction,tourist_attraction,3.0,"W2V5+5PM, Polonnaruwa",[],google,5,82.89245682556036,0,0
+Risky Swamp,7.951202899999999,81.01200949999999,attraction,tourist_attraction,3.0,"W2V5+5PM, Polonnaruwa",[],google,5,84.46536071731978,0,0
+Bimbuthuraawa,7.940312499999999,81.0188125,attraction,tourist_attraction,4.3,"W2R9+4G, Polonnaruwa",[],google,5,83.79187917463702,0,0
+Maduru Oya National Park,7.647635600000001,81.1868215,attraction,tourist_attraction,4.4,Manampitiya-Aralaganwila-Maduru Oya Rd,[],google,-1,72.76601620470954,0,0
+Somawathiya National Park,8.169255900000001,81.20781640000001,attraction,tourist_attraction,4.5,"5695+P44, Gangapahalavila",[],google,-1,116.39403641812127,0,0
+Sathutu Dupatha (Pleasure Island) | සතුටු දූපත,7.872153400000001,80.6327951,attraction,tourist_attraction,4.2,"Pleasure Island, දඹුල්ල",[],google,4,64.66912746710243,0,0
+Dambulla,7.874217000000001,80.6511287,attraction,tourist_attraction,0.0,"VMF2+MFJ, Dambulla",[],google,4,64.92684838834234,0,0
+Yapahuwa Rock Fortress,7.8169688,80.3110686,attraction,tourist_attraction,4.7,"R886+QCP, Maho",[],google,-1,68.49131444831848,0,0
+Srī Vijayārāma Ancient Temple,6.245268599999999,80.0575088,attraction,tourist_attraction,4.7,"63W5+422, Dhirakkanda Buddhist Temple, Dhirakkanda Mawatha, Kaluwadumulla, Ambalangada., Ambalangoda",[],google,6,132.5072123115031,0,0
+Lunuganga,6.403383799999999,80.02187909999999,attraction,tourist_attraction,4.6,"Dedduwa, Bentota",[],google,6,119.56084860587679,0,0
+Sinharaja Forest Reserve,6.406990800000001,80.46002659999999,attraction,tourist_attraction,4.6,Sri Lanka,[],google,10,100.1037832182905,0,0
+YOGA REIKI MEDITATION,7.2995129,80.6484139,attraction,tourist_attraction,5.0,"142/5A Dharmashoka Mawatha, Kandy",[],google,0,1.9007492060921722,1,1
+Rajanima Craft (Pvt) Ltd,7.284680200000001,80.6434498,attraction,tourist_attraction,4.0,"173 Rajapihilla Mawatha, Kandy",[],google,0,1.256723000895763,1,1
+The Elephant Freedom Project,7.2671311,80.3806184,attraction,tourist_attraction,4.6,"Karandupona-Rambukkna Road, Hiriwadunna",[],google,0,28.03894306789468,0,0
+Stilt fishermen,5.9610609,80.397726,attraction,attraction,0.0,No description,[],osm,6,150.11543582400827,0,0
+Stilt fishermen,5.9754302,80.3544967,attraction,attraction,0.0,No description,[],osm,6,149.45387950570563,0,0
+OSM_Attraction_980f12e5,8.2339207,79.7439173,attraction,attraction,0.0,No description,[],osm,-1,143.5754361714416,0,0
+Paramount Spice Garden,7.5808782,80.626484,attraction,attraction,0.0,No description,[],osm,2,32.29055179656755,0,0
+Demodara Nine Arch Bridge,6.8767805,81.060776,attraction,attraction,0.0,No description,[],osm,0,65.86093860786609,0,0
+Hanging bridge,8.7510717,80.1638348,attraction,attraction,0.0,No description,[],osm,-1,170.44241833092514,0,0
+Pekoe Trail Stage 6 Start Point,6.9269317,80.6175576,attraction,attraction,0.0,No description,[],osm,0,40.47429486357319,0,0
+Pekoe Trail Start Stage 8,6.8368799,80.6140831,attraction,attraction,0.0,No description,[],osm,0,50.49482116024899,0,0
+Pekoe Trail Start Stage 9,6.7970076,80.6778261,attraction,attraction,0.0,No description,[],osm,0,55.097231490156354,0,0
+Comunity Based Tourism Office,8.0401961,80.750841,attraction,attraction,0.0,No description,[],osm,4,84.34780329635666,0,0
+Black Bridge,6.8226545,80.8334106,attraction,attraction,0.0,No description,[],osm,0,56.503971041588386,0,0
+Donkey Clinic and education centre,9.0535636,79.8477027,attraction,attraction,0.0,No description,[],osm,12,214.27610757396454,0,0
+Awesome Beach and Dunes,8.2316679,79.7332496,attraction,attraction,0.0,No description,[],osm,-1,144.19879837221663,0,0
+Mahaveli River Source Stream,6.817415,80.7930821,attraction,attraction,0.0,No description,[],osm,0,55.47378197666026,0,0
+Adam's Peak View,6.8235276,80.8055421,attraction,attraction,0.0,No description,[],osm,0,55.285871215197915,0,0
+Dambadeniya Anciant Kingdom Rock,7.3628689,80.1551696,attraction,attraction,0.0,No description,[],osm,-1,53.387390844621386,0,0
+Kosgoda Sea Turtle Conservation Project,6.3274734,80.0318424,attraction,attraction,0.0,No description,[],osm,6,126.03465997507169,0,0
+Popham's Arboretum,7.8608104,80.6758588,attraction,attraction,0.0,No description,[],osm,4,63.57759849934861,0,0
+Bopath Falls,6.8006004,80.3666596,attraction,attraction,0.0,No description,[],osm,-1,61.94301604191672,0,0
+Thudugala Ella,6.570697,80.0584269,attraction,attraction,0.0,No description,[],osm,-1,102.17641586068497,0,0
+Ella Uda Ella,6.8899887,80.1766836,attraction,attraction,0.0,No description,[],osm,8,67.2864448772551,0,0
+Thummodara Ranmudu Ella,6.8647276,80.1708905,attraction,attraction,0.0,No description,[],osm,8,69.64636056978563,0,0
+Pidurangala Vihara,7.9658517,80.7623997,attraction,attraction,0.0,No description,[],osm,4,76.41523557279214,0,0
+Kushtarajagala Statue,5.9695214,80.4199644,attraction,attraction,0.0,No description,[],osm,6,148.7795270612828,0,0
+Kanniya Hot Water Wells,8.6044881,81.1713144,attraction,attraction,0.0,No description,[],osm,9,157.63994900769328,0,0
+Temple Wele pansala,6.4463338,79.9946203,attraction,attraction,0.0,No description,[],osm,6,117.4329719045231,0,0
+Hummanaya Blow Hole,5.9776154,80.7387267,attraction,attraction,0.0,No description,[],osm,6,146.45414403504145,0,0
+Lotus Pond,7.9748478,81.0039995,attraction,attraction,0.0,No description,[],osm,5,86.34038077885258,0,0
+Duli ella,6.4005822,80.7142063,attraction,attraction,0.0,No description,[],osm,-1,99.36049459647599,0,0
+Jaya Sri Maha Bodhi,8.3447103,80.3972255,attraction,attraction,0.0,No description,[],osm,7,120.07548442741852,0,0
+Makeliya Water Fall,6.6057951,80.2816914,attraction,attraction,0.0,No description,[],osm,11,85.4852349257671,0,0
+Dooli Ella Waterfall,6.3919677,80.392724,attraction,attraction,0.0,No description,[],osm,10,103.40218641128156,0,0
+Elephant bathing place,7.3005836,80.3841891,attraction,attraction,0.0,No description,[],osm,0,27.545169512786025,0,0
+Kananke Bridge,6.041543,80.4082151,attraction,attraction,0.0,No description,[],osm,6,141.10125986271422,0,0
+Hunnasgiri Ella,7.4017036,80.6897795,attraction,attraction,0.0,No description,[],osm,2,13.817279324798875,0,0
+Kengalla Ambalama,7.291799,80.721326,attraction,attraction,0.0,No description,[],osm,0,9.662867591165904,0,0
+Kadugannawa Ambalama,7.2528577,80.4973119,attraction,attraction,0.0,No description,[],osm,0,15.620061221264791,0,0
+Kuda Dunhinda Water Fall,7.0224104,81.0610014,attraction,attraction,0.0,No description,[],osm,0,55.77967923302918,0,0
+Dunhinda Falls,7.0169435,81.063492,attraction,attraction,0.0,No description,[],osm,0,56.33829969265362,0,0
+Lover's Leap Waterfall,6.9784844,80.7867203,attraction,attraction,0.0,No description,[],osm,0,38.590368329292545,0,0
+Garandi Ella Falls,7.0470551,80.6955808,attraction,attraction,0.0,No description,[],osm,0,27.924500706426382,0,0
+OSM_Attraction_aaed65e9,6.8276089,81.0766197,attraction,attraction,0.0,No description,[],osm,0,70.98440392153391,0,0
+Hulan Ella (Walawe Ganga West Falls),6.6740663,80.8283787,attraction,attraction,0.0,No description,[],osm,0,71.8399362283303,0,0
+Kalthota Doowili Ella 2 (Water Fall),6.6634939,80.8655644,attraction,attraction,0.0,No description,[],osm,0,74.27478716009993,0,0
+Galtemyaya Ruins,6.6347703,80.8625859,attraction,attraction,0.0,No description,[],osm,0,77.17304778821027,0,0
+Kuragala Ancient Buddhist Monastry,6.6281037,80.8649816,attraction,attraction,0.0,No description,[],osm,0,77.9601156884579,0,0
+Kuragala Ruins,6.6237482,80.8692218,attraction,attraction,0.0,No description,[],osm,0,78.57151492635701,0,0
+Budugala Ruins,6.6332233,80.875522,attraction,attraction,0.0,No description,[],osm,0,77.8136983388267,0,0
+Demodara Railway Spiral,6.9023894,81.061171,attraction,attraction,0.0,No description,[],osm,0,63.93524827311554,0,0
+Waterfall,6.8329061,81.0501314,attraction,attraction,0.0,No description,[],osm,0,68.56592786795225,0,0
+Ancient Stone Bridge,8.3985706,80.4058616,attraction,attraction,0.0,No description,[],osm,7,125.73481078219109,0,0
+Haththikuchchi Ruins,8.0614923,80.2459605,attraction,attraction,0.0,No description,[],osm,-1,95.78254682209739,0,0
+Union of two rivers,6.9158121,80.9546795,attraction,attraction,0.0,No description,[],osm,0,54.68719484784903,0,0
+Dunhinda Waterfall Access,7.0256676,81.0574159,attraction,attraction,0.0,"flip flops sufficient, concrete walkway",[],osm,0,55.25168961733416,0,0
+Bomburu Ella Waterfall,6.9470599,80.8307743,attraction,attraction,0.0,No description,[],osm,0,43.951145455680134,0,0
+Duwili Ella,6.4393538,80.4081589,attraction,attraction,0.0,No description,[],osm,10,97.87215531828247,0,0
+OSM_Attraction_617df468,6.5401567,81.3051958,attraction,attraction,0.0,No description,[],osm,-1,111.608560677053,0,0
+OSM_Attraction_4d4f9e50,6.5351516,81.2780426,attraction,attraction,0.0,No description,[],osm,-1,110.06530527284565,0,0
+Luckgrove Spice Garden,7.528939,80.6261935,attraction,attraction,0.0,No description,[],osm,2,26.5183045304955,0,0
+OSM_Attraction_169e0f76,6.9776945,79.9462551,attraction,attraction,0.0,No description,[],osm,1,83.44949545682304,0,0
+Kadiyallana Falls,7.0119444,80.5869842,attraction,attraction,0.0,No description,[],osm,0,31.408233239939154,0,0
+Big Brothers Tours,6.3150542,80.0349996,attraction,attraction,0.0,No description,[],osm,6,127.02882542575985,0,0
+Riverston,7.5303944,80.7330583,attraction,attraction,0.0,No description,[],osm,2,28.82886343495018,0,0
+OSM_Attraction_dc208566,6.4064925,80.0008206,attraction,attraction,0.0,No description,[],osm,6,120.60751191311883,0,0
+Victoria Dam Observation Center,7.2419686,80.7880494,attraction,attraction,0.0,No description,[],osm,0,17.859502466299265,0,0
+Marawila beach,7.4112037,79.8167273,attraction,attraction,0.0,No description,[],osm,-1,91.09260131064605,0,0
+St. Lucia Church,6.9481148,79.8645241,attraction,attraction,0.0,No description,[],osm,1,93.02306096934747,0,0
+Mannar Dutch Fort,8.9758832,79.9170635,attraction,attraction,0.0,No description,[],osm,12,203.3247681960594,0,0
+OSM_Attraction_c37af969,6.9411217,80.7463278,attraction,attraction,0.0,No description,[],osm,0,40.79506067847235,0,0
+OSM_Attraction_c9e07ca8,6.9285311,80.7207251,attraction,attraction,0.0,No description,[],osm,0,41.385801013174415,0,0
+OSM_Attraction_0b49e73c,6.1950683,80.3242,attraction,attraction,0.0,No description,[],osm,-1,126.51879421772533,0,0
+OSM_Attraction_21cbbe1f,6.1556042,80.2204598,attraction,attraction,0.0,No description,[],osm,6,134.20068651360071,0,0
+Udawalawa Fisheries Bungalow,6.4097927,80.8264548,attraction,attraction,0.0,No description,[],osm,13,100.2228857810959,0,0
+Glenloch Tea Plantation,7.0771149,80.6759844,attraction,attraction,0.0,No description,[],osm,0,24.188839897244616,0,0
+Galboda Falls,6.9754081,80.5428804,attraction,attraction,0.0,No description,[],osm,0,36.44988555296603,0,0
+OSM_Attraction_9a5d1abf,6.1671685,80.0884684,attraction,attraction,0.0,No description,[],osm,6,138.67095672714953,0,0
+OSM_Attraction_f314b106,5.9996808,80.2636381,attraction,attraction,0.0,No description,[],osm,6,149.24699373986164,0,0
+OSM_Attraction_783cbdf2,7.2538462,80.3769608,attraction,attraction,0.0,No description,[],osm,0,28.614281244420653,0,0
+OSM_Attraction_ab9e70ce,6.1349229,80.0995487,attraction,attraction,0.0,No description,[],osm,6,141.3953970727377,0,0
+St. John Bosco,7.2193001,79.845222,attraction,attraction,0.0,No description,[],osm,1,87.33613762903448,0,0
+OSM_Attraction_2d855051,6.4202246,80.4160946,attraction,attraction,0.0,No description,[],osm,10,99.71610491376418,0,0
+OSM_Attraction_b129d17f,6.4280468,80.4159544,attraction,attraction,0.0,No description,[],osm,10,98.87587780890924,0,0
+Royal Spice Garden,7.5759353,80.6253839,attraction,attraction,0.0,No description,[],osm,2,31.744379892476985,0,0
+OSM_Attraction_e480c656,6.7718077,80.9343211,attraction,attraction,0.0,No description,[],osm,0,66.54248543574525,0,0
+Holuwagoda,7.2211344,80.7101792,attraction,attraction,0.0,No description,[],osm,0,11.433824252048508,0,0
+OSM_Attraction_e7024574,6.354312,80.0182795,attraction,attraction,0.0,No description,[],osm,6,124.32000846791055,0,0
+OSM_Attraction_2a9b8bb1,6.2570294,80.7095071,attraction,attraction,0.0,No description,[],osm,-1,115.22900837032338,0,0
+OSM_Attraction_71eead59,8.8560313,80.2039439,attraction,attraction,0.0,No description,[],osm,-1,180.38714525072785,0,0
+Haputale Forest Reserve Trailhead,6.7703183,80.9617042,attraction,attraction,0.0,No description,[],osm,0,68.23978745732127,0,0
+OSM_Attraction_c443e59a,6.7543681,79.9219593,attraction,attraction,0.0,No description,[],osm,1,98.6163012499471,0,0
+OSM_Attraction_78317196,7.2007914,80.5625423,attraction,attraction,0.0,No description,[],osm,0,12.701091362680103,0,0
+Jathika Namal Uyana,7.9148217,80.5787538,attraction,attraction,0.0,No description,[],osm,4,69.67748039301514,0,0
+OSM_Attraction_da7bb5b0,8.981667,79.9233614,attraction,attraction,0.0,No description,[],osm,12,203.65028189661004,0,0
+OSM_Attraction_194525fa,6.8372322,81.0520032,attraction,attraction,0.0,No description,[],osm,0,68.34883414225325,0,0
+OSM_Attraction_dadf8064,6.0432445,80.8625726,attraction,attraction,0.0,No description,[],osm,-1,140.98059844159786,0,0
+Induruwa sea turtle farm,6.3730312,80.0108163,attraction,attraction,0.0,No description,[],osm,6,123.04014779734327,0,0
+OSM_Attraction_b1449c5d,6.9450388,80.7387603,attraction,attraction,0.0,No description,[],osm,0,40.13134899028735,0,0
+Rikili ella water fall,7.1041472,80.3724705,attraction,attraction,0.0,No description,[],osm,-1,35.50191060079043,0,0
+Olu Ella water fall,7.0650461,80.3797779,attraction,attraction,0.0,No description,[],osm,-1,37.60046931636468,0,0
+Thaliya Wetuna Ella,7.4190606,80.7401511,attraction,attraction,0.0,No description,[],osm,2,18.489871082781946,0,0
+Uduwaka ella,7.1478186,80.2019743,attraction,attraction,0.0,No description,[],osm,14,50.20359083787349,0,0
+Algama Water fall,7.1532359,80.1745665,attraction,attraction,0.0,No description,[],osm,14,52.90324125914043,0,0
+OSM_Attraction_1df363c2,7.913441,80.680038,attraction,attraction,0.0,No description,[],osm,4,69.44786094703592,0,0
+bathing place,7.4006038,80.7713226,attraction,attraction,0.0,No description,[],osm,2,19.49259081262098,0,0
+Huluganga Ella Waterfall,7.4010665,80.7421521,attraction,attraction,0.0,waterfall,[],osm,2,17.14465577083536,0,0
+OSM_Attraction_d3fb3f4f,8.352887,80.4673528,attraction,attraction,0.0,No description,[],osm,7,119.53759960747558,0,0
+OSM_Attraction_7a19e437,6.3978652,80.0055951,attraction,attraction,0.0,No description,[],osm,6,121.08841740262906,0,0
+OSM_Attraction_d629bdf8,6.4048783,81.3680994,attraction,attraction,0.0,No description,[],osm,-1,127.56351400354049,0,0
+Safari Palace Wasgamuwa,7.6319921,80.9362697,attraction,attraction,0.0,No description,[],osm,-1,50.53652259242,0,0
+OSM_Attraction_c7a57ff0,7.0895872,81.2148522,attraction,attraction,0.0,No description,[],osm,-1,67.89380719499462,0,0
+OSM_Attraction_f4ad6388,5.9412891,80.4655387,attraction,attraction,0.0,No description,[],osm,6,151.17923800586135,0,0
+OSM_Attraction_51e5d047,7.2329372,80.1208812,attraction,attraction,0.0,No description,[],osm,14,56.93029469528298,0,0
+OSM_Attraction_3b3ace2d,7.552153,81.3531299,attraction,attraction,0.0,No description,[],osm,-1,84.48858183369467,0,0
+Brampton Falls,6.7330899,80.8180383,attraction,attraction,0.0,No description,[],osm,0,65.24130707783503,0,0
+OSM_Attraction_2f381ea2,7.2818123,80.5929019,attraction,attraction,0.0,No description,[],osm,0,4.606939623539038,0,0
+Rathninda Ella,7.5231896,80.749642,attraction,attraction,0.0,No description,[],osm,2,28.851712989000532,0,0
+Wedda peni ella,7.5173714,80.7559526,attraction,attraction,0.0,No description,[],osm,2,28.594520270345154,0,0
+Waterfall,6.724045,80.6984398,attraction,attraction,0.0,No description,[],osm,0,63.39853221281892,0,0
+Millangoda Elephant Village,7.2538003,80.3846791,attraction,attraction,0.0,No description,[],osm,0,27.772680434188896,0,0
+OSM_Attraction_cc763b24,9.32525,80.755091,attraction,attraction,0.0,No description,[],osm,15,226.63993028636932,0,0
+Katuwana Dutch Fort,6.2675009,80.6952354,attraction,attraction,0.0,No description,[],osm,-1,113.96297004153723,0,0
+Dambana Wedi Gammanaya,7.4135081,81.1083854,attraction,attraction,0.0,No description,[],osm,-1,54.10132703234567,0,0
+reef,8.5651714,81.2418312,attraction,attraction,0.0,No description,[],osm,9,156.75532553576772,0,0
+OSM_Attraction_bd800dbb,6.0407815,80.1985862,attraction,attraction,0.0,No description,[],osm,6,147.04526549584406,0,0
+tea factory,6.2186047,80.3627056,attraction,attraction,0.0,No description,[],osm,-1,122.89680812790422,0,0
+OSM_Attraction_ede406d7,6.8943294,80.5999966,attraction,attraction,0.0,No description,[],osm,0,44.21708948166286,0,0
+OSM_Attraction_75636d56,7.2750643,80.3837969,attraction,attraction,0.0,No description,[],osm,0,27.620581484444134,0,0
+OSM_Attraction_9c39301e,9.2733377,80.8131217,attraction,attraction,0.0,No description,[],osm,15,221.35568201282786,0,0
+OSM_Attraction_cf9f5889,9.2714424,80.8193537,attraction,attraction,0.0,No description,[],osm,15,221.20803735307888,0,0
+Moragahakanda Reservoir Viewpoint,7.6991061,80.7589715,attraction,attraction,0.0,No description,[],osm,-1,47.47912102428889,0,0
+OSM_Attraction_ff22ae99,7.0789421,80.068108,attraction,attraction,0.0,No description,[],osm,-1,66.68981660270522,0,0
+OSM_Attraction_e7d60418,5.9834929,80.3323903,attraction,attraction,0.0,No description,[],osm,6,149.10264133576155,0,0
+OSM_Attraction_6b94063e,6.8285224,79.8640115,attraction,attraction,0.0,No description,[],osm,1,99.26910883715519,0,0
+OSM_Attraction_8a06cafb,6.9362523,79.8499631,attraction,attraction,0.0,No description,[],osm,1,95.03144258651339,0,0
+OSM_Attraction_3634961d,6.9907169,79.8827022,attraction,attraction,0.0,No description,[],osm,1,89.31899957595665,0,0
+St. Clair Falls,6.9513704,80.6481451,attraction,attraction,0.0,No description,[],osm,0,37.75103194163345,0,0
+OSM_Attraction_69ecb6be,6.990081,80.4320451,attraction,attraction,0.0,No description,[],osm,-1,40.14454383657749,0,0
+OSM_Attraction_d5124217,5.9862051,80.3953023,attraction,attraction,0.0,No description,[],osm,6,147.41026778713092,0,0
+OSM_Attraction_b5aabf20,7.2640755,80.5594977,attraction,attraction,0.0,No description,[],osm,0,8.70132432685564,0,0
+OSM_Attraction_5be81839,7.2467344,80.4648578,attraction,attraction,0.0,No description,[],osm,0,19.253690386418217,0,0
+OSM_Attraction_c885a36c,7.2828112,79.8711571,attraction,attraction,0.0,No description,[],osm,1,84.11354683123892,0,0
+OSM_Attraction_06d3bf4e,7.4476601,80.8226821,attraction,attraction,0.0,Knuckles Forest - Ududumbara,[],osm,2,27.190270976857082,0,0
+OSM_Attraction_c52df5f1,6.3645587,80.4786707,attraction,attraction,0.0,No description,[],osm,10,104.38142193412085,0,0
+OSM_Attraction_8cb6b064,8.1186344,80.6607336,attraction,attraction,0.0,No description,[],osm,-1,92.12460006621724,0,0
+OSM_Attraction_e65db8db,8.3635575,80.3757808,attraction,attraction,0.0,No description,[],osm,7,122.6476591581651,0,0
+OSM_Attraction_1f69a87b,8.3995613,80.4004633,attraction,attraction,0.0,No description,[],osm,7,125.96270077682568,0,0
+OSM_Attraction_6bf33d68,6.6472,80.2136,attraction,attraction,0.0,No description,[],osm,11,85.25353969560732,0,0
+OSM_Attraction_1796f37d,9.3158935,80.7284822,attraction,attraction,0.0,No description,[],osm,15,225.44702235755037,0,0
+OSM_Attraction_e9dc162e,6.1979243,80.096744,attraction,attraction,0.0,No description,[],osm,6,135.19428600975402,0,0
+OSM_Attraction_63f7c84d,6.8659937,81.0621285,attraction,attraction,0.0,No description,[],osm,0,66.81031036907687,0,0
+Sea Turtle Conservation Project,5.9928585,80.3119437,attraction,attraction,0.0,No description,[],osm,6,148.61143718675152,0,0
+OSM_Attraction_4384fed4,8.9827155,79.8724415,attraction,attraction,0.0,No description,[],osm,12,205.97375520466974,0,0
+OSM_Attraction_521fc013,7.246087,80.5488655,attraction,attraction,0.0,No description,[],osm,0,10.586882020584861,0,0
+Golumale Stream,7.0921695,80.9410933,attraction,attraction,0.0,No description,[],osm,-1,40.45381516811465,0,0
+Dorric Fort,8.7809448,79.9343729,attraction,attraction,0.0,No description,[],osm,-1,182.73656054901133,0,0
+OSM_Attraction_0fe7e7ff,6.0973686,80.3123094,attraction,attraction,0.0,Kottawa low-land rainforest and arboretum,[],osm,6,137.34435127567363,0,0
+Alugolla,7.6759913,80.6352823,attraction,attraction,0.0,No description,[],osm,3,42.857128955550195,0,0
+OSM_Attraction_1f307982,6.7144319,80.9265364,attraction,attraction,0.0,No description,[],osm,0,71.75310999485475,0,0
+New Regent Spice & Herbal Garden,7.2527184,80.4276718,attraction,attraction,0.0,No description,[],osm,0,23.11441860064899,0,0
+OSM_Attraction_c64ee796,7.1043458,80.6373782,attraction,attraction,0.0,No description,[],osm,0,20.711300557195653,0,0
+OSM_Attraction_d9b72afa,8.3522427,80.5197119,attraction,attraction,0.0,No description,[],osm,7,118.71885173257027,0,0
+OSM_Attraction_a37d16a8,8.3677261,80.3930744,attraction,attraction,0.0,No description,[],osm,7,122.6728660226646,0,0
+Belipola Arboretum,6.8598843,80.9494456,attraction,attraction,0.0,No description,[],osm,0,59.221944981343604,0,0
+OSM_Attraction_5c112ac2,7.9513899,80.9942695,attraction,attraction,0.0,No description,[],osm,5,83.53590285132425,0,0
+OSM_Attraction_b8a99598,7.9581412,80.7488254,attraction,attraction,0.0,No description,[],osm,4,75.30655661971181,0,0
+Sliding Rock,7.4361229,80.8581517,attraction,attraction,0.0,No description,[],osm,2,29.571347814712166,0,0
+Confluence Waterfall And Natural Pool,7.4201408,80.84735,attraction,attraction,0.0,No description,[],osm,2,27.61476870324732,0,0
+Meemure Lakegala Hiking Area,7.4595359,80.842701,attraction,attraction,0.0,No description,[],osm,2,29.732955658576213,0,0
+OSM_Attraction_fa6b23ed,6.8542187,79.8609148,attraction,attraction,0.0,No description,[],osm,1,98.11567935600087,0,0
+OSM_Attraction_e9974c8a,6.1059519,80.6478278,attraction,attraction,0.0,No description,[],osm,-1,131.7330766635469,0,0
+OSM_Attraction_0532600c,6.1276002,80.1044062,attraction,attraction,0.0,No description,[],osm,6,141.91419399045373,0,0
+OSM_Attraction_6167bb21,6.1583507,80.0919254,attraction,attraction,0.0,No description,[],osm,6,139.39079755254997,0,0
+OSM_Attraction_424c9fae,6.4580984,80.8406391,attraction,attraction,0.0,No description,[],osm,13,95.3435592220608,0,0
+OSM_Attraction_d017cbc8,6.3112543,80.8609927,attraction,attraction,0.0,No description,[],osm,-1,111.74893378142005,0,0
+OSM_Attraction_81f21a77,6.4650524,80.8372949,attraction,attraction,0.0,No description,[],osm,13,94.50450068180777,0,0
+Stick Fishermen,5.9699302,80.3680142,attraction,attraction,0.0,No description,[],osm,6,149.75264733194038,0,0
+OSM_Attraction_9a7ba431,6.2515472,81.2272678,attraction,attraction,0.0,No description,[],osm,-1,132.82837450016504,0,0
+OSM_Attraction_a0e9554e,7.2691357,80.5497354,attraction,attraction,0.0,No description,[],osm,0,9.565798873213787,0,0
+OSM_Attraction_34128c6e,7.1848795,80.1328856,attraction,attraction,0.0,No description,[],osm,14,56.483435045246935,0,0
+Stilt Fishermen,5.9585884,80.4060051,attraction,attraction,0.0,No description,[],osm,6,150.2304106559639,0,0
+OSM_Attraction_0db1489b,7.9373361,80.7148794,attraction,attraction,0.0,No description,[],osm,4,72.47109804103522,0,0
+Dutch Fort,6.9912024,81.0540106,attraction,attraction,0.0,No description,[],osm,0,57.08227672144411,0,0
+OSM_Attraction_eeeaf4ff,7.5969922,80.105187,attraction,attraction,0.0,No description,[],osm,-1,67.50538936135,0,0
+OSM_Attraction_cf782177,8.3551703,80.4279432,attraction,attraction,0.0,No description,[],osm,7,120.52907927786501,0,0
+OSM_Attraction_349024b7,8.3479334,80.4131871,attraction,attraction,0.0,No description,[],osm,7,120.05722097722587,0,0
+වල්පොලමුල්ල,7.4934698,80.7687593,attraction,attraction,0.0,No description,[],osm,2,27.032028655668885,0,0
+Miunu Ella Waterfall,6.6428272,80.2653931,attraction,attraction,0.0,No description,[],osm,11,82.70735434893308,0,0
+Dikkande Mansion,7.067806,80.0968967,attraction,attraction,0.0,No description,[],osm,-1,64.19616845109388,0,0
+LTTE Leadership Bunker,9.2986714,80.6855451,attraction,attraction,0.0,No description,[],osm,15,223.3636065903479,0,0
+Kirawanagama Falls,6.7333028,80.9317772,attraction,attraction,0.0,No description,[],osm,0,70.15503877723962,0,0
+Arisimalai Fishing Point,8.9354345,81.0048956,attraction,attraction,0.0,No description,[],osm,-1,187.40865565782437,0,0
+Handapan Ella Falls,6.444556,80.5835822,attraction,attraction,0.0,No description,[],osm,10,94.23549494332907,0,0
+Path to Nine Arch Bridge,6.8725162,81.0563658,attraction,attraction,0.0,No description,[],osm,0,65.84766038638146,0,0
+OSM_Attraction_9fbe025b,6.2878465,81.2769551,attraction,attraction,0.0,No description,[],osm,-1,132.1963025738276,0,0
+OSM_Attraction_d9991985,8.030803,80.7687674,attraction,attraction,0.0,No description,[],osm,4,83.6446076296778,0,0
+OSM_Attraction_c8b80d78,7.029118,80.7165567,attraction,attraction,0.0,No description,[],osm,0,30.474802729354792,0,0
+OSM_Attraction_70414588,6.4525751,80.8410149,attraction,attraction,0.0,No description,[],osm,13,95.9498667041346,0,0
+OSM_Attraction_946cab67,6.6751497,80.7914233,attraction,attraction,0.0,No description,[],osm,0,70.61058937204368,0,0
+Makara Kata (Dragon's Mouth),7.1913042,81.4239628,attraction,attraction,0.0,No description,[],osm,-1,87.86570202302401,0,0
+Red Bridge Upper  Fall,6.5660506,80.4777128,attraction,attraction,0.0,No description,[],osm,-1,82.38318914883679,0,0
+OSM_Attraction_41985007,6.7775947,79.8832732,attraction,attraction,0.0,No description,[],osm,1,100.5608891138197,0,0
+Ahungalla Sea Turtles Conservation Project,6.3000371,80.0378652,attraction,attraction,0.0,No description,[],osm,6,128.29564835049806,0,0
+OSM_Attraction_a6613fbe,5.9650699,80.3786869,attraction,attraction,0.0,No description,[],osm,6,150.0569285050413,0,0
+OSM_Attraction_8fef5622,9.482995,79.7152396,attraction,attraction,0.0,No description,[],osm,-1,263.89298318539875,0,0
+OSM_Attraction_57c908ea,9.4749543,79.7200822,attraction,attraction,0.0,No description,[],osm,-1,262.86353829893085,0,0
+Rangala Natural Pool,7.3694319,80.7821916,attraction,attraction,0.0,No description,[],osm,2,18.57395307155329,0,0
+Kalu Dola Ella,6.3745281,80.2370436,attraction,attraction,0.0,No description,[],osm,-1,110.87560275514427,0,0
+Limestone Pools,6.6555574,80.8554492,attraction,attraction,0.0,No description,[],osm,0,74.73094585855328,0,0
+Pareiyan Ella Falls,6.8499267,81.2373371,attraction,attraction,0.0,No description,[],osm,-1,82.68848801721585,0,0
+Raja Wetunu Ella,6.374451,80.5445628,attraction,attraction,0.0,No description,[],osm,10,102.34262462483235,0,0
+Andahelena Ella,6.2585645,80.1973256,attraction,attraction,0.0,No description,[],osm,-1,124.46045598028644,0,0
+Monkey View,6.0106677,80.2469573,attraction,attraction,0.0,No description,[],osm,6,148.59137422950616,0,0
+Dolukanda Cave,7.6253621,80.406309,attraction,attraction,0.0,No description,[],osm,-1,44.88368919934553,0,0
+OSM_Attraction_4d6009c8,8.3496058,80.5055526,attraction,attraction,0.0,No description,[],osm,7,118.60285834634851,0,0
+OSM_Attraction_5f098ed4,8.3265829,80.3895948,attraction,attraction,0.0,No description,[],osm,7,118.29703372484775,0,0
+OSM_Attraction_363aa682,8.3401821,80.3895262,attraction,attraction,0.0,No description,[],osm,7,119.77169100481618,0,0
+Samanalawewa Reservoir,6.6967399,80.7635782,attraction,attraction,0.0,No description,[],osm,0,67.5685006592807,0,0
+OSM_Attraction_12dd0b02,7.9612807,80.7447426,attraction,attraction,0.0,No description,[],osm,4,75.57653059104577,0,0
+OSM_Attraction_eec47a3a,5.9457353,80.6333872,attraction,attraction,0.0,No description,[],osm,6,149.53917384763415,0,0
+OSM_Attraction_b6fcb339,6.5163317,81.4753176,attraction,attraction,0.0,No description,[],osm,-1,126.65893060787889,0,0
+OSM_Attraction_5eda4392,6.5132824,81.4674749,attraction,attraction,0.0,No description,[],osm,-1,126.25738431040324,0,0
+OSM_Attraction_4679dffb,5.9449137,80.5399231,attraction,attraction,0.0,No description,[],osm,6,149.98879524777263,0,0
+OSM_Attraction_c194461b,6.4324834,80.6268698,attraction,attraction,0.0,No description,[],osm,10,95.41817744903777,0,0
+OSM_Attraction_99d7fedf,6.3727073,80.4529069,attraction,attraction,0.0,No description,[],osm,10,103.99605455672365,0,0
+OSM_Attraction_efb33fa5,6.8288186,81.0814816,attraction,attraction,0.0,No description,[],osm,0,71.25784114357886,0,0
+Kalu Diya Wala,6.8228084,80.2441648,attraction,attraction,0.0,No description,[],osm,8,67.47893610426648,0,0
+OSM_Attraction_8954fe58,7.969217,81.0048957,attraction,attraction,0.0,No description,[],osm,5,85.83627650938325,0,0
+OSM_Attraction_d9b9f73b,7.9499928,81.007509,attraction,attraction,0.0,No description,[],osm,5,84.10433109867364,0,0
+OSM_Attraction_89cb8c59,7.5461716,80.6754231,attraction,attraction,0.0,No description,[],osm,2,28.79095004911386,0,0
+OSM_Attraction_c5bbe6dc,6.8627366,81.0433168,attraction,attraction,0.0,No description,[],osm,0,65.62018203604785,0,0
+Flower,6.4264508,79.9980317,attraction,attraction,0.0,No description,[],osm,6,118.98607824231074,0,0
+OSM_Attraction_fb79e211,5.9608061,80.7197396,attraction,attraction,0.0,No description,[],osm,6,148.1682471204049,0,0
+OSM_Attraction_007552e9,5.9594366,80.6827633,attraction,attraction,0.0,No description,[],osm,6,148.11471193154537,0,0
+OSM_Attraction_28f53278,6.0901532,80.1728791,attraction,attraction,0.0,No description,[],osm,6,142.854024773614,0,0
+OSM_Attraction_9fbfbb86,5.9986791,80.3146697,attraction,attraction,0.0,No description,[],osm,6,147.91100991512036,0,0
+OSM_Attraction_da555208,6.9550802,80.7659307,attraction,attraction,0.0,No description,[],osm,0,40.05549652356806,0,0
+OSM_Attraction_30d47e34,6.891641,81.0693034,attraction,attraction,0.0,No description,[],osm,0,65.4051058196423,0,0
+OSM_Attraction_3c7c4c26,6.8870076,81.066294,attraction,attraction,0.0,No description,[],osm,0,65.51346431594806,0,0
+OSM_Attraction_be8dfd36,6.8746981,81.0659422,attraction,attraction,0.0,No description,[],osm,0,66.4310717883265,0,0
+OSM_Attraction_8ec03766,8.6140228,81.2187967,attraction,attraction,0.0,No description,[],osm,9,160.64757341404518,0,0
+OSM_Attraction_7e68bae0,6.7632371,80.7772697,attraction,attraction,0.0,No description,[],osm,0,60.73916488126951,0,0
+Peak,7.6616354,80.3911581,attraction,attraction,0.0,No description,[],osm,-1,49.16927488547331,0,0
+OSM_Attraction_b42552b6,7.9255718,80.9942632,attraction,attraction,0.0,No description,[],osm,5,81.02241724691855,0,0
+Deer Park,8.5759103,81.2380818,attraction,attraction,0.0,No description,[],osm,9,157.6606604344397,0,0
+OSM_Attraction_b4353634,6.060401,80.8757292,attraction,attraction,0.0,No description,[],osm,-1,139.37544610875122,0,0
+Buddha,7.3043239,80.6431704,attraction,attraction,0.0,No description,[],osm,0,1.850261957078233,1,1
+OSM_Attraction_eb8f3deb,5.9367405,80.5273492,attraction,attraction,0.0,No description,[],osm,6,150.997178718203,0,0
+OSM_Attraction_8e08442b,6.8573499,81.0334561,attraction,attraction,0.0,No description,[],osm,0,65.31618919701954,0,0
+OSM_Attraction_627fb048,7.2754595,80.5926362,attraction,attraction,0.0,No description,[],osm,0,4.833632261647954,0,0
+Pigeon Island Tours,8.6924728,81.18921,attraction,attraction,0.0,Snorkeling Diving Whale Dolphin Watching Fishing Trips Lagoon Safari Day and Round Trips Airport Transfer Car van TukTuk all tourist information's and Bookings proved,[],osm,9,167.45511927976887,0,0
+Summit level,6.848736,80.833256,attraction,attraction,0.0,No description,[],osm,0,53.83811387726288,0,0
+OSM_Attraction_63c1ab7d,5.9627474,80.6995234,attraction,attraction,0.0,No description,[],osm,6,147.8262484548258,0,0

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    
+        <script>
+            L_NO_TOUCH = false;
+            L_DISABLE_3D = false;
+        </script>
+    
+    <style>html, body {width: 100%;height: 100%;margin: 0;padding: 0;}</style>
+    <style>#map {position:absolute;top:0;bottom:0;right:0;left:0;}</style>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_4aa21aa90a9aad3cd7878600c86d07ae {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_4aa21aa90a9aad3cd7878600c86d07ae" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_4aa21aa90a9aad3cd7878600c86d07ae = L.map(
+                "map_4aa21aa90a9aad3cd7878600c86d07ae",
+                {
+                    center: [7.366481800000001, 80.70734354999999],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 10,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_aa7e08559f99d45d03cd1a488bfb0b47 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_aa7e08559f99d45d03cd1a488bfb0b47.addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var poly_line_57c1980e65191af154193747f6e250a0 = L.polyline(
+                [[7.29036, 80.63403], [7.28959, 80.63295], [7.29052, 80.63292], [7.29172, 80.63358], [7.29249, 80.63378], [7.29284, 80.63335], [7.29326, 80.63323], [7.29504, 80.63392], [7.29582, 80.63437], [7.29703, 80.63428], [7.2985, 80.6349], [7.30047, 80.63539], [7.3017, 80.6352], [7.30292, 80.63457], [7.30387, 80.63394], [7.30522, 80.63385], [7.30664, 80.63411], [7.3074, 80.63595], [7.30814, 80.63709], [7.30789, 80.63772], [7.3078, 80.63825], [7.30818, 80.63836], [7.30887, 80.63776], [7.30939, 80.63813], [7.30991, 80.63885], [7.31104, 80.63873], [7.31209, 80.63802], [7.31323, 80.63803], [7.31402, 80.63816], [7.31433, 80.63783], [7.31534, 80.63724], [7.31643, 80.63731], [7.31732, 80.63841], [7.31796, 80.63872], [7.31897, 80.63877], [7.32082, 80.63908], [7.32232, 80.64062], [7.3233, 80.64235], [7.32347, 80.64291], [7.32262, 80.64367], [7.32209, 80.64417], [7.32156, 80.6447], [7.32305, 80.64715], [7.32295, 80.64784], [7.32345, 80.64813], [7.32461, 80.64851], [7.32448, 80.64909], [7.32496, 80.65187], [7.32653, 80.65335], [7.32662, 80.65364], [7.3259, 80.65394], [7.325, 80.65436], [7.32516, 80.65621], [7.32559, 80.65839], [7.32541, 80.66053], [7.32497, 80.6623], [7.32592, 80.6641], [7.32677, 80.66562], [7.32612, 80.66659], [7.3269, 80.66744], [7.32718, 80.66835], [7.32678, 80.66954], [7.32687, 80.67049], [7.32748, 80.67145], [7.32784, 80.67313], [7.32922, 80.67364], [7.33095, 80.6727], [7.33269, 80.67287], [7.33388, 80.67266], [7.33434, 80.67266], [7.33442, 80.67304], [7.33452, 80.67344], [7.33411, 80.67377], [7.33407, 80.67444], [7.33391, 80.67511], [7.3342, 80.67557], [7.33367, 80.67662], [7.33371, 80.67779], [7.33478, 80.67844], [7.33498, 80.67927], [7.33477, 80.67992], [7.33594, 80.68223], [7.33669, 80.6824], [7.33699, 80.68303], [7.33759, 80.68287], [7.33786, 80.68321], [7.33759, 80.68365], [7.33792, 80.68396], [7.33794, 80.68523], [7.33819, 80.68651], [7.33791, 80.68725], [7.33838, 80.68775], [7.33845, 80.68854], [7.33817, 80.68875], [7.3385, 80.68929], [7.3385, 80.69025], [7.33877, 80.69101], [7.33902, 80.69137], [7.33843, 80.6919], [7.33918, 80.69243], [7.33869, 80.69338], [7.34015, 80.69291], [7.34048, 80.69303], [7.34086, 80.69288], [7.34168, 80.69341], [7.34163, 80.69424], [7.34215, 80.69457], [7.34172, 80.69501], [7.3412, 80.69494], [7.34116, 80.69563], [7.342, 80.69572], [7.34254, 80.69696], [7.34223, 80.69812], [7.34153, 80.69835], [7.3415, 80.69873], [7.34208, 80.69943], [7.34209, 80.69988], [7.34325, 80.70079], [7.34375, 80.70053], [7.34428, 80.7009], [7.34495, 80.70135], [7.34543, 80.70116], [7.34654, 80.70156], [7.34623, 80.70322], [7.34657, 80.70372], [7.34663, 80.70469], [7.3463, 80.70529], [7.34662, 80.70551], [7.34702, 80.70529], [7.34755, 80.70451], [7.34745, 80.70474], [7.34751, 80.7055], [7.34713, 80.70581], [7.34773, 80.70699], [7.34782, 80.70788], [7.34819, 80.70999], [7.34965, 80.71072], [7.35068, 80.71013], [7.35224, 80.71148], [7.35427, 80.71154], [7.35522, 80.71138], [7.35572, 80.71068], [7.3595, 80.70963], [7.36028, 80.71085], [7.36053, 80.71198], [7.3609, 80.71295], [7.36151, 80.71364], [7.36168, 80.71525], [7.36275, 80.7163], [7.36233, 80.71828], [7.36261, 80.71914], [7.36333, 80.72104], [7.36391, 80.72155], [7.36341, 80.72168], [7.36378, 80.72234], [7.36526, 80.72182], [7.36569, 80.72209], [7.36518, 80.72278], [7.36558, 80.72319], [7.36388, 80.72355], [7.36367, 80.72395], [7.36415, 80.7246], [7.36473, 80.72445], [7.36691, 80.72476], [7.36949, 80.72429], [7.37047, 80.72471], [7.37049, 80.72446], [7.37053, 80.72412], [7.37132, 80.72366], [7.3729, 80.7241], [7.37341, 80.72421], [7.37324, 80.7249], [7.37362, 80.72551], [7.3741, 80.72568], [7.37464, 80.72535], [7.37534, 80.72558], [7.376, 80.72574], [7.37629, 80.7263], [7.37719, 80.72647], [7.37785, 80.72617], [7.37823, 80.72579], [7.37884, 80.72604], [7.37964, 80.72629], [7.37996, 80.72665], [7.37964, 80.72703], [7.38039, 80.72775], [7.38108, 80.72831], [7.38168, 80.72753], [7.38225, 80.72778], [7.38282, 80.72786], [7.383, 80.72906], [7.38261, 80.73027], [7.38391, 80.72976], [7.3843, 80.73012], [7.38492, 80.7299], [7.38513, 80.73122], [7.38491, 80.73228], [7.38544, 80.73251], [7.387, 80.7331], [7.38771, 80.73258], [7.38845, 80.7325], [7.38959, 80.73244], [7.38974, 80.73278], [7.38915, 80.73322], [7.38959, 80.73318], [7.39024, 80.73294], [7.39058, 80.73313], [7.38944, 80.73486], [7.38671, 80.73631], [7.38696, 80.73714], [7.38654, 80.73714], [7.38596, 80.73773], [7.38597, 80.7383], [7.38435, 80.73866], [7.38246, 80.73926], [7.38237, 80.74107], [7.38243, 80.74173], [7.3812, 80.74199], [7.38143, 80.74248], [7.38261, 80.743], [7.38279, 80.74326], [7.38274, 80.74249], [7.3835, 80.74191], [7.38414, 80.74165], [7.38407, 80.74221], [7.3849, 80.74303], [7.38556, 80.74319], [7.38561, 80.74234], [7.38566, 80.74138], [7.3865, 80.74145], [7.38745, 80.7418], [7.38803, 80.74176], [7.3886, 80.7418], [7.3892, 80.7415], [7.38959, 80.74174], [7.39042, 80.74222], [7.3909, 80.74275], [7.39196, 80.74264], [7.3925, 80.74217], [7.39312, 80.74246], [7.39383, 80.74217], [7.39442, 80.74184], [7.39486, 80.74211], [7.39587, 80.74251], [7.39559, 80.74319], [7.39643, 80.74295], [7.39726, 80.74257], [7.39723, 80.74214], [7.39785, 80.74217], [7.39813, 80.74176], [7.3988, 80.74152], [7.40043, 80.7422], [7.40127, 80.74196], [7.40164, 80.74248], [7.40146, 80.74322], [7.40103, 80.74381], [7.40093, 80.7442], [7.40144, 80.74452], [7.4017, 80.74551], [7.40057, 80.74627], [7.40014, 80.74585], [7.39974, 80.74598], [7.39885, 80.74638], [7.39901, 80.74679], [7.39942, 80.74705], [7.39929, 80.74746], [7.39968, 80.74792], [7.40061, 80.74822], [7.40095, 80.7484], [7.40075, 80.74919], [7.40006, 80.74982], [7.39958, 80.75016], [7.39969, 80.7505], [7.40048, 80.75145], [7.40053, 80.75236], [7.40038, 80.75255], [7.39966, 80.75234], [7.39916, 80.75341], [7.39866, 80.75364], [7.39787, 80.75377], [7.39707, 80.75482], [7.39596, 80.75458], [7.39549, 80.7552], [7.39551, 80.75585], [7.39638, 80.75647], [7.39606, 80.75689], [7.39659, 80.75775], [7.39773, 80.75946], [7.39768, 80.76067], [7.39762, 80.76143], [7.39805, 80.76172], [7.39883, 80.76234], [7.39867, 80.76277], [7.40015, 80.76405], [7.3999, 80.7649], [7.39968, 80.76536], [7.40009, 80.76631], [7.40083, 80.76641], [7.40164, 80.76656], [7.40156, 80.76704], [7.4006, 80.76827], [7.40084, 80.76894], [7.40111, 80.76991], [7.40201, 80.77163], [7.40361, 80.77203], [7.40421, 80.77104], [7.40493, 80.77031], [7.40615, 80.76948], [7.40616, 80.77004], [7.4066, 80.77041], [7.40614, 80.77155], [7.40652, 80.77166], [7.40636, 80.77135], [7.40665, 80.77115], [7.40713, 80.7707], [7.4075, 80.77082], [7.40816, 80.77124], [7.40806, 80.77168], [7.4086, 80.77128], [7.40885, 80.77109], [7.40863, 80.77145], [7.40851, 80.77209], [7.40951, 80.7715], [7.41101, 80.77213], [7.41131, 80.77243], [7.41141, 80.7721], [7.41199, 80.77111], [7.41171, 80.77023], [7.41222, 80.77019], [7.41287, 80.77022], [7.41216, 80.76995], [7.41391, 80.76976], [7.41497, 80.76982], [7.41498, 80.7694], [7.41568, 80.76958], [7.41532, 80.77025], [7.4162, 80.76944], [7.41623, 80.76995], [7.41633, 80.7706], [7.41711, 80.77044], [7.41762, 80.77051]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var circle_bcdee55edbaedcd40ea00943ea6be9eb = L.circle(
+                [7.293770879999999, 80.64251282],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 1016.1080500540611, "stroke": true, "weight": 3}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+        var popup_7184a4d1e27ac297e24152b61386983f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_ccbfc3f63ead59aa9b8c3741be84c4fc = $(`<div id="html_ccbfc3f63ead59aa9b8c3741be84c4fc" style="width: 100.0%; height: 100.0%;">Segment 0 (Centroid)</div>`)[0];
+                popup_7184a4d1e27ac297e24152b61386983f.setContent(html_ccbfc3f63ead59aa9b8c3741be84c4fc);
+            
+        
+
+        circle_bcdee55edbaedcd40ea00943ea6be9eb.bindPopup(popup_7184a4d1e27ac297e24152b61386983f)
+        ;
+
+        
+    
+    
+            var marker_df72781e4c6bd7fdb4b33ec265a7c33d = L.marker(
+                [7.293770879999999, 80.64251282],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var div_icon_bf8cf66b2ec5b0fe9af2a6294b31df45 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size: 12pt; color: black;\"\u003eSegment 0\u003c/div\u003e",
+  "className": "empty",
+});
+            marker_df72781e4c6bd7fdb4b33ec265a7c33d.setIcon(div_icon_bf8cf66b2ec5b0fe9af2a6294b31df45);
+        
+    
+        var popup_e85f814cf8310639792bc6049e7f7216 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c63c851da9026d618b87f7cdf1595967 = $(`<div id="html_c63c851da9026d618b87f7cdf1595967" style="width: 100.0%; height: 100.0%;">Segment 0 Centroid</div>`)[0];
+                popup_e85f814cf8310639792bc6049e7f7216.setContent(html_c63c851da9026d618b87f7cdf1595967);
+            
+        
+
+        marker_df72781e4c6bd7fdb4b33ec265a7c33d.bindPopup(popup_e85f814cf8310639792bc6049e7f7216)
+        ;
+
+        
+    
+    
+                marker_df72781e4c6bd7fdb4b33ec265a7c33d.setIcon(div_icon_bf8cf66b2ec5b0fe9af2a6294b31df45);
+            
+    
+            var marker_b621be0afefb7ce5e8d36353f1d056c9 = L.marker(
+                [7.2937812, 80.63591],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var icon_12cf600c5e9a8489177940a67b549469 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_30c7da00e1982fcb2376be4db5c1c562 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c80a8b83b325d16a1fcb260d24ae1a13 = $(`<div id="html_c80a8b83b325d16a1fcb260d24ae1a13" style="width: 100.0%; height: 100.0%;">Temple of the Tooth<br>Sri Dalada Maligawa, commonly known in English as the Temple of the Sacred Tooth Relic, is a Buddhist temple in Kandy, Sri Lanka. It is located in the Royal Palace Complex of the former Kingdom of Kandy, which houses the relic of the tooth of the Buddha.<br><img src="[" width="100" height="100"><br>Distance: 0.43 km<br>Segment: 0</div>`)[0];
+                popup_30c7da00e1982fcb2376be4db5c1c562.setContent(html_c80a8b83b325d16a1fcb260d24ae1a13);
+            
+        
+
+        marker_b621be0afefb7ce5e8d36353f1d056c9.bindPopup(popup_30c7da00e1982fcb2376be4db5c1c562)
+        ;
+
+        
+    
+    
+                marker_b621be0afefb7ce5e8d36353f1d056c9.setIcon(icon_12cf600c5e9a8489177940a67b549469);
+            
+    
+            var marker_3c79fcdba00c45fbb59625eb5755943b = L.marker(
+                [7.2920019, 80.6423871],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var icon_6a72a445e06960e4aa7aa330e0e91ee6 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_ca14e7e6b3f118942d4fcf73cc842186 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_eda4bdd393c45e4d2e245cef5258226a = $(`<div id="html_eda4bdd393c45e4d2e245cef5258226a" style="width: 100.0%; height: 100.0%;">Kandyan Cultural Centre<br>72 Sangaraja Mawatha, Kandy<br>Distance: 0.94 km<br>Segment: 0</div>`)[0];
+                popup_ca14e7e6b3f118942d4fcf73cc842186.setContent(html_eda4bdd393c45e4d2e245cef5258226a);
+            
+        
+
+        marker_3c79fcdba00c45fbb59625eb5755943b.bindPopup(popup_ca14e7e6b3f118942d4fcf73cc842186)
+        ;
+
+        
+    
+    
+                marker_3c79fcdba00c45fbb59625eb5755943b.setIcon(icon_6a72a445e06960e4aa7aa330e0e91ee6);
+            
+    
+            var marker_e5506db99691d87e1d13ce2319d642ae = L.marker(
+                [7.284680200000001, 80.6434498],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var icon_11556a74278449b49286a3a21cad9c10 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_6fb3800aa86efdf26431566a0f89a8dc = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_73310f8e86ee682e5eea271be80b2411 = $(`<div id="html_73310f8e86ee682e5eea271be80b2411" style="width: 100.0%; height: 100.0%;">Rajanima Craft (Pvt) Ltd<br>173 Rajapihilla Mawatha, Kandy<br>Distance: 1.22 km<br>Segment: 0</div>`)[0];
+                popup_6fb3800aa86efdf26431566a0f89a8dc.setContent(html_73310f8e86ee682e5eea271be80b2411);
+            
+        
+
+        marker_e5506db99691d87e1d13ce2319d642ae.bindPopup(popup_6fb3800aa86efdf26431566a0f89a8dc)
+        ;
+
+        
+    
+    
+                marker_e5506db99691d87e1d13ce2319d642ae.setIcon(icon_11556a74278449b49286a3a21cad9c10);
+            
+    
+            var marker_113efb60de131dcfae7dbd5976988b2d = L.marker(
+                [7.2988782, 80.6424033],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var icon_f6a9840964d769451755594b7be6ea91 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_d2d44d14006b1caff61538ade5fcd1f2 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_0323c9ecbfc3a4d42a78809d2ffff9ce = $(`<div id="html_0323c9ecbfc3a4d42a78809d2ffff9ce" style="width: 100.0%; height: 100.0%;">Udawatta Kele Sanctuary<br>Forest Department Office, Sangamitta Mawatha, Kandy<br>Distance: 1.32 km<br>Segment: 0</div>`)[0];
+                popup_d2d44d14006b1caff61538ade5fcd1f2.setContent(html_0323c9ecbfc3a4d42a78809d2ffff9ce);
+            
+        
+
+        marker_113efb60de131dcfae7dbd5976988b2d.bindPopup(popup_d2d44d14006b1caff61538ade5fcd1f2)
+        ;
+
+        
+    
+    
+                marker_113efb60de131dcfae7dbd5976988b2d.setIcon(icon_f6a9840964d769451755594b7be6ea91);
+            
+    
+            var marker_32439483ff6da8a82a588c93ae9274d0 = L.marker(
+                [7.2995129, 80.6484139],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var icon_cec67b4110a2d3e38c90c4470821cc62 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_4b293bc196d0213314d9742bae340c27 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_92e94dac134f16f69697312e6c5f846f = $(`<div id="html_92e94dac134f16f69697312e6c5f846f" style="width: 100.0%; height: 100.0%;">YOGA REIKI MEDITATION<br>142/5A Dharmashoka Mawatha, Kandy<br>Distance: 1.88 km<br>Segment: 0</div>`)[0];
+                popup_4b293bc196d0213314d9742bae340c27.setContent(html_92e94dac134f16f69697312e6c5f846f);
+            
+        
+
+        marker_32439483ff6da8a82a588c93ae9274d0.bindPopup(popup_4b293bc196d0213314d9742bae340c27)
+        ;
+
+        
+    
+    
+                marker_32439483ff6da8a82a588c93ae9274d0.setIcon(icon_cec67b4110a2d3e38c90c4470821cc62);
+            
+    
+            var circle_5a21054d80af75e1fc2deb97017b8aec = L.circle(
+                [7.3043239, 80.6431704],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 500, "stroke": true, "weight": 3}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+        var popup_e3a72b50fd44dba153b6560a94dfb46c = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_a274f15b5d27c65c84dc961315aded97 = $(`<div id="html_a274f15b5d27c65c84dc961315aded97" style="width: 100.0%; height: 100.0%;">Segment 1 (Centroid)</div>`)[0];
+                popup_e3a72b50fd44dba153b6560a94dfb46c.setContent(html_a274f15b5d27c65c84dc961315aded97);
+            
+        
+
+        circle_5a21054d80af75e1fc2deb97017b8aec.bindPopup(popup_e3a72b50fd44dba153b6560a94dfb46c)
+        ;
+
+        
+    
+    
+            var marker_2b2a424606a0f000942e090bcdf2b6dc = L.marker(
+                [7.3043239, 80.6431704],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var div_icon_20f0d294c46ef94579607a28975fb413 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size: 12pt; color: black;\"\u003eSegment 1\u003c/div\u003e",
+  "className": "empty",
+});
+            marker_2b2a424606a0f000942e090bcdf2b6dc.setIcon(div_icon_20f0d294c46ef94579607a28975fb413);
+        
+    
+        var popup_122906cc88369e79b34513e78e67a828 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_9fdee4a0d6a21b856bc3d20310111e9c = $(`<div id="html_9fdee4a0d6a21b856bc3d20310111e9c" style="width: 100.0%; height: 100.0%;">Segment 1 Centroid</div>`)[0];
+                popup_122906cc88369e79b34513e78e67a828.setContent(html_9fdee4a0d6a21b856bc3d20310111e9c);
+            
+        
+
+        marker_2b2a424606a0f000942e090bcdf2b6dc.bindPopup(popup_122906cc88369e79b34513e78e67a828)
+        ;
+
+        
+    
+    
+                marker_2b2a424606a0f000942e090bcdf2b6dc.setIcon(div_icon_20f0d294c46ef94579607a28975fb413);
+            
+    
+            var marker_e6e0558efb21748acb767f781ab89e60 = L.marker(
+                [7.3043239, 80.6431704],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var icon_f393105f4fcc5ddebed158fcf23d306e = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_d7d3a895b0fcc99b8e8d60dd34e724b4 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_8de573ba2c27794285a176950a6a6fe7 = $(`<div id="html_8de573ba2c27794285a176950a6a6fe7" style="width: 100.0%; height: 100.0%;">Buddha<br>No description<br>Distance: 1.85 km<br>Segment: 1</div>`)[0];
+                popup_d7d3a895b0fcc99b8e8d60dd34e724b4.setContent(html_8de573ba2c27794285a176950a6a6fe7);
+            
+        
+
+        marker_e6e0558efb21748acb767f781ab89e60.bindPopup(popup_d7d3a895b0fcc99b8e8d60dd34e724b4)
+        ;
+
+        
+    
+    
+                marker_e6e0558efb21748acb767f781ab89e60.setIcon(icon_f393105f4fcc5ddebed158fcf23d306e);
+            
+    
+            var circle_3db24cae856f4393b21e7406b0990580 = L.circle(
+                [7.4010665, 80.7421521],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 500, "stroke": true, "weight": 3}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+        var popup_b4bb5ced007fbe4a10d41ea432d1144a = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_0dae4878f5457e48114ca8cbb7326ad6 = $(`<div id="html_0dae4878f5457e48114ca8cbb7326ad6" style="width: 100.0%; height: 100.0%;">Segment 13 (Centroid)</div>`)[0];
+                popup_b4bb5ced007fbe4a10d41ea432d1144a.setContent(html_0dae4878f5457e48114ca8cbb7326ad6);
+            
+        
+
+        circle_3db24cae856f4393b21e7406b0990580.bindPopup(popup_b4bb5ced007fbe4a10d41ea432d1144a)
+        ;
+
+        
+    
+    
+            var marker_559cfcb775b70cf4e9c1c7858e825d3a = L.marker(
+                [7.4010665, 80.7421521],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var div_icon_d6dd90bd5d4ef4c6473c93600d0230a8 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size: 12pt; color: black;\"\u003eSegment 13\u003c/div\u003e",
+  "className": "empty",
+});
+            marker_559cfcb775b70cf4e9c1c7858e825d3a.setIcon(div_icon_d6dd90bd5d4ef4c6473c93600d0230a8);
+        
+    
+        var popup_67790416e0f2660f57084323a25eb839 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_35a1cca490a665fd6321466e376dbf15 = $(`<div id="html_35a1cca490a665fd6321466e376dbf15" style="width: 100.0%; height: 100.0%;">Segment 13 Centroid</div>`)[0];
+                popup_67790416e0f2660f57084323a25eb839.setContent(html_35a1cca490a665fd6321466e376dbf15);
+            
+        
+
+        marker_559cfcb775b70cf4e9c1c7858e825d3a.bindPopup(popup_67790416e0f2660f57084323a25eb839)
+        ;
+
+        
+    
+    
+                marker_559cfcb775b70cf4e9c1c7858e825d3a.setIcon(div_icon_d6dd90bd5d4ef4c6473c93600d0230a8);
+            
+    
+            var marker_e4427ed6dcf0792cc6f9a56dbb974dc2 = L.marker(
+                [7.4010665, 80.7421521],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var icon_25ad67567a45c12b1b76842af9752133 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_ea3eb0d777963d8761198179492d805d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_0001789d18d66c3edba7d87bb1808d95 = $(`<div id="html_0001789d18d66c3edba7d87bb1808d95" style="width: 100.0%; height: 100.0%;">Huluganga Ella Waterfall<br>waterfall<br>Distance: 1.76 km<br>Segment: 13</div>`)[0];
+                popup_ea3eb0d777963d8761198179492d805d.setContent(html_0001789d18d66c3edba7d87bb1808d95);
+            
+        
+
+        marker_e4427ed6dcf0792cc6f9a56dbb974dc2.bindPopup(popup_ea3eb0d777963d8761198179492d805d)
+        ;
+
+        
+    
+    
+                marker_e4427ed6dcf0792cc6f9a56dbb974dc2.setIcon(icon_25ad67567a45c12b1b76842af9752133);
+            
+    
+            var circle_39fa69db5caece5f50adec3c58931499 = L.circle(
+                [7.4006038, 80.7713226],
+                {"bubblingMouseEvents": true, "color": "purple", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "purple", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 500, "stroke": true, "weight": 3}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+        var popup_16b8cc398b2e7c0844f94228ecde2124 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_3638a0d76d84fda3092255cf1c69f02f = $(`<div id="html_3638a0d76d84fda3092255cf1c69f02f" style="width: 100.0%; height: 100.0%;">Segment 15 (Centroid)</div>`)[0];
+                popup_16b8cc398b2e7c0844f94228ecde2124.setContent(html_3638a0d76d84fda3092255cf1c69f02f);
+            
+        
+
+        circle_39fa69db5caece5f50adec3c58931499.bindPopup(popup_16b8cc398b2e7c0844f94228ecde2124)
+        ;
+
+        
+    
+    
+            var marker_c49566304769d5f22e238f2ba2d3241a = L.marker(
+                [7.4006038, 80.7713226],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var div_icon_6e3aaddf0f66e208dc3bcab26e418409 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size: 12pt; color: black;\"\u003eSegment 15\u003c/div\u003e",
+  "className": "empty",
+});
+            marker_c49566304769d5f22e238f2ba2d3241a.setIcon(div_icon_6e3aaddf0f66e208dc3bcab26e418409);
+        
+    
+        var popup_f9999dccaf03ee6635bf225774a07955 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_e0291624810d77a57bc71f630bb3b275 = $(`<div id="html_e0291624810d77a57bc71f630bb3b275" style="width: 100.0%; height: 100.0%;">Segment 15 Centroid</div>`)[0];
+                popup_f9999dccaf03ee6635bf225774a07955.setContent(html_e0291624810d77a57bc71f630bb3b275);
+            
+        
+
+        marker_c49566304769d5f22e238f2ba2d3241a.bindPopup(popup_f9999dccaf03ee6635bf225774a07955)
+        ;
+
+        
+    
+    
+                marker_c49566304769d5f22e238f2ba2d3241a.setIcon(div_icon_6e3aaddf0f66e208dc3bcab26e418409);
+            
+    
+            var marker_d58ccec0cc379869ad47989cf9ef88fd = L.marker(
+                [7.4006038, 80.7713226],
+                {
+}
+            ).addTo(map_4aa21aa90a9aad3cd7878600c86d07ae);
+        
+    
+            var icon_dca8d76e87a0f9a67676fa030480f8a0 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_e4a56a8d3e2cf540c058f379d0731c53 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_825c8d1214b92ab64a7448cd220dbe95 = $(`<div id="html_825c8d1214b92ab64a7448cd220dbe95" style="width: 100.0%; height: 100.0%;">bathing place<br>No description<br>Distance: 1.86 km<br>Segment: 15</div>`)[0];
+                popup_e4a56a8d3e2cf540c058f379d0731c53.setContent(html_825c8d1214b92ab64a7448cd220dbe95);
+            
+        
+
+        marker_d58ccec0cc379869ad47989cf9ef88fd.bindPopup(popup_e4a56a8d3e2cf540c058f379d0731c53)
+        ;
+
+        
+    
+    
+                marker_d58ccec0cc379869ad47989cf9ef88fd.setIcon(icon_dca8d76e87a0f9a67676fa030480f8a0);
+            
+    
+            map_4aa21aa90a9aad3cd7878600c86d07ae.fitBounds(
+                [[7.2905715, 80.6337262], [7.4423921, 80.7809609]],
+                {}
+            );
+        
+</script>
+</html>

@@ -5,16 +5,23 @@ import roadSegmentRoutes from './roadSegment/roadSegmentRoutes.js';
 import authController from './auth/authRoutes.js';
 import userController from './user/userRoutes.js';
 import staffController from './staff/StaffRoutes.js';
+import routeRoutes from './routes/routeRoutes.js';
+import cyclingRouteRoutes from './routes/cyclingRouteRoutes.js';
 
 // Middleware Validation
 import validateToken from '../middleware/validateTokenHandler.js';
+import { getBpmDataInFirebase2 } from '../controllers/health.controller.js';
 
 const app = express.Router();
 
+app.use('/public/get-health-data', getBpmDataInFirebase2);
 app.use('/auth', authController);
 app.use('/user', validateToken, userController);
 app.use('/staff', validateToken, staffController);
 app.use('/road-segments', roadSegmentRoutes);
 app.use('/navigation', roadSegmentRoutes);
+
+app.use('/route', routeRoutes);
+app.use('/cycling-routes', cyclingRouteRoutes);
 
 export default app;
