@@ -6,6 +6,10 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { styles } from '@/styles/profileStyles';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+
+import { API_BASE_URL, API_ENDPOINTS } from '../../config/api';
 
 // Define types for badge data
 interface Badge {
@@ -30,36 +34,66 @@ interface UserData {
 
 export default function Profile() {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true); // Start with loading true
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userData, setUserData] = useState<UserData>({
-    firstName: 'John',
-    lastName: 'Doe',
-    email: 'john.doe@example.com',
-    mobile: '+94 77 123 4567',
-    profile_pic: 'https://randomuser.me/api/portraits/men/1.jpg',
-    cover_pic: 'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
-    bio: 'Cycling enthusiast and nature lover exploring the beautiful landscapes of Sri Lanka.',
-    totalTrips: 12,
-    totalDistance: 248,
-    badges: [
-      { id: 1, name: 'Explorer', icon: 'compass-outline' },
-      { id: 2, name: 'Eco Warrior', icon: 'leaf-outline' },
-      { id: 3, name: 'Mountain Climber', icon: 'trending-up-outline' }
-    ],
-  });
+  const [userData, setUserData] = useState<UserData | null>(null);
 
+  // Check authentication status on component mount
   useEffect(() => {
-    // Here you would fetch user data from API
-    // For now, we'll simulate loading
-    setLoading(true);
-    setTimeout(() => {
-      setIsLoggedIn(true);
-      setLoading(false);
-    }, 1000);
+    checkAuthStatus();
   }, []);
 
-  const handleLogout = () => {
+  const checkAuthStatus = async () => {
+    try {
+      const token = await AsyncStorage.getItem('token');
+      if (token) {
+        setIsLoggedIn(true);
+        await fetchUserData(token);
+      } else {
+        setIsLoggedIn(false);
+        setLoading(false);
+      }
+    } catch (error) {
+      console.error('Error checking auth status:', error);
+      setIsLoggedIn(false);
+      setLoading(false);
+    }
+  };
+
+  const fetchUserData = async (token: string) => {
+    try {
+      setLoading(true);
+      const response = await axios.get(`${API_BASE_URL}${API_ENDPOINTS.PROFILE}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.data) {
+        setUserData(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      
+      // Handle different error scenarios
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          // Token expired or invalid
+          await AsyncStorage.removeItem('token');
+          setIsLoggedIn(false);
+          Alert.alert('Session Expired', 'Please log in again.');
+        } else {
+          Alert.alert('Error', 'Failed to load user details. Please try again.');
+        }
+      } else {
+        Alert.alert('Error', 'Network error. Please check your connection.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
     Alert.alert(
       "Logout",
       "Are you sure you want to logout?",
@@ -68,15 +102,21 @@ export default function Profile() {
           text: "Cancel",
           style: "cancel"
         },
-        { 
-          text: "Logout", 
-          onPress: () => {
-            setLoading(true);
-            // Simulate logout process
-            setTimeout(() => {
+        {
+          text: "Logout",
+          onPress: async () => {
+            try {
+              setLoading(true);
+              await AsyncStorage.removeItem('token');
+              setUserData(null);
               setIsLoggedIn(false);
+              router.replace('/signin');
+            } catch (error) {
+              console.error('Error during logout:', error);
+              Alert.alert('Error', 'Failed to logout properly.');
+            } finally {
               setLoading(false);
-            }, 1000);
+            }
           },
           style: "destructive"
         }
@@ -85,19 +125,26 @@ export default function Profile() {
   };
 
   const handleLogin = () => {
-    // Cast to any to fix TypeScript router path error
     router.push('/login' as any);
   };
 
   const handleEditProfile = () => {
-    // Cast to any to fix TypeScript router path error
     router.push('/edit-profile' as any);
   };
+
+  const handleFitnessTracker = () => {
+    router.push('/health_data');
+  };
+
+  // Default fallback images
+  const defaultProfileImage = 'https://via.placeholder.com/100x100/cccccc/ffffff?text=Profile';
+  const defaultCoverImage = 'https://via.placeholder.com/400x200/cccccc/ffffff?text=Cover';
 
   if (loading) {
     return (
       <ThemedView style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={Colors.light.tint} />
+        <ThemedText style={{ marginTop: 16 }}>Loading profile...</ThemedText>
       </ThemedView>
     );
   }
@@ -117,14 +164,33 @@ export default function Profile() {
     );
   }
 
+  // If logged in but no user data, show error state
+  if (!userData) {
+    return (
+      <ThemedView style={styles.loadingContainer}>
+        <Ionicons name="alert-circle-outline" size={60} color={Colors.light.tint} />
+        <ThemedText style={{ marginTop: 16, textAlign: 'center' }}>
+          Failed to load profile data
+        </ThemedText>
+        <TouchableOpacity 
+          style={styles.loginButton} 
+          onPress={() => checkAuthStatus()}
+        >
+          <ThemedText style={styles.loginButtonText}>Retry</ThemedText>
+        </TouchableOpacity>
+      </ThemedView>
+    );
+  }
+
   return (
     <ThemedView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Cover Photo */}
         <View style={styles.coverContainer}>
           <Image 
-            source={{ uri: userData.cover_pic }} 
-            style={styles.coverPhoto} 
+            source={{ uri: userData.cover_pic || defaultCoverImage }}
+            style={styles.coverPhoto}
+            defaultSource={{ uri: defaultCoverImage }}
           />
           <TouchableOpacity style={styles.editCoverButton}>
             <Ionicons name="camera" size={20} color="#fff" />
@@ -135,8 +201,9 @@ export default function Profile() {
         <View style={styles.profileHeader}>
           <View style={styles.profileImageContainer}>
             <Image 
-              source={{ uri: userData.profile_pic }} 
-              style={styles.profileImage} 
+              source={{ uri: userData.profile_pic || defaultProfileImage }}
+              style={styles.profileImage}
+              defaultSource={{ uri: defaultProfileImage }}
             />
             <TouchableOpacity style={styles.editProfileImageButton}>
               <Ionicons name="camera" size={16} color="#fff" />
@@ -147,7 +214,9 @@ export default function Profile() {
             <ThemedText type="title" style={styles.profileName}>
               {userData.firstName} {userData.lastName}
             </ThemedText>
-            <ThemedText style={styles.profileBio}>{userData.bio}</ThemedText>
+            <ThemedText style={styles.profileBio}>
+              {userData.bio || 'No bio available'}
+            </ThemedText>
           </View>
 
           <TouchableOpacity style={styles.editProfileButton} onPress={handleEditProfile}>
@@ -159,17 +228,23 @@ export default function Profile() {
         {/* Stats Section */}
         <View style={styles.statsContainer}>
           <View style={styles.statItem}>
-            <ThemedText type="subtitle" style={styles.statValue}>{userData.totalTrips}</ThemedText>
+            <ThemedText type="subtitle" style={styles.statValue}>
+              {userData.totalTrips || 0}
+            </ThemedText>
             <ThemedText style={styles.statLabel}>Trips</ThemedText>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
-            <ThemedText type="subtitle" style={styles.statValue}>{userData.totalDistance}</ThemedText>
+            <ThemedText type="subtitle" style={styles.statValue}>
+              {userData.totalDistance || 0}
+            </ThemedText>
             <ThemedText style={styles.statLabel}>Kilometers</ThemedText>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
-            <ThemedText type="subtitle" style={styles.statValue}>{userData.badges.length}</ThemedText>
+            <ThemedText type="subtitle" style={styles.statValue}>
+              {userData.badges?.length || 0}
+            </ThemedText>
             <ThemedText style={styles.statLabel}>Badges</ThemedText>
           </View>
         </View>
@@ -178,30 +253,39 @@ export default function Profile() {
         <View style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>Eco Badges</ThemedText>
           <View style={styles.badgesContainer}>
-            {userData.badges.map(badge => (
-              <View key={badge.id} style={styles.badgeItem}>
-                <View style={styles.badgeIcon}>
-                  {/* Cast icon name to any to fix TypeScript error */}
-                  <Ionicons name={badge.icon as any} size={24} color="#fff" />
+            {userData.badges && userData.badges.length > 0 ? (
+              userData.badges.map(badge => (
+                <View key={badge.id} style={styles.badgeItem}>
+                  <View style={styles.badgeIcon}>
+                    <Ionicons 
+                      name={badge.icon as keyof typeof Ionicons.glyphMap} 
+                      size={24} 
+                      color="#fff" 
+                    />
+                  </View>
+                  <ThemedText style={styles.badgeName}>{badge.name}</ThemedText>
                 </View>
-                <ThemedText style={styles.badgeName}>{badge.name}</ThemedText>
-              </View>
-            ))}
+              ))
+            ) : (
+              <ThemedText style={[styles.profileBio, { textAlign: 'center', marginTop: 20, fontStyle: 'italic' }]}>
+                No badges earned yet. Start cycling to earn eco-badges!
+              </ThemedText>
+            )}
           </View>
         </View>
         
-        {/*  Fitness details section */}
+        {/* Fitness details section */}
         <View style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>Fitness</ThemedText>
           <View style={styles.badgesContainer}>
             <TouchableOpacity 
               style={styles.badgeItem}
-              onPress={() => router.push('/health_data' as any)}
+              onPress={handleFitnessTracker}
             >
               <View style={styles.badgeIcon}>
                 <Ionicons name="fitness-outline" size={24} color="#fff" />
               </View>
-            <ThemedText style={styles.badgeName}>Fitness Tracker</ThemedText>
+              <ThemedText style={styles.badgeName}>Fitness Tracker</ThemedText>
             </TouchableOpacity>
           </View>
         </View>
@@ -212,11 +296,15 @@ export default function Profile() {
           <View style={styles.infoContainer}>
             <View style={styles.infoItem}>
               <Ionicons name="mail-outline" size={20} color={Colors.light.tint} />
-              <ThemedText style={styles.infoText}>{userData.email}</ThemedText>
+              <ThemedText style={styles.infoText}>
+                {userData.email || 'No email provided'}
+              </ThemedText>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="call-outline" size={20} color={Colors.light.tint} />
-              <ThemedText style={styles.infoText}>{userData.mobile}</ThemedText>
+              <ThemedText style={styles.infoText}>
+                {userData.mobile || 'No phone number provided'}
+              </ThemedText>
             </View>
           </View>
         </View>
