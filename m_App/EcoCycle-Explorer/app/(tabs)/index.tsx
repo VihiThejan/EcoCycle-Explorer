@@ -92,7 +92,7 @@ const nearbyAttractions: AttractionItem[] = [
     id: '5',
     name: 'Pinnawala Elephant Orphanage',
     distance: '20 km',
-    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    image: 'https://img.freepik.com/premium-photo/elephants-bathing-river-pinnawala-elephant-orphanage-sri-lanka_620810-329.jpg',
     latitude: 7.3000,
     longitude: 80.3833,
   }

@@ -72,15 +72,12 @@ export const registerUserHandler = expressAsyncHandler(async(req,res) => {
       });
 
       const db_user = await UserModel.findOne({
-        $or: [{ email }, { mobile }],
+        $or: [{ email }],
       });
 
       if (db_user) {
         if (db_user.isVerifiedUser == true) {
           res.status(400).send({ message: 'User already Registered!' });
-        } else if (db_user.mobile === mobile) {
-          return res.status(400)
-            .send({ message: 'Mobile Number Already Taken!' });
         } else {
           await sendEmail(email, 'EcoCycle | OTP', `Your OTP is ${token}`);
           res.send({ status: 'SUCCESS', message: 'Verification OTP send' });
