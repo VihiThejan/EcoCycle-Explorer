@@ -16,11 +16,10 @@ import { useLocation } from '@/components/LocationSearch/LocationContext';
 import { Ionicons } from '@expo/vector-icons';
 import { Modalize } from 'react-native-modalize';
 import LocationModal from '@/components/LocationSearch/LocationModal';
+import LocationSearchModal from '@/components/LocationSearch/LocationSearchModal';
 import {
   requestLocationPermission,
   getCurrentLocation,
-  startWatchingLocation,
-  checkLocationMatch,
 } from '@/components/LocationSearch/locationUtils';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -31,11 +30,8 @@ import { LogBox } from 'react-native';
 // Suppress specific warnings in development mode
 if (__DEV__) {
   LogBox.ignoreLogs([
-    // Suppress Modalize prop conflict warning
     'Warning: Invariant Violation "react-native-modalize": You can\'t use both \'modalHeight\' and \'adjustToContentHeight\' props at the same time. Only choose one of the two.',
-    // Suppress synthetic event warning if still relevant
     'Warning: This synthetic event is reused for performance reasons',
-    // Suppress custom error message
     'No locations found around this route',
   ]);
 }
@@ -54,6 +50,8 @@ const VoiceNavigation = () => {
   const mapRef = useRef();
   const markerRef = useRef();
   const modalizeRef = useRef(null);
+  const [isSearchModalVisible, setIsSearchModalVisible] = useState(false);
+  const [isRouteLoading, setIsRouteLoading] = useState(false);
 
   const [state, setState] = useState({
     curLoc: { latitude: 6.906109046691409, longitude: 79.96826488246904 },
@@ -79,7 +77,7 @@ const VoiceNavigation = () => {
   const [subRoutes, setSubRoutes] = useState({});
   const [startLocationName, setStartLocationName] = useState('');
   const [endLocationName, setEndLocationName] = useState('');
-  const [zoomLevel, setZoomLevel] = useState(LATITUDE_DELTA); // Track zoom level
+  const [zoomLevel, setZoomLevel] = useState(LATITUDE_DELTA);
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
@@ -343,7 +341,7 @@ const VoiceNavigation = () => {
       updateLocation(liveCoords.latitude, liveCoords.longitude, destinationCodes);
 
       if (routeStart && routeStart.latitude !== 0) {
-        const liveToStart = await fetchLiveToStartRoute(liveCoords, routeStart); // Fixed: Use routeStart
+        const liveToStart = await fetchLiveToStartRoute(liveCoords, routeStart);
         setLiveToStartRoute(liveToStart);
 
         const coordsToFit = [
@@ -468,12 +466,39 @@ const VoiceNavigation = () => {
     setEndLocationName('');
   };
 
-  // Handle zoom level changes
   const handleRegionChange = (region) => {
     setZoomLevel(region.latitudeDelta);
   };
 
-  // Handle errors or no locations
+  const handleSearchSubmit = async (startCoords, endCoords) => {
+    if (!startCoords || !endCoords) {
+      showError('Please select both start and end locations');
+      return;
+    }
+    setIsRouteLoading(true);
+    try {
+      setState(prevState => ({
+        ...prevState,
+        curLoc: startCoords,
+        destinationCodes: endCoords,
+        routeStart: startCoords,
+      }));
+      setDestination(endCoords);
+      fetchWeatherData(startCoords.latitude, startCoords.longitude);
+      await refreshLocations(startCoords, endCoords);
+      mapRef.current?.fitToCoordinates([startCoords, endCoords], {
+        edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
+        animated: true,
+      });
+    } catch (error) {
+      console.error('Error setting route:', error);
+      showError('Failed to set route');
+    } finally {
+      setIsRouteLoading(false);
+      setIsSearchModalVisible(false);
+    }
+  };
+
   if (error || (!isLoading && locationsData.length === 0)) {
     const isNoLocationsError = error === 'No locations found around this route' || locationsData.length === 0;
     if (!isNoLocationsError && !error?.includes("Server error: 'name'")) {
@@ -495,7 +520,7 @@ const VoiceNavigation = () => {
           longitudeDelta: LONGITUDE_DELTA,
         }}
         showsUserLocation={isTracking}
-        onRegionChangeComplete={handleRegionChange} // Track zoom changes
+        onRegionChangeComplete={handleRegionChange}
       >
         {!isTracking && (
           <Marker.Animated
@@ -551,7 +576,7 @@ const VoiceNavigation = () => {
               modalizeRef.current?.open();
               setCurrentActiveLocationId(location.id);
             }}
-            anchor={{ x: 0.5, y: 1 }} // Anchor marker at bottom center
+            anchor={{ x: 0.5, y: 1 }}
           >
             <View style={styles.markerContainer}>
               <Image
@@ -594,6 +619,15 @@ const VoiceNavigation = () => {
           <ActivityIndicator size="large" color="#00FF00" />
           <Text style={styles.preloaderText}>
             Finding your perfect route...
+          </Text>
+        </View>
+      )}
+
+      {isRouteLoading && (
+        <View style={styles.routeLoadingContainer}>
+          <ActivityIndicator size="large" color="#4CAF50" />
+          <Text style={styles.routeLoadingText}>
+            Searching for your route...
           </Text>
         </View>
       )}
@@ -644,9 +678,9 @@ const VoiceNavigation = () => {
 
       <TouchableOpacity
         style={styles.destinationButton}
-        onPress={onPressLocation}
+        onPress={() => setIsSearchModalVisible(true)}
       >
-        <Ionicons name="navigate" size={24} color="#000" />
+        <Ionicons name="search" size={24} color="#000" />
       </TouchableOpacity>
 
       {destination && (
@@ -681,6 +715,12 @@ const VoiceNavigation = () => {
           setCurrentActiveLocationId(null);
         }}
       />
+
+      <LocationSearchModal
+        visible={isSearchModalVisible}
+        onClose={() => setIsSearchModalVisible(false)}
+        onSubmit={handleSearchSubmit}
+      />
     </View>
   );
 };
@@ -695,6 +735,18 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   preloaderText: {
+    color: '#fff',
+    fontSize: 18,
+    marginTop: 10,
+  },
+  routeLoadingContainer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 999,
+  },
+  routeLoadingText: {
     color: '#fff',
     fontSize: 18,
     marginTop: 10,
@@ -789,6 +841,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 1000,
   },
+  mapErrorOverlay: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -150 }, { translateY: -100 }],
+    width: 300,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    zIndex: 1000,
+  },
   mapErrorText: {
     fontSize: 18,
     color: '#fff',
@@ -812,13 +876,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   markerImage: {
-    width: 20,
-    height: 20,
+    width: 40,
+    height: 40,
   },
   labelContainer: {
     position: 'absolute',
-    bottom: 45, // Position above marker
-    backgroundColor: 'rgba(0, 0, 0, 0.6)', // Semi-transparent black
+    bottom: 45,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,

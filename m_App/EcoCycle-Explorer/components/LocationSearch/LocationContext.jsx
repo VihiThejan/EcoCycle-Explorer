@@ -3,7 +3,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 
-// API URL
 const BASE_URL = 'http://192.168.8.187:8000';
 
 const LocationContext = createContext();
@@ -26,7 +25,6 @@ export const LocationProvider = ({ children }) => {
         await AsyncStorage.removeItem('route_coordinates');
       }
 
-      // Check AsyncStorage
       const cachedLocations = await AsyncStorage.getItem('locations');
       const cachedRoute = await AsyncStorage.getItem('route_coordinates');
       if (cachedLocations && cachedRoute && !forceRefresh) {
@@ -50,7 +48,6 @@ export const LocationProvider = ({ children }) => {
         }
       }
 
-      // Validate coordinates
       if (!startCoords || !endCoords) {
         console.log('No start/end coordinates provided, skipping API call');
         setLocationsData([]);
@@ -151,7 +148,9 @@ export const LocationProvider = ({ children }) => {
     }
   };
 
-  const refreshLocations = (startCoords, endCoords) => loadLocations(true, startCoords, endCoords);
+  const refreshLocations = async (startCoords, endCoords) => {
+    await loadLocations(true, startCoords, endCoords);
+  };
 
   return (
     <LocationContext.Provider value={{
