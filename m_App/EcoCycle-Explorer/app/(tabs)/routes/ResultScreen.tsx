@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo } from "react";
+import React, { useState, useEffect, memo, useRef, useMemo } from "react";
 import {
   StyleSheet,
   View,
@@ -54,12 +54,18 @@ interface Preferences {
 // RouteItem Component
 const RouteItem = memo(
   ({ item, index, onPressRoute, animationDelay }: RouteItemComponentProps) => {
+    console.log(`RouteItem ${index} rendering. Route: ${item.route?.routeName}`);
     const { route, score, details } = item;
-    const fadeAnim = new Animated.Value(0);
-    const translateY = new Animated.Value(50);
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const translateY = useRef(new Animated.Value(50)).current;
     const [isPressed, setIsPressed] = useState(false);
 
     useEffect(() => {
+      console.log(`RouteItem ${index} animation effect triggered. Delay: ${animationDelay}`);
+      // Reset animations to their initial state before starting
+      fadeAnim.setValue(0);
+      translateY.setValue(50);
+
       Animated.parallel([
         Animated.timing(fadeAnim, {
           toValue: 1,
@@ -76,7 +82,7 @@ const RouteItem = memo(
           easing: Easing.out(Easing.cubic),
         }),
       ]).start();
-    }, [animationDelay]);
+    }, [animationDelay, fadeAnim, translateY]); // fadeAnim and translateY are now stable refs
 
     const terrainIcon = (): string => {
       const terrain = route?.terrainType?.toLowerCase() || "";
@@ -187,12 +193,13 @@ const ResultScreen = () => {
   const params = useLocalSearchParams();
   const router = useRouter();
 
-  // Parse params
-  const terrain = params.terrain as string;
-  const maxDistance = params.maxDistance ? Number(params.maxDistance) : undefined;
-  const preferredWeather = params.preferredWeather as string;
+  // Memoize parameters to stabilize dependencies for useEffect
+  const terrain = useMemo(() => params.terrain as string, [params.terrain]);
+  const maxDistance = useMemo(() => params.maxDistance ? Number(params.maxDistance) : undefined, [params.maxDistance]);
+  const preferredWeather = useMemo(() => params.preferredWeather as string, [params.preferredWeather]);
 
   useEffect(() => {
+    console.log("ResultScreen: fetchRoutes effect triggered. Deps:", { terrain, maxDistance, preferredWeather });
     const fetchRoutes = async () => {
       setLoading(true);
       try {
@@ -398,57 +405,57 @@ const ResultScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#121212",
+    backgroundColor: "#F5F5F5", // Light gray-white background
   },
   headerContainer: {
-    backgroundColor: "#121212",
+    backgroundColor: "#FFFFFF", // White header background
     borderBottomWidth: 1,
-    borderBottomColor: "#1E1E1E",
+    borderBottomColor: "#E0E0E0", // Light gray border
   },
   backButton: {
-    position: 'absolute',
+    position: "absolute",
     top: 15,
     left: 15,
     zIndex: 10,
     padding: 8,
     borderRadius: 20,
-    backgroundColor: 'rgba(30, 30, 30, 0.7)',
+    backgroundColor: "rgba(0, 0, 0, 0.1)", // Light translucent background
   },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#121212",
+    backgroundColor: "#FFFFFF", // White for loading screen
   },
   loadingText: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#FFFFFF",
+    color: "#333333", // Dark gray for text
     marginTop: 20,
   },
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#121212",
+    backgroundColor: "#FFFFFF", // White for empty state
     padding: 20,
   },
   emptyText: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#FFFFFF",
+    color: "#333333", // Dark gray for primary text
     marginTop: 20,
     textAlign: "center",
   },
   emptySubText: {
     fontSize: 14,
-    color: "#AAAAAA",
+    color: "#666666", // Medium gray for secondary text
     marginTop: 8,
     marginBottom: 20,
     textAlign: "center",
   },
   retryButton: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: "#4CAF50", // Keep green for retry button
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 25,
@@ -465,7 +472,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontWeight: "bold",
-    color: "#FFFFFF",
+    color: "#333333", // Dark gray for header title
     marginBottom: 10,
   },
   preferencesChips: {
@@ -476,7 +483,7 @@ const styles = StyleSheet.create({
   preferenceChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(76, 175, 80, 0.15)",
+    backgroundColor: "rgba(76, 175, 80, 0.1)", // Light green translucent background
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 15,
@@ -485,12 +492,12 @@ const styles = StyleSheet.create({
   },
   preferenceText: {
     fontSize: 12,
-    color: "#4CAF50",
+    color: "#4CAF50", // Green for preference text
     marginLeft: 5,
   },
   resultsCount: {
     fontSize: 14,
-    color: "#BBBBBB",
+    color: "#666666", // Medium gray for results count
   },
   routesList: {
     padding: 15,
@@ -499,11 +506,11 @@ const styles = StyleSheet.create({
   routeCard: {
     marginBottom: 15,
     borderRadius: 12,
-    backgroundColor: "#1E1E1E",
+    backgroundColor: "#FFFFFF", // White for route card
     elevation: 3,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.1,
     shadowRadius: 4,
   },
   routeCardInner: {
@@ -514,7 +521,7 @@ const styles = StyleSheet.create({
     width: 90,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#2E2E2E",
+    backgroundColor: "#E0E0E0", // Light gray for thumbnail
     borderTopLeftRadius: 12,
     borderBottomLeftRadius: 12,
     padding: 15,
@@ -527,7 +534,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#4CAF50",
+    backgroundColor: "#4CAF50", // Green for score circle
     justifyContent: "center",
     alignItems: "center",
   },
@@ -542,7 +549,7 @@ const styles = StyleSheet.create({
     left: 10,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFC107",
+    backgroundColor: "#FFC107", // Yellow for rank badge
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 10,
@@ -560,7 +567,7 @@ const styles = StyleSheet.create({
   routeName: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#FFFFFF",
+    color: "#333333", // Dark gray for route name
     marginBottom: 8,
   },
   routeMeta: {
@@ -576,12 +583,12 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 12,
-    color: "#BBBBBB",
+    color: "#666666", // Medium gray for meta text
     marginLeft: 4,
   },
   routeDescription: {
     fontSize: 13,
-    color: "#AAAAAA",
+    color: "#666666", // Medium gray for description
     marginBottom: 10,
     lineHeight: 18,
   },
@@ -591,7 +598,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   factorChip: {
-    backgroundColor: "rgba(76, 175, 80, 0.15)",
+    backgroundColor: "rgba(76, 175, 80, 0.1)", // Light green translucent for factor chip
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 12,
@@ -600,7 +607,7 @@ const styles = StyleSheet.create({
   },
   factorText: {
     fontSize: 10,
-    color: "#4CAF50",
+    color: "#4CAF50", // Green for factor text
   },
   routeCardFooter: {
     flexDirection: "row",
@@ -610,7 +617,7 @@ const styles = StyleSheet.create({
   exploreText: {
     fontSize: 12,
     fontWeight: "bold",
-    color: "#4CAF50",
+    color: "#4CAF50", // Green for explore text
     marginRight: 4,
   },
 });
