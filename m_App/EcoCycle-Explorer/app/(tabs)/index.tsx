@@ -33,7 +33,7 @@ const featuredRoutes: RouteItem[] = [
     name: 'Colombo Coastal Ride',
     distance: '12 km',
     difficulty: 'Easy',
-    image: '../../assets/images/image1.png',
+    image: 'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1b/78/70/fa/caption.jpg?w=500&h=400&s=1',
     description: "Scenic coastal ride along Colombo's beautiful beaches and landmarks."
   },
   {
@@ -41,7 +41,7 @@ const featuredRoutes: RouteItem[] = [
     name: 'Kandy Hill Country',
     distance: '25 km',
     difficulty: 'Moderate',
-    image: '../../assets/images/image2.png',
+    image: 'https://dynamic-media.tacdn.com/media/photo-o/2f/09/78/19/caption.jpg?w=800&h=600&s=1',
     description: 'Explore the lush green hills and tea plantations around Kandy.'
   },
   {
@@ -49,7 +49,7 @@ const featuredRoutes: RouteItem[] = [
     name: 'Galle Fort Explorer',
     distance: '8 km',
     difficulty: 'Easy',
-    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    image: 'https://admin.myceylonadventures.com/uploads/Cycling_in_Galle_Duch_Fort_feachered_3710523a0c.jpg',
     description: 'Discover the historic Galle Fort and surrounding coastal areas.'
   },
 ];
@@ -60,7 +60,7 @@ const nearbyAttractions: AttractionItem[] = [
     id: '1',
     name: 'Temple of the Tooth',
     distance: '2.5 km',
-    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    image: 'https://us.lakpura.com/cdn/shop/files/LK94909353-10.jpg?v=1689049874&width=3840',
     latitude: 7.2936,
     longitude: 80.6413,
   },
@@ -68,7 +68,7 @@ const nearbyAttractions: AttractionItem[] = [
     id: '2',
     name: 'Sigiriya Rock Fortress',
     distance: '15 km',
-    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    image: 'https://beyondescapes.com/uploads/excursions/I8Ceg7TrhgIV.jpg',
     latitude: 7.9570,
     longitude: 80.7603,
   },
@@ -76,18 +76,18 @@ const nearbyAttractions: AttractionItem[] = [
     id: '3',
     name: 'Yala National Park',
     distance: '8 km',
-    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
+    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoYHySbtv3yl1LwQFu5GQJA_EU-IPwnKFy8A&s',
     latitude: 6.3698,
     longitude: 81.5046,
   },
-  // {
-  //   id: '4',
-  //   name: 'Galle Fort',
-  //   distance: '12 km',
-  //   image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
-  //   latitude: 6.0269,
-  //   longitude: 80.2167,
-  // },
+  {
+    id: '4',
+    name: 'Galle Fort',
+    distance: '12 km',
+    image: 'https://do6raq9h04ex.cloudfront.net/sites/8/2021/07/galle-fort-1050x700-1.jpg',
+    latitude: 6.0269,
+    longitude: 80.2167,
+  },
   {
     id: '5',
     name: 'Pinnawala Elephant Orphanage',
