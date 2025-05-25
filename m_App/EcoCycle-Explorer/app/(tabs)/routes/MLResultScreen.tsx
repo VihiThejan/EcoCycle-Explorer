@@ -1,5 +1,5 @@
 // pages/MLResultScreen.tsx
-import React, { useState, useEffect, memo, useContext, createContext } from "react";
+import React, { useState, useEffect, memo, useContext, createContext, useRef } from "react";
 import {
   StyleSheet,
   View,
@@ -283,29 +283,28 @@ const WeatherInfo: React.FC<{ weather: MLRoute['currentWeather']; theme: Theme }
 const MLRouteItem = memo(
   ({ item, index, onPressRoute, animationDelay }: MLRouteItemComponentProps) => {
     const { theme, isDark } = useTheme();
-    const fadeAnim = new Animated.Value(0);
-    const translateY = new Animated.Value(50);
-    const [isPressed, setIsPressed] = useState(false);
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const translateY = useRef(new Animated.Value(50)).current;
     const [expanded, setExpanded] = useState(false);
 
     useEffect(() => {
       Animated.parallel([
-        Animated.timing(fadeAnim, { 
-          toValue: 1, 
-          duration: 600, 
-          delay: animationDelay, 
-          useNativeDriver: true, 
-          easing: Easing.out(Easing.cubic) 
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 600,
+          delay: animationDelay,
+          useNativeDriver: true,
+          easing: Easing.out(Easing.cubic)
         }),
-        Animated.timing(translateY, { 
-          toValue: 0, 
-          duration: 600, 
-          delay: animationDelay, 
-          useNativeDriver: true, 
-          easing: Easing.out(Easing.cubic) 
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration: 600,
+          delay: animationDelay,
+          useNativeDriver: true,
+          easing: Easing.out(Easing.cubic)
         }),
       ]).start();
-    }, [animationDelay]);
+    }, [animationDelay, fadeAnim, translateY]);
 
     const terrainIcon = (): string => {
       const name = item["Route Name"]?.toLowerCase() || "";
@@ -354,8 +353,6 @@ const MLRouteItem = memo(
     return (
       <TouchableOpacity
         onPress={handleRoutePress}
-        onPressIn={() => setIsPressed(true)}
-        onPressOut={() => setIsPressed(false)}
         activeOpacity={0.9}
       >
         <Animated.View 
@@ -365,8 +362,7 @@ const MLRouteItem = memo(
               opacity: fadeAnim, 
               transform: [{ translateY }],
               backgroundColor: theme.card
-            }, 
-            isPressed && { opacity: 0.8, transform: [{ scale: 0.98 }] }
+            }
           ]}
         >
           {/* Gradient Overlay for Top Routes */}
