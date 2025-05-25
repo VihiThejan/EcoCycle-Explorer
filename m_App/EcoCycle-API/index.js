@@ -120,8 +120,15 @@ mongoose
     useUnifiedTopology: true,
   })
   .then(() => {
-    console.log('Connected to database successfully 💰'),
-      app.listen(PORT, () => console.log(`Server listening on ${PORT}`));
+    console.log('Connected to database successfully 💰');
+    
+    // 🔥 CRITICAL FIX: Listen on all interfaces (0.0.0.0), not just localhost
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`🚀 Server listening on http://0.0.0.0:${PORT}`);
+      console.log(`📱 Mobile access: http://192.168.142.1:${PORT}`);
+      console.log(`🌐 Local access: http://localhost:${PORT}`);
+      console.log(`📊 Health check: http://192.168.142.1:${PORT}/api/alive`);
+    });
   })
   .catch(err => {
     console.log(`connection error 💩: ${err}`);

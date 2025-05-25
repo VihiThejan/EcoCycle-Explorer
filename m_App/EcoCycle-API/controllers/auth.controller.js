@@ -31,7 +31,11 @@ export const generateTokenHandler = expressAsyncHandler(async (req, res) => {
           lastName: user.lastName,
           email: user.email,
           mobile: user.mobile,
-          profile_pic: user.profile_pic
+          profile_pic: user.profile_pic,
+          userType: user.userType,
+          nationality: user.nationality,
+          passportNumber: user.passportNumber,
+          nicNumber: user.nicNumber,
         }
       });
     } else {
@@ -45,7 +49,19 @@ export const generateTokenHandler = expressAsyncHandler(async (req, res) => {
 
 //Register  User
 export const registerUserHandler = expressAsyncHandler(async(req,res) => {
-    const { firstName,middleName, lastName, mobile, email, password } = req.body;
+    const { 
+      firstName, 
+      middleName, 
+      lastName, 
+      mobile, 
+      email, 
+      password, 
+      userType,
+      nationality,
+      passportNumber,
+      nicNumber,
+      profile_pic 
+    } = req.body;
 
     try{
       const secret = speakeasy.generateSecret();
@@ -66,7 +82,7 @@ export const registerUserHandler = expressAsyncHandler(async(req,res) => {
           return res.status(400)
             .send({ message: 'Mobile Number Already Taken!' });
         } else {
-          await sendEmail(email, 'TASKBEAR | OTP', `Your OTP is ${token}`);
+          await sendEmail(email, 'EcoCycle | OTP', `Your OTP is ${token}`);
           res.send({ status: 'SUCCESS', message: 'Verification OTP send' });
         }
         return;
@@ -91,6 +107,11 @@ export const registerUserHandler = expressAsyncHandler(async(req,res) => {
         mobile: mobile,
         password: hashPassword,
         twoFactorAuthSecret: secret.base32,
+        userType: userType || 'local',
+        nationality: nationality,
+        passportNumber: passportNumber,
+        nicNumber: nicNumber,
+        profile_pic: profile_pic,
       });
 
       await user.save();
@@ -107,6 +128,10 @@ export const sendOtpForVerification = async(req,res) => {
   const { email, otp } = req.body;
   
   const user = await UserModel.findOne({ email: email });
+
+  if (!user) {
+    return res.status(404).send({ message: 'User not found' });
+  }
 
   var tokenValidates = speakeasy.totp.verify({
     secret: user.twoFactorAuthSecret,
@@ -136,6 +161,12 @@ export const sendOtpForVerification = async(req,res) => {
 export const resendOtpForVerification = async(req,res) => {
   const { email } = req.body;
 
+  const user = await UserModel.findOne({ email: email });
+
+  if (!user) {
+    return res.status(404).send({ message: 'User not found' });
+  }
+
   const secret = speakeasy.generateSecret();
 
   const token = speakeasy.totp({
@@ -157,4 +188,3 @@ export const resendOtpForVerification = async(req,res) => {
   await sendEmail(email, 'EcoCycle | OTP', `Your OTP is ${token}`);
   return res.send({ message: 'SUCCESS' });
 };
-// new one
