@@ -1,5 +1,5 @@
 // pages/MLRouteDetailsScreen.tsx
-import React, { useState, useEffect, useRef, useContext, createContext } from "react";
+import React, { useState, useEffect, useRef, useContext, createContext, useMemo } from "react";
 import axios from "axios";
 import {
   StyleSheet,
@@ -182,14 +182,17 @@ const MLRouteDetailsScreen = () => {
   const router = useRouter();
   
   // Parse ML route data
-  let mlRoute: MLRoute | null = null;
-  try {
-    if (params.routeData) {
-      mlRoute = JSON.parse(params.routeData as string);
+  const mlRoute: MLRoute | null = useMemo(() => {
+    try {
+      if (params.routeData) {
+        return JSON.parse(params.routeData as string);
+      }
+      return null;
+    } catch (error) {
+      console.error("Error parsing ML route data:", error);
+      return null;
     }
-  } catch (error) {
-    console.error("Error parsing ML route data:", error);
-  }
+  }, [params.routeData]);
 
   const [favorite, setFavorite] = useState<boolean>(false);
   const [geminiAdvice, setGeminiAdvice] = useState<GeminiAdvice | null>(null);
