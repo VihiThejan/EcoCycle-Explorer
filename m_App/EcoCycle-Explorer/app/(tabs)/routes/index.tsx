@@ -1,5 +1,5 @@
 // pages/PreferenceScreen.tsx
-import React, { useState } from "react";
+import React, { useState, useContext, createContext } from "react";
 import {
   StyleSheet,
   View,
@@ -8,12 +8,109 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
-  Platform, // For platform-specific components or styling
+  Platform,
+  StatusBar,
+  Animated,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { useRouter } from 'expo-router';
-import SegmentedControl from '@react-native-segmented-control/segmented-control'; // For a native look
+import SegmentedControl from '@react-native-segmented-control/segmented-control';
+
+// Theme definitions
+interface Theme {
+  background: string;
+  surface: string;
+  surfaceVariant: string;
+  primary: string;
+  primaryVariant: string;
+  secondary: string;
+  text: string;
+  textSecondary: string;
+  textTertiary: string;
+  border: string;
+  accent: string;
+  success: string;
+  warning: string;
+  error: string;
+  card: string;
+  shadow: string;
+}
+
+const lightTheme: Theme = {
+  background: "#FFFFFF",
+  surface: "#F8F9FA",
+  surfaceVariant: "#F1F3F4",
+  primary: "#4CAF50",
+  primaryVariant: "#388E3C",
+  secondary: "#2196F3",
+  text: "#212121",
+  textSecondary: "#666666",
+  textTertiary: "#999999",
+  border: "#E0E0E0",
+  accent: "#FF5722",
+  success: "#4CAF50",
+  warning: "#FF9800",
+  error: "#F44336",
+  card: "#FFFFFF",
+  shadow: "#00000020",
+};
+
+const darkTheme: Theme = {
+  background: "#121212",
+  surface: "#1E1E1E",
+  surfaceVariant: "#2A2A2A",
+  primary: "#4CAF50",
+  primaryVariant: "#66BB6A",
+  secondary: "#03DAC6",
+  text: "#FFFFFF",
+  textSecondary: "#AAAAAA",
+  textTertiary: "#888888",
+  border: "#333333",
+  accent: "#FF6B35",
+  success: "#4CAF50",
+  warning: "#FFC107",
+  error: "#CF6679",
+  card: "#1E1E1E",
+  shadow: "#00000040",
+};
+
+// Theme Context
+const ThemeContext = createContext<{
+  theme: Theme;
+  isDark: boolean;
+  toggleTheme: () => void;
+}>({
+  theme: darkTheme,
+  isDark: true,
+  toggleTheme: () => {},
+});
+
+// Theme Provider Component
+export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [isDark, setIsDark] = useState(true);
+  
+  const toggleTheme = () => {
+    setIsDark(!isDark);
+  };
+
+  const theme = isDark ? darkTheme : lightTheme;
+
+  return (
+    <ThemeContext.Provider value={{ theme, isDark, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+};
+
+// Hook to use theme
+const useTheme = () => {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error('useTheme must be used within a ThemeProvider');
+  }
+  return context;
+};
 
 // Type definitions
 interface Preferences {
@@ -27,11 +124,13 @@ interface Option {
   value: string;
   icon?: string;
   color: string;
+  lightColor?: string;
 }
 
-type RecommendationEngine = "rule-based" | "ml-based"; // Define types for engine choice
+type RecommendationEngine = "rule-based" | "ml-based";
 
 const PreferenceScreen: React.FC = () => {
+  const { theme, isDark, toggleTheme } = useTheme();
   const [preferences, setPreferences] = useState<Preferences>({
     terrain: "",
     maxDistance: 50,
@@ -39,41 +138,99 @@ const PreferenceScreen: React.FC = () => {
     monthOfTravel: "",
   });
 
-  const [selectedEngine, setSelectedEngine] = useState<RecommendationEngine>("ml-based"); // Default to ML
+  const [selectedEngine, setSelectedEngine] = useState<RecommendationEngine>("ml-based");
   const [loading, setLoading] = useState<boolean>(false);
 
+  // Enhanced terrain options with light mode colors
   const terrainOptions: Option[] = [
-    { value: "Coastal", icon: "water-outline", color: "#03A9F4" },
-    { value: "Mountainous", icon: "triangle-outline", color: "#795548" },
-    { value: "Flat", icon: "reorder-horizontal-outline", color: "#4CAF50" },
-    { value: "Forest", icon: "leaf-outline", color: "#8BC34A" },
-    { value: "Urban", icon: "business-outline", color: "#607D8B" },
-    { value: "Cultural", icon: "color-palette-outline", color: "#FF9800" },
-    { value: "Mixed", icon: "shuffle-outline", color: "#9C27B0" },
+    { 
+      value: "Coastal", 
+      icon: "water-outline", 
+      color: "#03A9F4",
+      lightColor: "#0288D1"
+    },
+    { 
+      value: "Mountainous", 
+      icon: "triangle-outline", 
+      color: "#795548",
+      lightColor: "#5D4037"
+    },
+    { 
+      value: "Flat", 
+      icon: "reorder-horizontal-outline", 
+      color: "#4CAF50",
+      lightColor: "#388E3C"
+    },
+    { 
+      value: "Forest", 
+      icon: "leaf-outline", 
+      color: "#8BC34A",
+      lightColor: "#689F38"
+    },
+    { 
+      value: "Urban", 
+      icon: "business-outline", 
+      color: "#607D8B",
+      lightColor: "#455A64"
+    },
+    { 
+      value: "Cultural", 
+      icon: "color-palette-outline", 
+      color: "#FF9800",
+      lightColor: "#F57C00"
+    },
+    { 
+      value: "Mixed", 
+      icon: "shuffle-outline", 
+      color: "#9C27B0",
+      lightColor: "#7B1FA2"
+    },
   ];
 
   const weatherOptions: Option[] = [
-    { value: "Clear", icon: "sunny-outline", color: "#FFC107" },
-    { value: "Clouds", icon: "cloud-outline", color: "#78909C" },
-    { value: "Rain", icon: "rainy-outline", color: "#03A9F4" },
+    { 
+      value: "Clear", 
+      icon: "sunny-outline", 
+      color: "#FFC107",
+      lightColor: "#FFA000"
+    },
+    { 
+      value: "Clouds", 
+      icon: "cloud-outline", 
+      color: "#78909C",
+      lightColor: "#546E7A"
+    },
+    { 
+      value: "Rain", 
+      icon: "rainy-outline", 
+      color: "#03A9F4",
+      lightColor: "#0288D1"
+    },
   ];
 
   const monthOptions: Option[] = [
-    { value: "January", color: "#E91E63" }, { value: "February", color: "#9C27B0" },
-    { value: "March", color: "#673AB7" }, { value: "April", color: "#3F51B5" },
-    { value: "May", color: "#2196F3" }, { value: "June", color: "#00BCD4" },
-    { value: "July", color: "#009688" }, { value: "August", color: "#4CAF50" },
-    { value: "September", color: "#8BC34A" }, { value: "October", color: "#CDDC39" },
-    { value: "November", color: "#FFC107" }, { value: "December", color: "#FF9800" },
+    { value: "January", color: "#E91E63", lightColor: "#C2185B" },
+    { value: "February", color: "#9C27B0", lightColor: "#7B1FA2" },
+    { value: "March", color: "#673AB7", lightColor: "#512DA8" },
+    { value: "April", color: "#3F51B5", lightColor: "#303F9F" },
+    { value: "May", color: "#2196F3", lightColor: "#1976D2" },
+    { value: "June", color: "#00BCD4", lightColor: "#0097A7" },
+    { value: "July", color: "#009688", lightColor: "#00796B" },
+    { value: "August", color: "#4CAF50", lightColor: "#388E3C" },
+    { value: "September", color: "#8BC34A", lightColor: "#689F38" },
+    { value: "October", color: "#CDDC39", lightColor: "#AFB42B" },
+    { value: "November", color: "#FFC107", lightColor: "#FFA000" },
+    { value: "December", color: "#FF9800", lightColor: "#F57C00" },
   ];
-
 
   const handleTerrainSelect = (terrain: string) => {
     setPreferences((prev) => ({ ...prev, terrain }));
   };
+
   const handleWeatherSelect = (preferredWeather: string) => {
     setPreferences((prev) => ({ ...prev, preferredWeather }));
   };
+
   const handleMonthSelect = (monthOfTravel: string) => {
     setPreferences((prev) => ({ ...prev, monthOfTravel }));
   };
@@ -84,13 +241,13 @@ const PreferenceScreen: React.FC = () => {
       Alert.alert("Missing Selection", "Please select a terrain type.");
       return false;
     }
-    if (maxDistance < 5 || maxDistance > 150) { // Validation for maxDistance
-        Alert.alert(
-          "Invalid Distance",
-          "Please select a distance between 5 and 150 km."
-        );
-        return false;
-      }
+    if (maxDistance < 5 || maxDistance > 150) {
+      Alert.alert(
+        "Invalid Distance",
+        "Please select a distance between 5 and 150 km."
+      );
+      return false;
+    }
     if (!monthOfTravel) {
       Alert.alert("Missing Selection", "Please select a month of travel.");
       return false;
@@ -114,261 +271,378 @@ const PreferenceScreen: React.FC = () => {
       maxDistance: preferences.maxDistance.toString(),
       preferredWeather: preferences.preferredWeather,
       monthOfTravel: preferences.monthOfTravel,
-      // engineType: selectedEngine, // This was the missing piece for navigating to a single ResultScreen
     };
 
-    // Navigate based on selected engine
     if (selectedEngine === 'ml-based') {
       router.push({
-        pathname: '/(tabs)/routes/MLResultScreen', // Path to your new ML result screen
-        params: paramsToPass // Pass all collected preferences
+        pathname: '/(tabs)/routes/MLResultScreen',
+        params: paramsToPass
       });
-    } else { // 'rule-based'
+    } else {
       router.push({
-        pathname: '/(tabs)/routes/ResultScreen', // Path to your existing rule-based result screen
-        params: paramsToPass // Pass all collected preferences
+        pathname: '/(tabs)/routes/ResultScreen',
+        params: paramsToPass
       });
     }
   };
 
+  const getOptionColor = (option: Option) => {
+    return isDark ? option.color : (option.lightColor || option.color);
+  };
+
+  const styles = createStyles(theme, isDark);
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContentContainer}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Find Your Perfect Cycling Route</Text>
-        <Text style={styles.subtitle}>
-          Tell us your preferences and we'll recommend the best routes for you
-        </Text>
-      </View>
-
-      {/* Recommendation Engine Choice */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recommendation Engine</Text>
-        <Text style={styles.sectionSubtitle}>Choose how you want to find routes:</Text>
-        <SegmentedControl
-          values={['ML-Based (Smart)', 'Rule-Based (Classic)']}
-          selectedIndex={selectedEngine === 'ml-based' ? 0 : 1}
-          onChange={(event) => {
-            setSelectedEngine(event.nativeEvent.selectedSegmentIndex === 0 ? 'ml-based' : 'rule-based');
-          }}
-          tintColor={styles.segmentedControl.tintColor}
-          fontStyle={styles.segmentedControl.fontStyle}
-          activeFontStyle={styles.segmentedControl.activeFontStyle}
-          style={styles.segmentedControl.style}
-        />
-        {selectedEngine === 'ml-based' && (
-            <Text style={styles.engineDescription}>
-                Uses advanced learning for personalized route suggestions.
-            </Text>
-        )}
-        {selectedEngine === 'rule-based' && (
-            <Text style={styles.engineDescription}>
-                Uses traditional rules, including real-time weather.
-            </Text>
-        )}
-      </View>
-
-      {/* Preferred Terrain Section */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Preferred Terrain</Text>
-        <Text style={styles.sectionSubtitle}>What type of landscape do you enjoy?</Text>
-        <View style={styles.optionsContainer}>
-          {terrainOptions.map((option) => (
-            <TouchableOpacity
-              key={option.value}
-              style={[
-                styles.optionButton,
-                preferences.terrain === option.value && [
-                  styles.selectedOption, { borderColor: option.color },
-                ],
-              ]}
-              onPress={() => handleTerrainSelect(option.value)}
-            >
-              {option.icon && (
-                <View style={[styles.optionIcon, { backgroundColor: option.color }]}>
-                  <Ionicons name={option.icon as any} size={20} color="#FFFFFF" />
-                </View>
-              )}
-              <Text style={[styles.optionText, preferences.terrain === option.value && styles.selectedOptionText]}>
-                {option.value}
+    <>
+      <StatusBar 
+        barStyle={isDark ? "light-content" : "dark-content"} 
+        backgroundColor={theme.background}
+      />
+      <ScrollView 
+        style={[styles.container, { backgroundColor: theme.background }]} 
+        contentContainerStyle={styles.scrollContentContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header with Theme Toggle */}
+        <View style={styles.header}>
+          <View style={styles.headerTop}>
+            <View style={styles.titleContainer}>
+              <Text style={[styles.title, { color: theme.primary }]}>
+                Find Your Perfect Cycling Route
               </Text>
+              <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+                Tell us your preferences and we'll recommend the best routes for you
+              </Text>
+            </View>
+            <TouchableOpacity 
+              style={[styles.themeToggle, { backgroundColor: theme.surface }]}
+              onPress={toggleTheme}
+              activeOpacity={0.8}
+            >
+              <Ionicons 
+                name={isDark ? "sunny" : "moon"} 
+                size={20} 
+                color={theme.primary} 
+              />
             </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-
-      {/* Maximum Distance Section */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Maximum Distance</Text>
-        <Text style={styles.sectionSubtitle}>How far are you willing to cycle?</Text>
-        <View style={styles.sliderContainer}>
-          <Slider
-            style={styles.slider}
-            minimumValue={5}
-            maximumValue={150}
-            step={5}
-            value={preferences.maxDistance}
-            onValueChange={(value: number) => setPreferences((prev) => ({ ...prev, maxDistance: value }))}
-            minimumTrackTintColor="#4CAF50"
-            maximumTrackTintColor="#333333"
-            thumbTintColor="#4CAF50"
-          />
-          <View style={styles.sliderLabels}>
-            <Text style={styles.sliderMinLabel}>5 km</Text>
-            <Text style={styles.sliderValueLabel}>{preferences.maxDistance} km</Text>
-            <Text style={styles.sliderMaxLabel}>150 km</Text>
           </View>
         </View>
-      </View>
 
-      {/* Month of Travel Section */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Month of Travel</Text>
-        <Text style={styles.sectionSubtitle}>
-          {selectedEngine === 'ml-based' 
-            ? "Crucial for ML recommendations (events, seasonal trends)." 
-            : "When are you planning to cycle?"}
-        </Text>
-        <View style={styles.optionsContainer}>
-          {monthOptions.map((option) => (
-            <TouchableOpacity
-              key={option.value}
-              style={[
-                styles.optionButton,
-                preferences.monthOfTravel === option.value && [
-                  styles.selectedOption, { borderColor: option.color },
-                ],
-              ]}
-              onPress={() => handleMonthSelect(option.value)}
-            >
-              <Text style={[styles.optionText, styles.monthOptionText, preferences.monthOfTravel === option.value && styles.selectedOptionText]}>
-                {option.value}
-              </Text>
-            </TouchableOpacity>
-          ))}
+        {/* Recommendation Engine Choice */}
+        <View style={[styles.section, { borderBottomColor: theme.border }]}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            Recommendation Engine
+          </Text>
+          <Text style={[styles.sectionSubtitle, { color: theme.textSecondary }]}>
+            Choose how you want to find routes:
+          </Text>
+          <SegmentedControl
+            values={['ML-Based (Smart)', 'Rule-Based (Classic)']}
+            selectedIndex={selectedEngine === 'ml-based' ? 0 : 1}
+            onChange={(event) => {
+              setSelectedEngine(event.nativeEvent.selectedSegmentIndex === 0 ? 'ml-based' : 'rule-based');
+            }}
+            tintColor={theme.primary}
+            fontStyle={{ color: theme.textSecondary }}
+            activeFontStyle={{ color: isDark ? theme.background : theme.text, fontWeight: 'bold' }}
+            style={styles.segmentedControlStyle}
+            backgroundColor={theme.surface}
+          />
+          <Text style={[styles.engineDescription, { color: theme.textTertiary }]}>
+            {selectedEngine === 'ml-based' 
+              ? "Uses advanced learning for personalized route suggestions."
+              : "Uses traditional rules, including real-time weather."
+            }
+          </Text>
         </View>
-      </View>
 
-      {/* Preferred Weather Section */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Preferred Weather</Text>
-        <Text style={styles.sectionSubtitle}>
-          {selectedEngine === 'rule-based' 
-            ? "Rule-based system will try to match this with real-time conditions." 
-            : "What weather conditions do you generally prefer?"}
-        </Text>
-        <View style={styles.weatherOptionsContainer}>
-          {weatherOptions.map((option) => (
-            <TouchableOpacity
-              key={option.value}
-              style={[
-                styles.weatherOption,
-                preferences.preferredWeather === option.value && [
-                  styles.selectedWeatherOption, { backgroundColor: `${option.color}33` },
-                ],
-              ]}
-              onPress={() => handleWeatherSelect(option.value)}
-            >
-              <Ionicons name={option.icon as any} size={28} color={preferences.preferredWeather === option.value ? option.color : "#BBBBBB"}/>
-              <Text style={[styles.weatherOptionText, preferences.preferredWeather === option.value && { color: option.color }]}>
-                {option.value}
-              </Text>
-            </TouchableOpacity>
-          ))}
+        {/* Preferred Terrain Section */}
+        <View style={[styles.section, { borderBottomColor: theme.border }]}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            Preferred Terrain
+          </Text>
+          <Text style={[styles.sectionSubtitle, { color: theme.textSecondary }]}>
+            What type of landscape do you enjoy?
+          </Text>
+          <View style={styles.optionsContainer}>
+            {terrainOptions.map((option) => (
+              <TouchableOpacity
+                key={option.value}
+                style={[
+                  styles.optionButton,
+                  { backgroundColor: theme.surface },
+                  preferences.terrain === option.value && [
+                    styles.selectedOption, 
+                    { 
+                      borderColor: getOptionColor(option),
+                      backgroundColor: isDark ? theme.surfaceVariant : `${getOptionColor(option)}15`
+                    },
+                  ],
+                ]}
+                onPress={() => handleTerrainSelect(option.value)}
+                activeOpacity={0.8}
+              >
+                {option.icon && (
+                  <View style={[
+                    styles.optionIcon, 
+                    { backgroundColor: getOptionColor(option) }
+                  ]}>
+                    <Ionicons name={option.icon as any} size={20} color="#FFFFFF" />
+                  </View>
+                )}
+                <Text style={[
+                  styles.optionText, 
+                  { color: theme.text },
+                  preferences.terrain === option.value && styles.selectedOptionText
+                ]}>
+                  {option.value}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
-      </View>
 
+        {/* Maximum Distance Section */}
+        <View style={[styles.section, { borderBottomColor: theme.border }]}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            Maximum Distance
+          </Text>
+          <Text style={[styles.sectionSubtitle, { color: theme.textSecondary }]}>
+            How far are you willing to cycle?
+          </Text>
+          <View style={styles.sliderContainer}>
+            <Slider
+              style={styles.slider}
+              minimumValue={5}
+              maximumValue={150}
+              step={5}
+              value={preferences.maxDistance}
+              onValueChange={(value: number) => 
+                setPreferences((prev) => ({ ...prev, maxDistance: value }))
+              }
+              minimumTrackTintColor={theme.primary}
+              maximumTrackTintColor={theme.border}
+              thumbTintColor={theme.primary}
+            />
+            <View style={styles.sliderLabels}>
+              <Text style={[styles.sliderMinLabel, { color: theme.textTertiary }]}>
+                5 km
+              </Text>
+              <Text style={[styles.sliderValueLabel, { color: theme.primary }]}>
+                {preferences.maxDistance} km
+              </Text>
+              <Text style={[styles.sliderMaxLabel, { color: theme.textTertiary }]}>
+                150 km
+              </Text>
+            </View>
+          </View>
+        </View>
 
-      <TouchableOpacity style={styles.searchButton} onPress={handleSearch} disabled={loading}>
-        {loading ? (
-          <ActivityIndicator color="#FFFFFF" size="small" />
-        ) : (
-          <>
-            <Ionicons name="search" size={20} color="#FFFFFF" style={styles.searchIcon} />
-            <Text style={styles.searchButtonText}>
+        {/* Month of Travel Section */}
+        <View style={[styles.section, { borderBottomColor: theme.border }]}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            Month of Travel
+          </Text>
+          <Text style={[styles.sectionSubtitle, { color: theme.textSecondary }]}>
+            {selectedEngine === 'ml-based' 
+              ? "Crucial for ML recommendations (events, seasonal trends)." 
+              : "When are you planning to cycle?"}
+          </Text>
+          <View style={styles.optionsContainer}>
+            {monthOptions.map((option) => (
+              <TouchableOpacity
+                key={option.value}
+                style={[
+                  styles.optionButton,
+                  { backgroundColor: theme.surface },
+                  preferences.monthOfTravel === option.value && [
+                    styles.selectedOption, 
+                    { 
+                      borderColor: getOptionColor(option),
+                      backgroundColor: isDark ? theme.surfaceVariant : `${getOptionColor(option)}15`
+                    },
+                  ],
+                ]}
+                onPress={() => handleMonthSelect(option.value)}
+                activeOpacity={0.8}
+              >
+                <Text style={[
+                  styles.optionText, 
+                  styles.monthOptionText,
+                  { color: theme.text },
+                  preferences.monthOfTravel === option.value && styles.selectedOptionText
+                ]}>
+                  {option.value}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Preferred Weather Section */}
+        <View style={[styles.section, { borderBottomColor: theme.border }]}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            Preferred Weather
+          </Text>
+          <Text style={[styles.sectionSubtitle, { color: theme.textSecondary }]}>
+            {selectedEngine === 'rule-based' 
+              ? "Rule-based system will try to match this with real-time conditions." 
+              : "What weather conditions do you generally prefer?"}
+          </Text>
+          <View style={styles.weatherOptionsContainer}>
+            {weatherOptions.map((option) => (
+              <TouchableOpacity
+                key={option.value}
+                style={[
+                  styles.weatherOption,
+                  { backgroundColor: theme.surface },
+                  preferences.preferredWeather === option.value && [
+                    styles.selectedWeatherOption, 
+                    { 
+                      backgroundColor: `${getOptionColor(option)}20`,
+                      borderColor: getOptionColor(option)
+                    },
+                  ],
+                ]}
+                onPress={() => handleWeatherSelect(option.value)}
+                activeOpacity={0.8}
+              >
+                <Ionicons 
+                  name={option.icon as any} 
+                  size={28} 
+                  color={preferences.preferredWeather === option.value 
+                    ? getOptionColor(option) 
+                    : theme.textTertiary
+                  }
+                />
+                <Text style={[
+                  styles.weatherOptionText,
+                  { color: theme.textSecondary },
+                  preferences.preferredWeather === option.value && 
+                  { color: getOptionColor(option) }
+                ]}>
+                  {option.value}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <TouchableOpacity 
+          style={[styles.searchButton, { backgroundColor: theme.primary }]} 
+          onPress={handleSearch} 
+          disabled={loading}
+          activeOpacity={0.9}
+        >
+          {loading ? (
+            <ActivityIndicator color="#FFFFFF" size="small" />
+          ) : (
+            <>
+              <Ionicons name="search" size={20} color="#FFFFFF" style={styles.searchIcon} />
+              <Text style={styles.searchButtonText}>
                 Find Routes ({selectedEngine === 'ml-based' ? 'Smart' : 'Classic'})
-            </Text>
-          </>
-        )}
-      </TouchableOpacity>
-      <View style={styles.spacer} />
-    </ScrollView>
+              </Text>
+            </>
+          )}
+        </TouchableOpacity>
+        <View style={styles.spacer} />
+      </ScrollView>
+    </>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme, isDark: boolean) => StyleSheet.create({
   scrollContentContainer: {
     paddingBottom: 30,
   },
   container: {
     flex: 1,
-    backgroundColor: "#121212",
   },
   header: {
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 10,
   },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  titleContainer: {
+    flex: 1,
+    paddingRight: 15,
+  },
   title: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#4CAF50",
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 15,
-    color: "#AAAAAA",
     lineHeight: 22,
+  },
+  themeToggle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 2,
+    shadowColor: theme.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   section: {
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 20,
     borderBottomWidth: 1,
-    borderBottomColor: "#1E1E1E",
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#FFFFFF",
     marginBottom: 6,
   },
   sectionSubtitle: {
     fontSize: 14,
-    color: "#AAAAAA",
     marginBottom: 18,
+    lineHeight: 20,
   },
   engineDescription: {
     fontSize: 12,
-    color: "#888888",
-    marginTop: 8,
+    marginTop: 12,
     textAlign: 'center',
+    fontStyle: 'italic',
   },
-  segmentedControl: { 
-    tintColor: "#4CAF50", 
-    style: { 
-        height: 36, 
-    },
-    fontStyle: { color: Platform.OS === 'android' ? '#FFFFFF' : '#FFFFFF' }, 
-    activeFontStyle: { color: Platform.OS === 'android' ? '#121212' : '#121212', fontWeight: 'bold' }, 
+  segmentedControlStyle: { 
+    height: 36,
   },
   optionsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
+    marginHorizontal: -4,
   },
   optionButton: {
     flexGrow: 1,
-    flexBasis: '47%',
-    backgroundColor: "#1E1E1E",
+    flexBasis: '46%',
     borderRadius: 12,
-    padding: 12,
+    padding: 14,
     marginBottom: 12,
-    marginRight: '2%',
+    marginHorizontal: 4,
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 2,
-    borderColor: "#1E1E1E",
+    borderColor: "transparent",
+    elevation: 1,
+    shadowColor: theme.shadow,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
   },
   selectedOption: {
-    backgroundColor: "#2a2a2a",
+    borderWidth: 2,
+    elevation: 3,
+    shadowOpacity: 0.15,
   },
   optionIcon: {
     width: 36,
@@ -376,11 +650,10 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     justifyContent: "center",
     alignItems: "center",
-    marginRight: 10,
+    marginRight: 12,
   },
   optionText: {
     fontSize: 14,
-    color: "#FFFFFF",
     flexShrink: 1,
   },
   monthOptionText: {
@@ -388,29 +661,29 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   selectedOptionText: {
-    fontWeight: "bold",
+    fontWeight: "600",
   },
-  sliderContainer: {},
+  sliderContainer: {
+    paddingHorizontal: 4,
+  },
   slider: {
     height: 40,
   },
   sliderLabels: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 5,
+    marginTop: 8,
+    paddingHorizontal: 4,
   },
   sliderMinLabel: {
     fontSize: 12,
-    color: "#AAAAAA",
   },
   sliderValueLabel: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "bold",
-    color: "#4CAF50",
   },
   sliderMaxLabel: {
     fontSize: 12,
-    color: "#AAAAAA",
   },
   weatherOptionsContainer: {
     flexDirection: "row",
@@ -418,33 +691,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   weatherOption: {
-    minWidth: 70,
+    minWidth: 80,
     alignItems: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    borderRadius: 12,
-    backgroundColor: "#1E1E1E",
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    borderRadius: 16,
     marginHorizontal: 4,
+    borderWidth: 2,
+    borderColor: "transparent",
+    elevation: 1,
+    shadowColor: theme.shadow,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
   },
   selectedWeatherOption: {
-    borderWidth: 1.5,
+    borderWidth: 2,
+    elevation: 3,
+    shadowOpacity: 0.15,
   },
   weatherOptionText: {
     fontSize: 12,
-    color: "#AAAAAA",
-    marginTop: 6,
+    marginTop: 8,
     fontWeight: '500',
   },
   searchButton: {
-    backgroundColor: "#4CAF50",
     marginHorizontal: 20,
     marginTop: 30,
-    paddingVertical: 16,
-    borderRadius: 30,
+    paddingVertical: 18,
+    borderRadius: 25,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    elevation: 3,
+    elevation: 4,
+    shadowColor: theme.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
   },
   searchIcon: {
     marginRight: 10,
