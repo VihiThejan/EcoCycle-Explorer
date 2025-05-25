@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { View, Modal, StyleSheet, Text, TouchableOpacity, SafeAreaView } from 'react-native';
+import { View, Modal, StyleSheet, Text, TouchableOpacity, SafeAreaView, ActivityIndicator } from 'react-native';
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
 import { Ionicons } from '@expo/vector-icons';
 import CustomBtn from './CustomButton';
@@ -9,6 +9,8 @@ import { getCurrentLocation, requestLocationPermission, showError } from './loca
 const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
   const [startLocation, setStartLocation] = useState(null);
   const [endLocation, setEndLocation] = useState(null);
+  const [isStartLoading, setIsStartLoading] = useState(false);
+  const [isEndLoading, setIsEndLoading] = useState(false);
   const startInputRef = useRef(null);
   const endInputRef = useRef(null);
 
@@ -40,6 +42,11 @@ const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
       return;
     }
     try {
+      if (isStart) {
+        setIsStartLoading(true);
+      } else {
+        setIsEndLoading(true);
+      }
       const location = await getCurrentLocation();
       console.log('Live location retrieved:', location);
       const coords = {
@@ -60,6 +67,12 @@ const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
     } catch (error) {
       console.error('Error getting live location:', error);
       showError('Failed to get current location');
+    } finally {
+      if (isStart) {
+        setIsStartLoading(false);
+      } else {
+        setIsEndLoading(false);
+      }
     }
   };
 
@@ -97,81 +110,105 @@ const LocationSearchModal = ({ visible, onClose, onSubmit }) => {
 
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Start Location</Text>
-            <GooglePlacesAutocomplete
-              ref={startInputRef}
-              placeholder="Search start location"
-              onPress={(data, details) => {
-                setStartLocation({
-                  latitude: details.geometry.location.lat,
-                  longitude: details.geometry.location.lng,
-                  description: data.description,
-                });
-              }}
-              fetchDetails={true}
-              query={{
-                key: GOOGLE_MAP_KEY,
-                language: 'en',
-                components: 'country:lk',
-              }}
-              textInputProps={{
-                onChangeText: (text) => {
-                  if (!text && startLocation) {
-                    setStartLocation(null);
-                  }
-                },
-              }}
-              styles={{
-                container: styles.autocompleteContainer,
-                textInput: styles.textInput,
-              }}
-              enablePoweredByContainer={false}
-            />
+            <View style={styles.inputWrapper}>
+              <GooglePlacesAutocomplete
+                ref={startInputRef}
+                placeholder="Search start location"
+                onPress={(data, details) => {
+                  setStartLocation({
+                    latitude: details.geometry.location.lat,
+                    longitude: details.geometry.location.lng,
+                    description: data.description,
+                  });
+                }}
+                fetchDetails={true}
+                query={{
+                  key: GOOGLE_MAP_KEY,
+                  language: 'en',
+                  components: 'country:lk',
+                }}
+                textInputProps={{
+                  onChangeText: (text) => {
+                    if (!text && startLocation) {
+                      setStartLocation(null);
+                    }
+                  },
+                }}
+                styles={{
+                  container: styles.autocompleteContainer,
+                  textInput: styles.textInput,
+                }}
+                enablePoweredByContainer={false}
+              />
+              {isStartLoading && (
+                <ActivityIndicator
+                  style={styles.loadingIndicator}
+                  size="small"
+                  color="#007AFF"
+                />
+              )}
+            </View>
             <TouchableOpacity
               style={styles.liveLocationButton}
               onPress={() => handleSelectLiveLocation(true)}
+              disabled={isStartLoading}
             >
-              <Ionicons name="locate" size={20} color="#007AFF" />
-              <Text style={styles.liveLocationText}>Use Current Location</Text>
+              <Ionicons name="locate" size={20} color={isStartLoading ? '#ccc' : '#007AFF'} />
+              <Text style={[styles.liveLocationText, { color: isStartLoading ? '#ccc' : '#007AFF' }]}>
+                Use Current Location
+              </Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.inputContainer}>
             <Text style={styles.label}>End Location</Text>
-            <GooglePlacesAutocomplete
-              ref={endInputRef}
-              placeholder="Search end location"
-              onPress={(data, details) => {
-                setEndLocation({
-                  latitude: details.geometry.location.lat,
-                  longitude: details.geometry.location.lng,
-                  description: data.description,
-                });
-              }}
-              fetchDetails={true}
-              query={{
-                key: GOOGLE_MAP_KEY,
-                language: 'en',
-                components: 'country:lk',
-              }}
-              textInputProps={{
-                onChangeText: (text) => {
-                  if (!text && endLocation) {
-                    setEndLocation(null);
-                  }
-                },
-              }}
-              styles={{
-                container: styles.autocompleteContainer,
-                textInput: styles.textInput,
-              }}
-              enablePoweredByContainer={false}
-            />
+            <View style={styles.inputWrapper}>
+              <GooglePlacesAutocomplete
+                ref={endInputRef}
+                placeholder="Search end location"
+                onPress={(data, details) => {
+                  setEndLocation({
+                    latitude: details.geometry.location.lat,
+                    longitude: details.geometry.location.lng,
+                    description: data.description,
+                  });
+                }}
+                fetchDetails={true}
+                query={{
+                  key: GOOGLE_MAP_KEY,
+                  language: 'en',
+                  components: 'country:lk',
+                }}
+                textInputProps={{
+                  onChangeText: (text) => {
+                    if (!text && endLocation) {
+                      setEndLocation(null);
+                    }
+                  },
+                }}
+                styles={{
+                  container: styles.autocompleteContainer,
+                  textInput: styles.textInput,
+                }}
+                enablePoweredByContainer={false}
+              />
+              {isEndLoading && (
+                <ActivityIndicator
+                  style={styles.loadingIndicator}
+                  size="small"
+                  color="#007AFF"
+                />
+              )}
+            </View>
             <TouchableOpacity
               style={styles.liveLocationButton}
               onPress={() => handleSelectLiveLocation(false)}
+              disabled={isEndLoading}
             >
-              <Ionicons name="locate" size={20} color="#007AFF" />
-              <Text style={styles.liveLocationText}>Use Current Location</Text>
+              <Ionicons name="locate" size={20} color={isEndLoading ? '#ccc' : '#007AFF'} />
+              <Text style={[styles.liveLocationText, { color: isEndLoading ? '#ccc' : '#007AFF' }]}>
+                Use Current Location
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -224,13 +261,23 @@ const styles = StyleSheet.create({
   autocompleteContainer: {
     flex: 0,
   },
+  inputWrapper: {
+    position: 'relative',
+  },
   textInput: {
     height: 40,
     borderColor: '#ccc',
     borderWidth: 1,
     borderRadius: 5,
     paddingHorizontal: 10,
+    paddingRight: 30, // Space for the loading indicator
     fontSize: 16,
+  },
+  loadingIndicator: {
+    position: 'absolute',
+    right: 10,
+    top: '50%',
+    transform: [{ translateY: -10 }],
   },
   liveLocationButton: {
     flexDirection: 'row',
@@ -246,7 +293,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
     borderRadius: 5,
     borderWidth: 0,
-    color: '#fff'
+    color: '#FFFFFF'
   },
 });
 
