@@ -176,33 +176,37 @@ const VoiceNavigation = () => {
     return R * c;
   };
 
-  const fetchLiveToStartRoute = async (liveCoords, startCoords) => {
-    try {
-      const origin = `${liveCoords.latitude},${liveCoords.longitude}`;
-      const destination = `${startCoords.latitude},${startCoords.longitude}`;
-      const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=driving&key=${GOOGLE_MAP_KEY}`;
+const fetchLiveToStartRoute = async (liveCoords, startCoords) => {
+  try {
+    const origin = `${liveCoords.latitude},${liveCoords.longitude}`;
+    const destination = `${startCoords.latitude},${startCoords.longitude}`;
+    const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=driving&avoid=highways&key=${GOOGLE_MAP_KEY}`;
 
-      console.log('Fetching live-to-start route:', url);
-      const response = await axios.get(url, { timeout: 30000 });
+    console.log('Fetching live-to-start two-wheeler route:', url);
+    const response = await axios.get(url, { timeout: 30000 });
 
-      const data = response.data;
-      if (data.status !== 'OK' || !data.routes || data.routes.length === 0) {
+    const data = response.data;
+    if (data.status !== 'OK' || !data.routes || data.routes.length === 0) {
+      if (data.status === 'NOT_FOUND' || data.status === 'ZERO_RESULTS') {
+        showError('Two-wheeler routes are not available for this area in Sri Lanka');
+      } else {
         throw new Error(`Directions API error: ${data.status}`);
       }
-
-      const encodedPolyline = data.routes[0].overview_polyline.points;
-      const decodedCoords = polyline.decode(encodedPolyline);
-      return decodedCoords.map(point => ({
-        latitude: point[0],
-        longitude: point[1],
-      }));
-    } catch (error) {
-      console.error('Error fetching live-to-start route:', error.message);
-      showError('Failed to fetch route to starting point');
       return [];
     }
-  };
 
+    const encodedPolyline = data.routes[0].overview_polyline.points;
+    const decodedCoords = polyline.decode(encodedPolyline);
+    return decodedCoords.map(point => ({
+      latitude: point[0],
+      longitude: point[1],
+    }));
+  } catch (error) {
+    console.error('Error fetching live-to-start two-wheeler route:', error.message);
+    showError('Failed to fetch two-wheeler route to starting point');
+    return [];
+  }
+};
   const fetchAllSubRoutes = async (locations, routeCoords) => {
     const newSubRoutes = {};
     for (const location of locations) {
