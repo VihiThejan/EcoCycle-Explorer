@@ -347,6 +347,8 @@ const RouteDetailsScreen = () => {
     }
   };
 
+  console.log("routes1111", route)
+
   const openInMaps = () => {
     if (route && route.mainCitiesCovered) {
       router.push({

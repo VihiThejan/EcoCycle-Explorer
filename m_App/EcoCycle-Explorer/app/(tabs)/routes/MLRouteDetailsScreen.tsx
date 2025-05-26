@@ -194,6 +194,8 @@ const MLRouteDetailsScreenContent = () => {
     }
   }, [params.routeData]);
 
+  console.log("MLroutes11111", mlRoute);
+
   const [favorite, setFavorite] = useState<boolean>(false);
   const [geminiAdvice, setGeminiAdvice] = useState<GeminiAdvice | null>(null);
   const [routeAnalysis, setRouteAnalysis] = useState<RouteAnalysis | null>(null);
@@ -435,18 +437,17 @@ const generateRouteAnalysis = (
   };
 
   const openInMaps = () => {
-    if (mlRoute) {
-      const districts = mlRoute["Districts cover"].split(",").map(d => d.trim());
-      const startLocation = districts[0];
-      const endLocation = districts[districts.length - 1];
-      
-      const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${startLocation}, Sri Lanka&destination=${endLocation}, Sri Lanka&travelmode=bicycling`;
-
-      Linking.openURL(mapUrl).catch(() => {
-        Alert.alert("Error", "Could not open maps application");
-      });
-    }
-  };
+  if (mlRoute && mlRoute["Districts cover"]) {
+    router.push({
+      pathname: '/VoiceNavigation',
+      params: {
+        routeData: JSON.stringify(mlRoute),
+      },
+    });
+  } else {
+    Alert.alert("Error", "Route information not available");
+  }
+};
 
   const handleBackPress = () => {
     router.back();

@@ -258,13 +258,39 @@ const VoiceNavigation = () => {
     setSubRoutes(newSubRoutes);
   };
 
+  console.log(params.routeData);
+
   useEffect(() => {
     if (params.routeData) {
       const fetchRouteCoordinates = async () => {
         try {
           const route = JSON.parse(params.routeData);
-          if (route.mainCitiesCovered) {
-            const cities = route.mainCitiesCovered.split(',').map(city => city.trim());
+          if (route['Route Name']) {
+            // const cities = route.mainCitiesCovered.split(',').map(city => city.trim());
+            const cities = route['Route Name'].split(' to ').map(city => city.trim());
+            const startCity = cities[0];
+            const endCity = cities[cities.length - 1];
+
+            const startCoords = await geocodeLocation(startCity);
+            const endCoords = await geocodeLocation(endCity);
+
+            if (startCoords && endCoords) {
+              setState(prevState => ({
+                ...prevState,
+                curLoc: startCoords,
+                destinationCodes: endCoords,
+                routeStart: startCoords,
+              }));
+              setDestination(endCoords);
+              fetchWeatherData(startCoords.latitude, startCoords.longitude);
+              await refreshLocations(startCoords, endCoords);
+              mapRef.current?.fitToCoordinates([startCoords, endCoords], {
+                edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
+                animated: true,
+              });
+            }
+          } else if (route.routeName) {
+            const cities = route.routeName.split(' to ').map(city => city.trim());
             const startCity = cities[0];
             const endCity = cities[cities.length - 1];
 
