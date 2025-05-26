@@ -11,8 +11,7 @@ const usersSchema = new mongoose.Schema(
     password: { type: String, require: true },
     profile_pic: { type: String, default: null },
     cover_pic : {  type: String, default: null },
-    bio : { type: String },
-    lastOnline : { type: mongoose.Schema.Types.Date, default: null },
+    bio : { type: String ,default: null },
     roleId: { type: Number, default: 1 },
     isVerifiedUser: { type: Boolean, default: false },
     twoFactorAuthSecret: { type: String, default: null },
@@ -24,9 +23,9 @@ const usersSchema = new mongoose.Schema(
       required: true,
       default: 'local'
     },
-    nationality: { type: String, default: null }, // For foreigners
-    passportNumber: { type: String, default: null }, // For foreigners
-    nicNumber: { type: String, default: null }, // For locals
+    nationality: { type: String, default: null }, 
+    passportNumber: { type: String, default: null }, 
+    nicNumber: { type: String, default: null }, 
   },
   {
     timestamps: true,

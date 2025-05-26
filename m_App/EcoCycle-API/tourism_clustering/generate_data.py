@@ -55,7 +55,7 @@ def main(start_lat, start_lon, end_lat, end_lon, db_data_json):
     generated_files = []
     
     # Step 1: Fetch Tourist Attractions Using Google Places API
-    API_KEY = "AIzaSyAOeL-fUON761cUmmht44wZNFARhVozfe0"  # Replace with your Google API key
+    API_KEY = "AIzaSyCwXu_hZC6f6M1tuez0hWwxR0lpFg8rqxg"  # Replace with your Google API key
     BASE_URL = "https://maps.googleapis.com/maps/api/place/nearbysearch/json"
     
     locations = [

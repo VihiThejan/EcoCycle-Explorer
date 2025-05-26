@@ -118,22 +118,18 @@ mongoose
   .connect(process.env.MONGODB_URI, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
+    serverSelectionTimeoutMS: 5000,
+    autoIndex: false,
+    maxPoolSize: 10,
+    socketTimeoutMS: 10000,  
   })
   .then(() => {
-    console.log('Connected to database successfully 💰');
-    
-    // 🔥 CRITICAL FIX: Listen on all interfaces (0.0.0.0), not just localhost
-    app.listen(PORT, '0.0.0.0', () => {
-      console.log(`🚀 Server listening on http://0.0.0.0:${PORT}`);
-      console.log(`📱 Mobile access: http://178.128.27.126:${PORT}`);
-      console.log(`🌐 Local access: http://localhost:${PORT}`);
-      console.log(`📊 Health check: http://178.128.27.126:${PORT}/api/alive`);
-    });
+    console.log('Connected to database successfully 💰'), 
+    app.listen(PORT, () => console.log(`Server listening on ${PORT}`));
   })
   .catch(err => {
     console.log(`connection error 💩: ${err}`);
   });
-
 // Routers
 app.use('/api', routes);
 
