@@ -12,7 +12,7 @@ import { initializeApp } from 'firebase/app';
 import { getDatabase, ref, set, onValue, push, off } from 'firebase/database';
 import { db } from '@/helpers/firebase';
 import axios from 'axios';
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL, API_ENDPOINTS } from '../../config/api';
 
 // Type definitions
@@ -41,11 +41,19 @@ interface LastResult {
 }
 
 interface User {
-  id: string;
+  _id: string;
+  firstName: string;
+  lastName: string;
+  mobile: string;
   email: string;
-  name: string;
+  profile_pic: string;
+  cover_pic: string | null;
+  bio: string | null;
+  roleId: number;
+  userType: string;
+  nationality: string;
+  createdAt: string;
 }
-
 
 const ESP32Controller = () => {
   const [devices, setDevices] = useState<Device[]>([]);
@@ -54,19 +62,18 @@ const ESP32Controller = () => {
   const [lastResult, setLastResult] = useState<LastResult | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
-  const [loading, setLoading] = useState(true); // Start with loading true
+  const [loading, setLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userData, setUserData] = useState<User | null>(null);
-  
-  // User info - in real app, get from authentication/user context
-  const currentUser: User = {
-    id: 'U000015',
-    email: 'janithk2001@gmail.com',
-    name: 'John Doe'
-  };
 
   useEffect(() => {
-    loadAvailableDevices();
+    fetchUserData();
+  }, []);
+
+  useEffect(() => {
+    if (userData) {
+      loadAvailableDevices();
+    }
     return () => {
       // Cleanup listeners when component unmounts
       if (selectedDevice) {
@@ -76,18 +83,18 @@ const ESP32Controller = () => {
         off(resultRef);
       }
     };
-  }, []);
+  }, [userData]);
 
   useEffect(() => {
-    if (selectedDevice) {
+    if (selectedDevice && userData) {
       listenToDeviceStatus();
       loadUserMeasurements();
     }
-  }, [selectedDevice]);
+  }, [selectedDevice, userData]);
 
-
-  const fetchUserData = async (token: string) => {
+  const fetchUserData = async () => {
     try {
+      const token = await AsyncStorage.getItem('token');
       setLoading(true);
       const response = await axios.get(`${API_BASE_URL}${API_ENDPOINTS.PROFILE}`, {
         headers: {
@@ -97,11 +104,11 @@ const ESP32Controller = () => {
 
       if (response.data) {
         setUserData(response.data);
+        setIsLoggedIn(true);
       }
     } catch (error) {
       console.error('Error fetching user data:', error);
-      
-  
+      Alert.alert('Error', 'Failed to fetch user data. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -150,11 +157,11 @@ const ESP32Controller = () => {
         setIsLoading(false);
         
         // Show result alert
-        Alert.alert(
-          'Measurement Complete!',
-          `Your heart rate is ${result.bpm} BPM`,
-          [{ text: 'OK', onPress: () => loadUserMeasurements() }]
-        );
+        // Alert.alert(
+        //   'Measurement Complete!',
+        //   `Your heart rate is ${result.bpm} BPM`,
+        //   [{ text: 'OK', onPress: () => loadUserMeasurements() }]
+        // );
       }
     });
   };
@@ -162,6 +169,11 @@ const ESP32Controller = () => {
   const startMeasurement = async () => {
     if (!selectedDevice) {
       Alert.alert('Error', 'Please select a device first');
+      return;
+    }
+
+    if (!userData) {
+      Alert.alert('Error', 'User data not loaded. Please try again.');
       return;
     }
 
@@ -174,12 +186,12 @@ const ESP32Controller = () => {
       setIsLoading(true);
       setLastResult(null);
 
-      // Send command to ESP32
+      // Send command to ESP32 using actual user data
       const controlRef = ref(db, `devices/${selectedDevice}/control`);
       await set(controlRef, {
         command: 'start_measurement',
-        userId: currentUser.id,
-        userEmail: currentUser.email,
+        userId: userData._id,
+        userEmail: userData.email,
         requestTime: Date.now()
       });
 
@@ -209,7 +221,9 @@ const ESP32Controller = () => {
   };
 
   const loadUserMeasurements = () => {
-    const userMeasurementsRef = ref(db, `users/${currentUser.id}/heartRateReadings`);
+    if (!userData) return;
+
+    const userMeasurementsRef = ref(db, `users/${userData._id}/heartRateReadings`);
     onValue(userMeasurementsRef, (snapshot) => {
       const data = snapshot.val();
       if (data) {
@@ -242,15 +256,41 @@ const ESP32Controller = () => {
     return isNaN(date.getTime()) ? 'Invalid Date' : date.toLocaleString();
   };
 
+  // Show loading state while fetching user data
+  if (loading) {
+    return (
+      <View style={[styles.container, styles.centered]}>
+        <ActivityIndicator size="large" color="#4CAF50" />
+        <Text style={styles.loadingText}>Loading user data...</Text>
+      </View>
+    );
+  }
+
+  // Show error state if user data couldn't be loaded
+  if (!userData) {
+    return (
+      <View style={[styles.container, styles.centered]}>
+        <Text style={styles.errorText}>Failed to load user data</Text>
+        <TouchableOpacity style={styles.retryButton} onPress={fetchUserData}>
+          <Text style={styles.buttonText}>Retry</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Heart Rate Monitor</Text>
       
       {/* User Info */}
       <View style={styles.userCard}>
-        <Text style={styles.userName}>{currentUser.name}</Text>
-        <Text style={styles.userEmail}>{currentUser.email}</Text>
-        <Text style={styles.userId}>ID: {currentUser.id}</Text>
+        <Text style={styles.userName}>
+          {userData.firstName} {userData.lastName}
+        </Text>
+        <Text style={styles.userEmail}>{userData.email}</Text>
+        <Text style={styles.userId}>ID: {userData._id}</Text>
+        <Text style={styles.userMobile}>Mobile: {userData.mobile}</Text>
+        <Text style={styles.userNationality}>Nationality: {userData.nationality}</Text>
       </View>
 
       {/* Device Selection */}
@@ -303,15 +343,12 @@ const ESP32Controller = () => {
             <Text style={styles.buttonText}>Start Measurement</Text>
           )}
         </TouchableOpacity>
-
-        {isLoading && (
-          <TouchableOpacity
+        <TouchableOpacity
             style={styles.stopButton}
             onPress={stopMeasurement}
           >
             <Text style={styles.buttonText}>Stop Measurement</Text>
           </TouchableOpacity>
-        )}
       </View>
 
       {/* Last Result */}
@@ -352,6 +389,27 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
     padding: 16,
   },
+  centered: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 10,
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#F44336',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  retryButton: {
+    backgroundColor: '#4CAF50',
+    padding: 12,
+    borderRadius: 8,
+    paddingHorizontal: 24,
+  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
@@ -379,6 +437,16 @@ const styles = StyleSheet.create({
   userId: {
     fontSize: 12,
     color: '#999',
+    marginTop: 4,
+  },
+  userMobile: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 4,
+  },
+  userNationality: {
+    fontSize: 12,
+    color: '#666',
     marginTop: 4,
   },
   section: {
