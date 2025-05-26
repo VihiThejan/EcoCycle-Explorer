@@ -10,12 +10,13 @@ import {
   Typography,
   createTheme,
   ThemeProvider,
+  Alert,
 } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import { useNavigate } from "react-router-dom";
 import { signIn } from "../api/auth";
 import { useAuth } from "../context/AuthContext";
-import { saveToken } from "../utils/storage"; // Import saveToken
+import { saveToken } from "../utils/storage";
 import backImage from "../assets/images/logo.jpeg";
 
 const theme = createTheme({
@@ -30,6 +31,7 @@ const SignIn = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -41,15 +43,19 @@ const SignIn = () => {
       return;
     }
 
+    setLoading(true);
+    setError("");
+
     try {
       const data = await signIn(email, password);
       saveToken(data.token);
-      setError("");
-      login();
+      login(data.user, data.token);
       navigate("/dashboard");
     } catch (err) {
-      const errorMessage = err.response?.data?.message || "Invalid credentials";
+      const errorMessage = err.message || "Invalid credentials";
       setError(errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -85,8 +91,12 @@ const SignIn = () => {
               <LockOutlinedIcon />
             </Avatar>
             <Typography component="h1" variant="h5">
-              Sign In
+              Admin Sign In
             </Typography>
+            <Typography variant="body2" color="textSecondary" sx={{ mt: 1, textAlign: "center" }}>
+              Sign in to access the EcoCycle Explorer admin panel
+            </Typography>
+            
             <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1, width: "100%" }}>
               <TextField
                 margin="normal"
@@ -99,6 +109,7 @@ const SignIn = () => {
                 autoFocus
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
                 aria-label="email"
               />
               <TextField
@@ -112,21 +123,25 @@ const SignIn = () => {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
                 aria-label="password"
               />
+              
               {error && (
-                <Typography color="error" variant="body2" sx={{ mt: 1 }}>
+                <Alert severity="error" sx={{ mt: 2 }}>
                   {error}
-                </Typography>
+                </Alert>
               )}
+
               <Button
                 type="submit"
                 fullWidth
                 variant="contained"
                 sx={{ mt: 3, mb: 2 }}
+                disabled={loading}
                 aria-label="sign-in"
               >
-                Sign In
+                {loading ? "Signing In..." : "Sign In"}
               </Button>
             </Box>
           </Box>
