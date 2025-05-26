@@ -1,6 +1,6 @@
 export const NetworkTest = {
   // Test basic connectivity to your laptop
-  async testBasicConnectivity(ip: string = '192.168.142.1'): Promise<boolean> {
+  async testBasicConnectivity(ip: string = '178.128.27.126'): Promise<boolean> {
     try {
       console.log(`🔍 Testing basic connectivity to ${ip}...`);
       
@@ -19,7 +19,7 @@ export const NetworkTest = {
   },
 
   // Test if the specific endpoint is accessible
-  async testAuthEndpoint(ip: string = '192.168.142.1'): Promise<boolean> {
+  async testAuthEndpoint(ip: string = '178.128.27.126'): Promise<boolean> {
     try {
       console.log(`🔍 Testing auth endpoint...`);
       

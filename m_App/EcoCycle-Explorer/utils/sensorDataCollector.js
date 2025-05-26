@@ -309,39 +309,51 @@ predictRoadCondition(sensorReading) {
   
   // Get nearby road conditions from server
   async getNearbyRoadConditions(latitude, longitude, radius = 100) {
-    try {
-      const response = await fetch(
-        `${this.apiBaseUrl}/road-segments/nearby-points?latitude=${latitude}&longitude=${longitude}&radius=${radius}`
-      );
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch nearby road conditions');
-      }
-      
-      const data = await response.json();
-      
-      // Process the response data
-      const warningInfo = {
-        points: data.points || [],
-        totalPoints: data.totalPoints || 0,
-        dominantCondition: data.dominantCondition || 'Unknown',
-        severityPercentages: data.severityPercentages || { low: 0, medium: 0, high: 0 },
-        warningLevel: data.warningLevel || 'none',
-        warning: data.warning || null
-      };
-      
-      return warningInfo;
-    } catch (error) {
-      console.error('Error getting nearby road conditions:', error);
-      return {
-        points: [],
-        totalPoints: 0,
-        dominantCondition: 'Unknown',
-        severityPercentages: { low: 0, medium: 0, high: 0 },
-        warningLevel: 'none',
-        warning: null
-      };
-    }
+    console.log('getNearbyRoadConditions called - temporarily disabled');
+    // Return safe default response
+    return {
+      points: [],
+      totalPoints: 0,
+      dominantCondition: 'Unknown',
+      severityPercentages: { low: 0, medium: 0, high: 0 },
+      warningLevel: 'none',
+      warning: null
+    };
+
+    // COMMENTED OUT: Original API call
+    // try {
+    //   const response = await fetch(
+    //     `${this.apiBaseUrl}/road-segments/nearby-points?latitude=${latitude}&longitude=${longitude}&radius=${radius}`
+    //   );
+    
+    //   if (!response.ok) {
+    //     throw new Error('Failed to fetch nearby road conditions');
+    //   }
+    
+    //   const data = await response.json();
+    
+    //   // Process the response data
+    //   const warningInfo = {
+    //     points: data.points || [],
+    //     totalPoints: data.totalPoints || 0,
+    //     dominantCondition: data.dominantCondition || 'Unknown',
+    //     severityPercentages: data.severityPercentages || { low: 0, medium: 0, high: 0 },
+    //     warningLevel: data.warningLevel || 'none',
+    //     warning: data.warning || null
+    //   };
+    
+    //   return warningInfo;
+    // } catch (error) {
+    //   console.error('Error getting nearby road conditions:', error);
+    //   return {
+    //     points: [],
+    //     totalPoints: 0,
+    //     dominantCondition: 'Unknown',
+    //     severityPercentages: { low: 0, medium: 0, high: 0 },
+    //     warningLevel: 'none',
+    //     warning: null
+    //   };
+    // }
   }
   
   // Check if a route is dangerous

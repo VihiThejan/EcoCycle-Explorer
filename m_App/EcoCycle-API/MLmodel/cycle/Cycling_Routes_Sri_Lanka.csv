@@ -1,0 +1,356 @@
+Route Name,Terrain Type,Main Cities Covered,Total Distance (km),Route Description,Districts cover
+Galle Fort to Unawatuna Beach,"Coastal, Flat","Galle, Unawatuna",5,"A short, scenic ride from the historic Galle Fort to the picturesque Unawatuna Beach, ideal for beginners.",Galle
+Ella to Haputale,Mountainous,"Ella, Haputale",32,"A challenging route through lush tea plantations and misty hills, offering breathtaking views.",Badulla
+Colombo to Negombo,"Coastal, Flat","Colombo, Negombo",38,A leisurely coastal ride connecting the bustling capital with the serene fishing town of Negombo.,"Colombo, Gampaha"
+Kandy to Knuckles Mountain Range,Mountainous,"Kandy, Knuckles Range",40,"An adventurous ride from the cultural capital to the rugged terrains of the Knuckles Range, suitable for experienced cyclists.","Kandy, Matale"
+Nuwara Eliya to Horton Plains,Mountainous,"Nuwara Eliya, Horton Plains",32,A high-altitude ride through tea country to the serene landscapes of Horton Plains National Park.,Nuwara Eliya
+Bentota to Hikkaduwa,"Coastal, Flat","Bentota, Hikkaduwa",22,"A relaxed coastal route passing palm-fringed beaches and vibrant towns, perfect for leisurely rides.",Galle
+Anuradhapura to Mihintale,"Flat, Cultural","Anuradhapura, Mihintale",13,"A historic ride from the ancient city to the sacred mountain of Mihintale, rich in cultural heritage.",Anuradhapura
+Sigiriya to Dambulla,"Flat, Cultural","Sigiriya, Dambulla",17,A scenic route connecting two UNESCO World Heritage sites through lush greenery and rural landscapes.,Matale
+Trincomalee to Nilaveli,"Coastal, Flat","Trincomalee, Nilaveli",16,"A coastal ride offering pristine beaches and clear waters, ideal for a relaxed cycling experience.",Trincomalee
+Matale to Riverston,Mountainous,"Matale, Riverston",35,A challenging climb through lush forests and tea plantations to the breathtaking views of Riverston Peak.,Matale
+Colombo to Galle,"Coastal, Urban","Colombo, Galle",120,"A long-distance ride along the southwestern coast, combining urban and coastal scenery.","Colombo, Kalutara, Galle"
+Kandy to Nuwara Eliya,Mountainous,"Kandy, Nuwara Eliya",75,"A scenic uphill journey through tea plantations and cool climates, offering panoramic views.","Kandy, Nuwara Eliya"
+Negombo to Chilaw,"Coastal, Flat","Negombo, Chilaw",40,"A gentle ride along the western coastline, passing through fishing villages and coconut plantations.","Gampaha, Puttalam"
+Batticaloa to Passikudah,"Coastal, Flat","Batticaloa, Passikudah",35,"Explore the eastern coast's lagoons and beaches, with opportunities to experience local Tamil culture.",Batticaloa
+Ratnapura to Sinharaja Forest,"Mountainous, Forest","Ratnapura, Sinharaja",50,"A ride into the biodiversity hotspot of Sinharaja Forest Reserve, ideal for nature enthusiasts.",Ratnapura
+Puttalam to Kalpitiya,"Coastal, Flat","Puttalam, Kalpitiya",45,"Cycle along the northwestern coast to the Kalpitiya Peninsula, known for its lagoons and kite surfing spots.",Puttalam
+Hambantota to Yala,Flat,"Hambantota, Yala",60,"A journey through the southern plains towards Yala National Park, with chances to spot wildlife.",Hambantota
+Jaffna to Point Pedro,Flat,"Jaffna, Point Pedro",30,"Explore the northernmost point of Sri Lanka, experiencing Tamil culture and arid landscapes.",Jaffna
+Ella to Badulla,Mountainous,"Ella, Badulla",20,"A downhill ride through lush greenery and waterfalls, offering a mix of adventure and relaxation.",Badulla
+Polonnaruwa to Minneriya,"Flat, Cultural","Polonnaruwa, Minneriya",25,"Cycle through ancient ruins and head towards Minneriya National Park, famous for its elephant gatherings.",Polonnaruwa
+Galle to Matara,"Coastal, Flat","Galle, Matara",45,"A coastal ride along the southern tip, passing through beaches and colonial towns.","Galle, Matara"
+Kataragama to Tissamaharama,"Flat, Cultural","Kataragama, Tissamaharama",20,A spiritual route connecting two significant pilgrimage sites in the south.,"Monaragala, Hambantota"
+Kurunegala to Dambulla,Mixed ,"Kurunegala, Dambulla",55,"Traverse through central Sri Lanka, experiencing both flatlands and rolling hills.","Kurunegala, Matale"
+Anuradhapura to Wilpattu,Flat,"Anuradhapura, Wilpattu",30,"Cycle through forested landscapes towards the renowned Wilpattu National Park, a haven for wildlife.",Anuradhapura
+Mirissa to Tangalle,"Coastal, Flat","Mirissa, Tangalle",52,Explore pristine beaches and coastal lagoons in this tranquil southern cycling route.,"Matara, Hambantota"
+Nuwara Eliya to Bandarawela,Mountainous,"Nuwara Eliya, Bandarawela",45,A scenic ride with a mix of ascents and descents through picturesque hill stations.,"Nuwara Eliya, Badulla"
+Hikkaduwa to Bentota,"Coastal, Flat","Hikkaduwa, Bentota",30,"Cycle along the southern beaches, known for their coral reefs and lively atmosphere.",Galle
+Vavuniya to Mannar,Flat,"Vavuniya, Mannar",80,"A ride through arid landscapes to the historic town of Mannar, known for its cultural diversity.","Vavuniya, Mannar"
+Colombo to Kandy,Mixed ,"Colombo, Kandy",115,"A challenging long-distance route combining urban areas and hill climbs, ending at the cultural capital of Kandy.","Colombo, Kegalle, Kandy"
+Arugam Bay to Pottuvil,"Coastal, Flat","Arugam Bay, Pottuvil",20,"A relaxed ride through the southeastern coast, ideal for beach lovers and casual cyclists.",Ampara
+Colombo City Loop,"Urban, Flat","Colombo Fort, Pettah, Galle Face",15,Explore Colombo's colonial architecture and modern landmarks on this urban circuit,Colombo
+Adams Peak Pilgrimage Route,Mountainous,"Dalhousie, Adams Peak",8,"Challenging climb to Sri Pada, best attempted during pilgrimage season",Ratnapura
+Wilpattu Wildlife Trail,Flat,"Nochchiyagama, Wilpattu",25,Cycle through buffer zones of Wilpattu with wildlife spotting opportunities,Puttalam
+Tea Country Circuit,Mountainous,"Hatton, Dickoya, Bogawantalawa",60,Panoramic ride through Sri Lanka's famous tea-growing regions,Nuwara Eliya
+Southern Lagoon Explorer,"Coastal, Flat","Weligama, Koggala",30,Ride past stilt fishermen and tranquil lagoons of the south coast,Matara
+Ancient Kingdoms Route,"Flat, Cultural","Polonnaruwa, Medirigiriya",40,Connects ancient capitals and lesser-known archaeological sites,Polonnaruwa
+Jaffna Peninsula Tour,"Flat, Cultural","Jaffna, Nallur, Keerimalai",45,Explore Tamil heritage sites and unique peninsula landscapes,Jaffna
+Knuckles Foothills Trail,Mountainous,"Matale, Rattota",35,Challenging ride through villages at the base of Knuckles Range,Matale
+East Coast Sunrise Route,"Coastal, Flat","Kalkudah, Batticaloa",28,Morning ride along pristine eastern beaches,Batticaloa
+Sinharaja Rainforest Ride,Mountainous ,"Deniyaya, Sinharaja",18,Entry-level rainforest trail with rich biodiversity,Matara
+Kandy Lake Loop,Urban,Kandy City Center,10,Scenic loop around Kandy Lake with temple views,Kandy
+Negombo Lagoon Circuit,"Coastal, Flat","Negombo, Katunayake",25,Ride through fishing villages and lagoon ecosystems,Gampaha
+Uva Highlands Challenge,Mountainous,"Welimada, Bandarawela",55,Demanding ride through Uva Province's highlands,Badulla
+Dutch Canal Trail,Flat,"Colombo, Negombo",42,Follows historic Dutch canal network with colonial remnants,"Colombo, Gampaha"
+Puttalam Salt Pans Ride,Flat,"Puttalam, Mundalama",30,Unique landscape cycling through salt production areas,Puttalam
+Mannar Island Explorer,"Flat, Coastal","Mannar, Talaimannar",40,Ride to Sri Lanka's northwestern tip with ocean views,Mannar
+Central Highlands Epic,Mountainous,"Kandy, Hatton, Nuwara Eliya",120,Multi-day highland challenge through tea country,"Kandy, Nuwara Eliya"
+Galle Dutch Heritage Ride,"Urban, Flat","Galle, Ambalangoda",35,Coastal ride focusing on Dutch colonial heritage,Galle
+Yala Border Trail,Flat,"Tissamaharama, Yala",28,Wildlife-rich route along Yala National Park borders,Hambantota
+Northern Islands Route,"Flat, Coastal","Jaffna, Kayts, Karainagar",50,Island-hopping ride through Jaffna's archipelago,Jaffna
+Hill Country Tea Trail,Mountainous,"Haputale, Lipton's Seat",25,Ride through iconic tea plantations to Lipton's viewpoint,Badulla
+Southernmost Point Ride,"Coastal, Flat","Dondra, Matara",15,Ride to Sri Lanka's southernmost tip,Matara
+Ancient Ports Circuit,Coastal,"Galle, Matara, Hambantota",80,Connects historic southern port cities,"Galle, Matara, Hambantota"
+Central Cultural Triangle,"Mixed, Cultural","Dambulla, Sigiriya, Habarana",60,Connects key sites of Sri Lanka's Cultural Triangle,"Matale, Anuradhapura"
+Eastern Lagoon Tour,"Coastal, Flat","Batticaloa, Kalkudah",40,Ride through eastern lagoons and fishing villages,Batticaloa
+Rubber Plantation Route,Mountainous,"Kegalle, Mawanella",30,Ride through central rubber plantations,Kegalle
+Northern Dry Zone Ride,Flat,"Vavuniya, Anuradhapura",70,Challenging dry zone ride with ancient reservoirs,"Vavuniya, Anuradhapura"
+Southwest Monsoon Trail,Coastal,"Beruwala, Aluthgama",20,Experience southwest monsoon winds on this coastal ride,Kalutara
+Hill Station Hop,Mountainous,"Nuwara Eliya, Hakgala",18,Short ride between famous hill stations,Nuwara Eliya
+Riverston Night Ride,Mountainous,"Matale, Riverston",15,Unique nighttime cycling experience in cool highlands,Matale
+Kalpitiya Lagoon Loop,"Coastal, Flat","Kalpitiya, Alankuda",28,Scenic ride around Kalpitiya's tranquil lagoons and sandbanks,Puttalam
+Pasikudah Bay Circuit,"Coastal, Flat","Pasikudah, Kalkudah",18,Loop around Sri Lanka's flattest beaches with calm waters,Batticaloa
+Negombo Fish Market Ride,"Urban, Flat","Negombo Town, Beach",12,Early morning ride through bustling fish markets to beach,Gampaha
+Beruwala to Bentota,"Coastal, Flat","Beruwala, Bentota",25,Coastal ride past golden beaches and resort areas,Kalutara
+Trinco Harbor Loop,"Coastal, Urban","Trincomalee, Fort Frederick",15,Explore one of world's best natural harbors,Trincomalee
+Moon Plains Adventure,Mountainous,"Nuwara Eliya, Moon Plains",22,High-altitude ride through lunar-like landscapes,Nuwara Eliya
+Horton Plains Descent,Mountainous,"Ohiya, Pattipola",18,Thrilling downhill from Horton Plains plateau,Nuwara Eliya
+Bambarakanda Falls Trail,"Mountainous, Forest","Haputale, Bambarakanda",30,Ride to Sri Lanka's tallest waterfall,Badulla
+Pedro Tea Estate Climb,Mountainous,"Nuwara Eliya, Pedro Estate",15,Challenging climb through historic tea plantations,Nuwara Eliya
+Namunukula Viewpoint Ride,Mountainous,"Badulla, Namunukula",25,Panoramic views of eastern province from summit,Badulla
+Anuradhapura Sacred Loop,"Flat, Cultural",Anuradhapura (Ancient Sites),20,Cycle around UNESCO-listed ancient city ruins,Anuradhapura
+Dutch Fort Circuit,Urban,"Galle Fort, Matara Fort",40,Connects Dutch colonial forts on south coast,"Galle, Matara"
+Kataragama Pilgrim Path,Flat,"Tissamaharama, Kataragama",25,Follows ancient pilgrimage route through jungle,Hambantota
+Polonnaruwa Tank Trail,Flat,"Polonnaruwa, Parakrama Samudra",30,Ride along ancient irrigation reservoirs,Polonnaruwa
+Jaffna Dutch Heritage,Flat,"Jaffna Fort, Nallur",18,Explore Dutch colonial remnants in northern capital,Jaffna
+Bundala Birding Trail,Flat,"Hambantota, Bundala",35,Prime birdwatching route through Ramsar wetland,Hambantota
+Wasgamuwa Border Ride,Flat,Wasgamuwa Park Borders,40,Chance to spot elephants along park boundaries,Matale
+Kumana Wetland Route,Flat,"Panama, Kumana",45,Isolated ride through lesser-known bird sanctuary,Ampara
+Maduru Oya Reserve Loop,"Mixed, Forest","Mahiyanganaya, Maduru Oya",50,Ride through protected forest and Vedda villages,Badulla
+Gal Oya National Park,Flat,"Inginiyagala, Gal Oya",30,Ride along park boundaries with lake views,Ampara
+Ceylon Tea Museum Ride,Mountainous,"Kandy, Hantana",12,Cultural ride starting at tea museum through plantations,Kandy
+St. Clair's Falls View,Mountainous,"Talawakelle, St. Clair's",15,"Ride to ""Little Niagara of Sri Lanka"" viewpoint",Nuwara Eliya
+Pidurangala Rock Approach,Cultural,"Sigiriya, Pidurangala",8,Alternative route to famous rock's lesser-known twin,Matale
+Arugam Bay Surf Point Hop,"Coastal, Flat","Arugam Bay, Peanut Farm",22,Ride between famous surf breaks on east coast,Ampara
+Colombo Night Lights Tour,Urban,Colombo City at Night,20,Illuminated night ride through capital's landmarks,Colombo
+Jaffna Fort to Keerimalai,"Flat, Cultural","Jaffna, Keerimalai",25,"Ride from Dutch fort to sacred springs, passing Hindu temples",Jaffna
+Delft Island Explorer,Flat,Delft Island (loop),15,Unique ride on Sri Lanka’s remote island with wild horses & coral ruins,Jaffna
+Point Pedro Coastal Run,"Coastal, Flat","Point Pedro, Thondaimanaru",30,Northernmost coastal ride with lighthouse views,Jaffna
+Vanni Countryside Ride,Flat,"Vavuniya, Omanthai",40,"Peaceful ride through former conflict zone, now farmland",Vavuniya
+Mannar Baobab Trail,Flat,"Mannar, Arippu",35,Ride past ancient baobab trees and Portuguese ruins,Mannar
+Kalkudah to Batticaloa,Coastal,"Kalkudah, Batticaloa",28,Quiet east coast ride with lagoon crossings,Batticaloa
+Lahugala Elephant Corridor,Flat,"Lahugala, Pottuvil",22,Gentle ride near elephant migration paths,Ampara
+Ampara Tank Circuit,Flat,"Ampara, Senanayake Tank",35,Loops around ancient irrigation tanks,Ampara
+Kumana Village Trail,Flat,"Okanda, Kumana",18,"Ride to Kumana National Park’s edge, ideal for birdwatchers",Ampara
+Arugam Bay Backroads,Flat,"Arugam Bay, Panama",25,"Hidden trails behind surf beaches, passing rural villages",Ampara
+Ramboda Falls Climb,Mountainous,"Ramboda, Pussellawa",20,Challenging ascent with waterfall views,Nuwara Eliya
+Dickoya Tea Factory Loop,Mountainous,"Hatton, Dickoya",30,Ride through colonial-era tea estates,Nuwara Eliya
+Horton Plains Cloud Forest,Mountainous,"Ambewela, Horton Plains",15,High-altitude ride through eerie cloud forests,Nuwara Eliya
+Victoria Reservoir Ride,"Urban,Cultural","Kandy, Victoria Dam",45,Loop around Sri Lanka’s largest reservoir,Kandy
+Kandapola Secret Trails,"Mountainous, Forest","Nuwara Eliya, Kandapola",25,Hidden paths through pine forests and tea,Nuwara Eliya
+Mihintale Pilgrimage Path,Flat,"Anuradhapura, Mihintale",10,Spiritual ride to Buddhism’s birthplace in Sri Lanka,Anuradhapura
+Kandy Perahera Route,Urban,Kandy (Temple Loop),8,Ride past temples featured in Esala Perahera festival,Kandy
+Dambulla Cave Temple Ride,Cultural,"Dambulla, Sigiriya",15,Connects two UNESCO sites with rural scenery,Matale
+Munneswaram Temple Circuit,Flat,"Chilaw, Munneswaram",20,Coastal ride to ancient Hindu temple complex,Puttalam
+Seruvila Mangala Raja Ride,Flat,"Seruvila, Trincomalee",40,Pilgrimage route to lesser-known Buddhist temple,Trincomalee
+Yala Buffer Zone Trail,Flat,"Palatupana, Yala",25,Ride along park borders with wildlife spotting opportunities,Hambantota
+Sinharaja Canopy Trail,Mountainous ,"Kudawa, Sinharaja",12,Short but intense ride into rainforest biodiversity hotspot,Ratnapura
+Udawalawe Reservoir Ride,"Flat,Mountainous","Udawalawe, Thanamalwila",30,Scenic route near elephant gathering spots,Monaragala
+Gal Oya Jungle Track,Mixed,"Inginiyagala, Gal Oya",35,Rugged trails near Sri Lanka’s only lake-based national park,Ampara
+Wilpattu Safari Approach,Flat,"Nochchiyagama, Wilpattu",20,Dry zone ride ending at leopard territory,Anuradhapura
+Colombo Street Food Tour,"Urban, Flat","Colombo (Pettah, Galle Face)",14,"Evening ride sampling kottu, hoppers, and seafood",Colombo
+Galle Literary Trail,"Urban, Cultural",Galle Fort (Loop),6,Ride past colonial buildings tied to the famous literary festival,Galle
+Kandy to Peradeniya Gardens,Urban,"Kandy, Peradeniya",10,Leisurely ride to Royal Botanical Gardens,Kandy
+Negombo Fishing Village Tour,"Coastal, Flat","Negombo, Duwa",18,Explore Catholic fishing communities and lagoons,Gampaha
+Ratnapura Gem Market Ride,Urban,Ratnapura (City Loop),8,"Ride through ""Gem City"" markets and mining areas",Ratnapura
+The Central Highlands Grand Loop,Mountainous,Kandy-Nuwara Eliya-Haputale,180,"2-day ride through all major hill stations with 3,500m elevation gain","Kandy, Nuwara Eliya, Badulla"
+South Coast Century,Coastal,Colombo-Matara,160,One-day challenge along the entire southwest coast,"Colombo, Kalutara, Galle, Matara"
+Knuckles Range Traverse,Mountainous,Riverston-Rattota,65,Demanding ride with rocky trails and river crossings,"Matale, Kandy"
+Dry Zone Ultra,Flat,Anuradhapura-Trincomalee,120,Heat endurance ride between ancient cities,"Anuradhapura, Trincomalee"
+Border-to-Border North,Mixed,Point Pedro-Jaffna-Mannar,200,Multi-day northern frontier ride,"Jaffna, Kilinochchi, Mannar"
+Diyatha Uyana Waterfront,Flat,Battaramulla-Diyatha Uyana,8,Safe lakeside ride with food stalls,Colombo
+Koggala Lake Circle,Flat,Koggala (Loop),12,Traffic-free ride around tranquil lake,Galle
+Galle Fort Ramparts,Flat,Galle Fort (Loop),4,Toddler-friendly,Galle
+Peradeniya Gardens Explorer,Flat,Peradeniya Gardens,6,Botanical garden paths with rest stops,Kandy
+Negombo Lagoon Boardwalk,Flat,Negombo Lagoon,5,Wooden cycling path over mangroves,Gampaha
+Tea Country Tour (3-Day),Mountainous,Kandy-Hatton-Nuwara Eliya,150,Stay at plantation bungalows,"Kandy, Nuwara Eliya"
+Cultural Triangle Circuit,Mixed,Dambulla-Sigiriya-Polonnaruwa,120,2-day UNESCO site hopping,"Matale, Polonnaruwa"
+East Coast Explorer,Coastal,Trincomalee-Batticaloa-Arugam Bay,210,3-day beach-hopping tour,"Trincomalee, Batticaloa, Ampara"
+Southern Safari Ride,Mixed,Yala-Bundala-Hambantota,140,Wildlife-focused touring,"Hambantota, Monaragala"
+River Valley Traverse,Mixed,Mahaweli River Towns,175,Follow Sri Lanka's longest river,Multiple
+Monsoon Wind Challenge,Coastal,Puttalam-Kalpitiya,40,October windsurfing season ride,Puttalam
+Maha Harvest Trail,Flat,Anuradhapura countryside,35,January rice harvest scenery,Anuradhapura
+Adam's Peak Off-Season,Mountainous,Maskeliya-Nallathanniya,25,Summer ride without pilgrims,Nuwara Eliya
+Yala West Closed Zone,Flat,Yala buffer zone,30,August park closure special access,Hambantota
+Christmas Lights Tour,Urban,Colombo Fort-Galle Face,10,December holiday night ride,Colombo
+Ceylon Cinnamon Trail,Flat,Negombo-Mirigama,45,Ride through cinnamon peeling villages,Gampaha
+Railway Track Parallel,Flat,Colombo-Avisawella,50,Follows old train routes,"Colombo, Kegalle"
+Stilt Fishermen Route,Coastal,Koggala-Ahangama,15,Dawn ride to photograph iconic fishermen,Galle
+Moonstone Mine Ride,Hilly,Meetiyagoda-Rathgama,20,Visit gem pits and mining villages,Galle
+Coconut Palm Highway,Flat,Chilaw-Puttalam,55,Endless coconut plantation roads,Puttalam
+Talalla Secret Beach Loop,"Coastal, Flat",Matara-Talalla,18,Discover secluded beaches and beachfront temples,Matara
+Rekawa Turtle Watch Ride,Coastal,Tangalle-Rekawa,12,Evening ride to turtle nesting beaches,Hambantota
+Polhena Reef Explorer,"Coastal, Flat",Matara-Polhena,8,Snorkeling spots accessible by bike,Matara
+Great Basses Lighthouse,Coastal,Kirinda,22,Remote ride to historic offshore lighthouse,Hambantota
+Pigeon Island Approach,Coastal,Nilaveli-Pigeon Island,10,Ride to famous snorkeling island's jump-off point,Trincomalee
+Devon Falls Backroad,Mountainous,Talawakele-Devon Falls,14,Secret plantation roads to waterfall,Nuwara Eliya
+Single Tree Hill Climb,Mountainous,Nuwara Eliya,6,Short but intense climb to iconic viewpoint,Nuwara Eliya
+Pedro Tea Estate Secret Trail,Mountainous,Nuwara Eliya,9,Unmarked trails through working tea fields,Nuwara Eliya
+Meepilimana Forest Ride,Mountainous,Agarapathana,25,High-altitude forest reserve trails,Nuwara Eliya
+Elk Plains Mist Trail,Mountainous,Haputale,18,Eerie morning rides through cloud forests,Badulla
+Maligawila Buddha Path,Flat,Buttala-Maligawila,15,Ride to giant ancient Buddha statues,Monaragala
+Buduruwagala Temple Trail,Hilly,Wellawaya-Buduruwagala,20,Remote rock temple with carved figures,Monaragala
+Wewurukannala Temple Ride,Flat,Dickwella-Wewurukannala,8,Approach to Sri Lanka's tallest seated Buddha,Matara
+Yapahuwa Rock Fortress Climb,Cultural,Maho-Yapahuwa,3,Steep climb to medieval capital ruins,Kurunegala
+Ridiyagama Safari Park Loop,Flat,Ridiyagama,10,Cycling around open zoo perimeter,Hambantota
+Colombo Canals Ride,Urban,Colombo-Kotte,16,Follow Dutch-era canals through the city,Colombo
+Kandy Lake Morning Loop,Urban,Kandy Lake,5,Sunrise ride around the sacred lake,Kandy
+Jaffna Market Circuit,Urban,Jaffna Town,7,Colorful ride through market streets,Jaffna
+Galle Fort Art Gallery Tour,"Urban, Cultural",Galle Fort,3,Ride between colonial art galleries,Galle
+Negombo Beach Promenade,"Urban, Coastal",Negombo Beach,4,Paved path along fishing beach,Gampaha
+Sinharaja Rainforest Canopy,Mountainous,Kudawa-Sinharaja,8,Wet ride under dense rainforest canopy,Ratnapura
+Kalametiya Bird Sanctuary,Flat,Hambantota-Kalametiya,12,Prime birdwatching in mangrove lagoons,Hambantota
+Anawilundawa Wetland Ride,Flat,Puttalam-Anawilundawa,15,Migratory bird paradise route,Puttalam
+Giant's Tank Circuit,Flat,Mannar-Giant's Tank,30,Ancient tank ecosystem in arid zone,Mannar
+Kanneliya Forest Reserve,Forest,Galle-Kanneliya,20,Secondary rainforest exploration,Galle
+Namunukula Night Descent,Mountainous,Badulla-Namunukula,15,Moonlit downhill with headlamps,Badulla
+Rawana Falls Climb,Mountainous,Ella-Rawana Falls,5,Steep climb to legendary waterfall,Badulla
+World's End Dawn Ride,Mountainous,Horton Plains,10,Early morning ride to escarpment edge,Nuwara Eliya
+Kirigalpoththa Trail,Mountainous,Horton Plains Base,18,Approach to Sri Lanka's 2nd highest peak,Nuwara Eliya
+Bambarakanda Midnight Ride,Mountainous,Haputale-Bambarakanda,22,Night ride to tallest waterfall,Badulla
+Silent Beach Discovery,Coastal,Pottuvil-Okanda,14,Hidden beach near Kumana National Park,Ampara
+Kappalady Lagoon Trail,Flat,Kalkudah-Kappalady,18,Shallow lagoon perfect for sunset rides,Batticaloa
+Pearl Island Circuit,Coastal,Kayts-Eluvaitivu,22,Island-hopping in Jaffna's pearl fishing zone,Jaffna
+Dutch Bay Morning Ride,Coastal,Trincomalee Dockyard,9,Sunrise views of colonial harbor ruins,Trincomalee
+Pooneryn Salt Marsh,Flat,Pooneryn-Paranthan,30,Unique coastal salt pan landscapes,Kilinochchi
+Bluefield Tea Loop,Mountainous,Nuwara Eliya-Bluefield,11,Working tea factory visit mid-ride,Nuwara Eliya
+Tea Plucker's Path,Mountainous,Haputale-Lipton Seat,8,Ride alongside morning plucking crews,Badulla
+Pedro Moonlight Descent,Flat,Pedro Estate-Maskeliya,19,Night ride through illuminated tea bushes,Nuwara Eliya
+Bogawantalawa Valley,Mountainous,Bogawantalawa Loop,35,"""Golden Valley"" of premium tea estates",Nuwara Eliya
+Tea & Waterfall Circuit,Mixed,Ramboda-Lovers Leap,13,Combines tea gardens with cascades,Nuwara Eliya
+Kataragama Perahera Path,Flat,Tissamaharama Procession Route,6,Follows ancient festival parade route,Hambantota
+Adam's Peak Pilgrim Trail,Mountainous,Palabaddala-Erathna,9,Alternative cycling approach to sacred mountain,Ratnapura
+Nagadeepa Temple Ride,Coastal,Jaffna-Nagadeepa,28,Buddhist temple island pilgrimage,Jaffna
+Muthiyangana Temple Loop,Flat,Badulla City Circuit,5,Ancient temple mentioned in Ramayana,Badulla
+Koneswaram Cliff Ride,Coastal,Trincomalee Temple Loop,7,Coastal route around famous Hindu temple,Trincomalee
+Lunugamvehera Border,Flat,Thanamalwila Buffer Zone,25,Elephant crossing warning systems en route,Hambantota
+Gal Oya Elephant Path,Mixed,Inginiyagala-Boat Safari Point,12,Often see elephants swimming between islands,Ampara
+Wilpattu Tank Trail,Flat,Hunuwilagama Entrance,18,Ride past ancient rainwater reservoirs,Puttalam
+Bundala Flamingo Route,Flat,Bundala-Hambantota,22,Seasonal flamingo sightings (Nov-Mar),Hambantota
+Wasgamuwa Birding Trail,Urban,Wasgamuwa Park Approach,15,Endemic bird species hotspot,Matale
+Colombo Railway Track,Urban,Maradana-Demataqoda,14,Illegal but thrilling track-side ride,Colombo
+Kandy Tuk-Tuk Challenge,Urban,Kandy City Center Loop,6,Navigate through chaotic tuk-tuk traffic,Kandy
+Galle Fort Wall Run,Flat,Galle Ramparts Loop,3,Early morning ride along 17th-century walls,Galle
+Jaffna Market Dash,Flat,Nallur-Keeri Veg Market,5,Morning vegetable market slalom,Jaffna
+Negombo Lagoon Jump,Mixed,Negombo-Muthurajawela,17,Combines roads and short ferry hops,Gampaha
+Knuckles Ridge Run,Mountainous,Deanston-Riverston,42,Sri Lanka's toughest MTB challenge,Matale
+Arugam Bay Surf Chase,Flat,Main Point-Crocodile Rock,35,Ride between surf breaks with board rack,Ampara
+Horton Plains Ultra,Mountainous,Ohiya-World's End,28,"Thin air ride at 2,100m elevation",Nuwara Eliya
+Yala Leopard Trail,Flat,Palatupana-Kirinda,40,Deep sand riding skills required,Hambantota
+Mannar Wind Tunnel,Flat,Mannar-Talaimannar,50,Relentless headwinds challenge,Mannar
+Portuguese Salt Trail,Flat,Mannar-Vankalai,28,16th-century salt trading route with ruins,Mannar
+British Railbed Ride,Mountainous,Kadugannawa-Balana,12,Abandoned colonial railway trackbed,Kegalle
+Dutch Waterway Circuit,Flat,Negombo-Munnakara,20,300-year-old canal network,Gampaha
+Ancient Iron Road,Urban,Samanalawewa-Embilipitiya,18,Prehistoric iron smelting sites,Ratnapura
+Ceylon Coconut Trail,Flat,Puttalam-Chilaw,45,Historic coconut plantation roads,Puttalam
+Horton Plains Marsh Ride,Mountainous,Horton Plains-Bakers Falls,8,Rare montane grasslands,Nuwara Eliya
+Panama Sand Dunes,Flat,Panama-Hiruwala,15,Desert-like coastal dunes,Ampara
+Knuckles Cloud Forest,Mountainous,Riverston-Pitawala,22,Epiphyte-covered mystical trails,Matale
+Anawilundawa Wetland,Flat,Anawilundawa Loop,14,Ramsar site with 3 ecosystems,Puttalam
+Bar Reef Approach,Flat,Kalpitiya-Alankuda,25,Ride to marine sanctuary gateway,Puttalam
+Jaffna Palmyra Trail,Flat,Jaffna-Point Pedro,30,Toddy tapper villages & palm crafts,Jaffna
+Batticaloa Lute Ride,Flat,Batticaloa-Kalkudah,18,Musical heritage tour (stop at lute makers),Batticaloa
+Kandyan Drum Village,Mountainous,Galagedara-Pahalahewessa,12,Traditional drum crafting workshops,Kandy
+Southern Mask Route,Flat,Ambalangoda-Hikkaduwa,15,Devil mask carving studios,Galle
+Vedda Tribal Path,Forest,Dambana-Mahiyanganaya,20,Indigenous community encounter,Badulla
+Monsoon Mud Run,Urban,Ratnapura-Pelmadulla,30,Southwest monsoon clay trails,Ratnapura
+Dry Zone Furnace,Cultural,Anuradhapura-Mihintale,25,40°C+ midday challenge,Anuradhapura
+Hill Country Mist Ride,Mountainous,Nuwara Eliya-Hakgala,15,Near-zero visibility climbing,Nuwara Eliya
+Coastal Gale Force,Flat,Kalpitiya-Alankuda,18,25+ knot headwinds,Puttalam
+Night Jungle Run,Forest,Sinharaja-Kudawa,10,Nocturnal wildlife sounds,Ratnapura
+Colombo Ghost Buildings,Urban,Fort Slave Island Loop,8,Abandoned colonial architecture,Colombo
+Kandy Spice Alley Crawl,Mountainous,Kandy Market Loop,5,Aromatic spice warehouse lanes,Kandy
+Galle Lighthouse Laps,Flat,Galle Fort Loop,3,Nighttime lighthouse-lit riding,Galle
+Jaffna College Circuit,Flat,Jaffna-College Roads,6,Historic missionary school district,Jaffna
+Negombo Fish Auction Sprint,Urban,Negombo Beach-Lellama,4,Dawn fish market navigation,Gampaha
+Central Highlands Traverse,Mountainous,Hatton-Dickoya,65,Tea estate camping overnight,Nuwara Eliya
+East Coast Odyssey,Coastal,Trinco-Batticaloa,120,2-day beach camping journey,Trincomalee
+Ancient Cities Tour,Mixed,Anuradhapura-Polonnaruwa,80,Temple-hopping with tent,Anuradhapura
+Southern Tip Challenge,Coastal,Matara-Dondra,45,Overnight at lighthouse,Matara
+Knuckles Wilderness,Urban,Matale-Riverston,55,Basic village homestays,Matale
+Delft Island Donkey Trail,Flat,Delft Island Loop,18,Wild donkey herds & coral stone ruins,Jaffna
+Kayts Island Causeway,Coastal,Pungudutivu-Kayts,22,Shallow lagoon crossings at low tide,Jaffna
+Mannar Island Ghost Town,Flat,Mannar-Thalaimannar,40,Abandoned railway to India ferry point,Mannar
+Kalpitiya Sandspit Sprint,Flat,Kalpitiya Peninsula,15,Narrow spit with ocean both sides,Puttalam
+Pigeon Island Sunrise,Flat,Nilaveli-Pigeon Island,8,Early ride for first ferry crossing,Trincomalee
+Tea Museum Time Trial,Mountainous,Kandy-Hantana,5,Steep climb to Ceylon Tea Museum,Kandy
+Adam's Peak Backdoor,Mountainous,Maskeliya-Nallathanniya,14,Alternative pilgrimage route,Nuwara Eliya
+Moon Plains Morning,Mountainous,Nuwara Eliya-Moon Plains,12,High-altitude lunar landscape,Nuwara Eliya
+Single Tree Hill Repeat,Mountainous,Nuwara Eliya Loop,3,Legendary hill climb repeats,Nuwara Eliya
+Hakgala Rock Garden Ride,Urban,Hakgala Gardens Loop,9,Victorian-era botanical paths,Nuwara Eliya
+Anuradhapura Moonstone,Flat,Mihintale-Jetavanaramaya,25,Ancient carved moonstone sites,Anuradhapura
+Polonnaruwa Stone Book,Flat,Polonnaruwa-Gal Vihara,6,Ride to famous rock-carved scriptures,Polonnaruwa
+Kandy Temple Flowers,Mountainous,Kandy-Peradeniya,15,Morning flower market to temples,Kandy
+Galle Dutch Hospital,Flat,Galle Fort Loop,4,Colonial medical buildings repurposed,Galle
+Jaffna Library Ride,Flat,Jaffna Town Loop,5,Rebuilt landmark after civil war,Jaffna
+Yala Leopard Alley,Flat,Katagamuwa Buffer Zone,18,Highest leopard density area,Hambantota
+Wilpattu Villu Circuit,Flat,Hunuwilagama Entrance,15,Natural rainwater lakes ecosystem,Puttalam
+Gal Oya Elephant Swim,Flat,Inginiyagala-Dighavapi,20,Spot swimming elephant herds,Ampara
+Bundala Flamingo Route,Flat,Bundala-Hambantota,22,Seasonal pink flocks (Nov-Mar),Hambantota
+Sinharaja Mixed Flock,Urban,Kudawa Research Station,8,Birdwatching in mixed feeding flocks,Ratnapura
+Colombo Port City,Flat,New Development Area,10,Futuristic Chinese-built zone,Colombo
+Kandy Three Temples,Mountainous,Kandy City Loop,7,Buddhist/Hindu/Mosque circuit,Kandy
+Galle Cricket Grounds,Flat,Galle Stadium Loop,5,Coastal test cricket venue,Galle
+Jaffna Market Bazaar,Flat,Nallur-Keeri Market,3,Morning vegetable market maze,Jaffna
+Negombo Lagoon Bridges,Flat,Negombo-Muthurajawela,12,Series of colorful wooden bridges,Gampaha
+Knuckles Death Ridge,Urban,Riverston-Dumbara,28,Exposed ridge with 1000m drops,Matale
+Horton Plains Ultra,Mountainous,Ohiya-World's End,26,High-altitude endurance test,Nuwara Eliya
+Mannar Wind Tunnel,Flat,Mannar-Pesalai,40,Relentless 30+ knot headwinds,Mannar
+Arugam Bay Surf Dash,Flat,Main Point-Croc Rock,35,Board-carrying beach sprint,Ampara
+Colombo Monsoon Maze,Mixed,Colombo Flood Zones,18,Navigate flooded city streets,Colombo
+Homagama to Kelaniya,Urban Flat,"Homagama, Kelaniya",14,Riverside ride along Kelani River with temple views,Colombo
+Battaramulla to Kaduwela,Urban ,"Battaramulla, Kaduwela",9,Diplomatic zone to traditional markets,Colombo
+Dehiwala to Mount Lavinia,Coastal Flat,"Dehiwala, Mount Lavinia",6,Beachfront ride past colonial hotels,Colombo
+Peliyagoda to Wattala,Flat,"Peliyagoda, Wattala",11,Industrial riverside to lagoon views,Gampaha
+Malabe to Kadawatha,Flat,"Malabe, Kadawatha",13,Tech hub to wholesale market route,"Colombo, Gampaha"
+Dambulla to Sigiriya,"Flat, Cultural","Dambulla, Sigiriya",19,Rural ride between two UNESCO sites,Matale
+Habarana to Polonnaruwa,Flat,"Habarana, Polonnaruwa",45,Ancient reservoir road to royal ruins,Polonnaruwa
+Mihintale to Anuradhapura,Flat,"Mihintale, Anuradhapura",13,Pilgrimage path through sacred forests,Anuradhapura
+Kekirawa to Ritigala,Mixed ,"Kekirawa, Ritigala",28,Jungle approach to mysterious monastery,Anuradhapura
+Galewela to Naula,Flat,"Galewela, Naula",32,Authentic village life through central farmlands,Matale
+Ginigathena to Hatton,Mountainous,"Ginigathena, Hatton",25,Tea truck route with waterfall stops,Nuwara Eliya
+Talawakelle to Norton Bridge,Flat,"Talawakelle, Norton Bridge",18,Railway-parallel descent through tunnels,Nuwara Eliya
+Welimada to Bandarawela,Mountainous,"Welimada, Bandarawela",30,Panoramic ridge road through vegetable farms,Badulla
+Haldummulla to Koslanda,Mountainous,"Haldummulla, Koslanda",22,Hidden tea trails to Bambarakanda Falls,Badulla
+Ragala to Nuwara Eliya,Mountainous,"Ragala, Nuwara Eliya",35,"1,500m elevation gain through cloud forests",Nuwara Eliya
+Ambalangoda to Balapitiya,"Coastal, Flat","Ambalangoda, Balapitiya",15,Mask museum to Madu River bridge,Galle
+Dickwella to Tangalle,Coastal,"Dickwella, Tangalle",28,Dramatic headland ride past secret coves,Hambantota
+Matara to Dondra,Flat,"Matara, Dondra",8,Southernmost point sunset ride,Matara
+Weligama to Mirissa,Flat,"Weligama, Mirissa",6,Stilt fisherman route with whale watching stops,Matara
+Hambantota to Bundala,Flat,"Hambantota, Bundala",25,Birdwatching along salt pans to national park,Hambantota
+Trincomalee to Kinniya,Coastal Flat,"Trincomalee, Kinniya",18,Muslim fishing village loop,Trincomalee
+Batticaloa to Kalkudah,Flat,"Batticaloa, Kalkudah",22,Dutch canal remnants to pearl beaches,Batticaloa
+Vavuniya to Omanthai," Coastal, Flat","Vavuniya, Omanthai",40,Former conflict zone now peaceful farms,Vavuniya
+Jaffna to Chunnakam,"Cultural, Flat","Jaffna, Chunnakam",15,Palmyra groves to water tower landmark,Jaffna
+Mullaitivu to Kokkilai,Coastal ,"Mullaitivu, Kokkilai",45,Post-war rebirth along tsunami coast,Mullaitivu
+Negombo to Katunayake,Urban,"Negombo, Katunayake",8,Early morning plane spotting route,Gampaha
+Ratnapura to Pelmadulla,Mixed,"Ratnapura, Pelmadulla",20,Mine access roads with gem market finish,Ratnapura
+Chilaw to Mundalama,"Coastal, Flat","Chilaw, Mundalama",25,White salt crystal landscapes at dawn,Puttalam
+Monaragala to Wellawaya,Flat,"Monaragala, Wellawaya",38,Ancient irrigation system exploration,Monaragala
+Puttalam to Anamaduwa,Coastal,"Puttalam, Anamaduwa",30,Endless palm canopy tunnel roads,Puttalam
+Kiribathgoda to Ja-Ela,"Urban, Flat","Kiribathgoda, Ja-Ela",12,Industrial zone ride along canal roads,Gampaha
+Panadura to Wadduwa,"Coastal, Flat","Panadura, Wadduwa",8,Morning fish market to beach hotel strip,Kalutara
+Horana to Ingiriya,Mixed ,"Horana, Ingiriya",18,Rubber plantation roads with forest patches,Kalutara
+Avissawella to Yatiyantota,Flat,"Avissawella, Yatiyantota",25,Kelani Valley route with swimming stops,Kegalle
+Eheliyagoda to Ratnapura,Flat,"Eheliyagoda, Ratnapura",30,Pit stop at traditional gem mining villages,Ratnapura
+Mawanella to Kadugannawa,Mountain ,"Mawanella, Kadugannawa",22,Historic spice trader's route through rocks,Kegalle
+Gampola to Nawalapitiya,Urban,"Gampola, Nawalapitiya",28,Parallel to famous up-country railway,Kandy
+Galagedara to Wattegama,Urban,"Galagedara, Wattegama",35,Rural school and temple dotted route,Kandy
+Udunuwara to Lankathilaka,Cultural,"Udunuwara, Lankathilaka",15,Ancient Buddhist temple approach road,Kandy
+Harispattuwa to Pathadumbara, Mountainous,"Harispattuwa, Pathadumbara",20,Authentic Kandyan village connections,Kandy
+Akmeemana to Udugama, Forest,"Akmeemana, Udugama",16,Spice garden routes with peeling demonstrations,Galle
+Elpitiya to Benthara,Flat,"Elpitiya, Benthara",25,Follows Bentota River through mangroves,Galle
+Deniyaya to Pitabeddara,Forest,"Deniyaya, Pitabeddara",19,Sinharaja buffer zone tea smallholdings,Matara
+Tissamaharama to Kirinda,Cultural,"Tissamaharama, Kirinda",15,Buddhist temple route to coastal shrine,Hambantota
+Beliatta to Weeraketiya,Flat,"Beliatta, Weeraketiya",30,Authentic southern farming communities,Hambantota
+Valaichchenai to Oddamavadi,Flat,"Valaichchenai, Oddamavadi",22,Causeway ride across Batticaloa Lagoon,Batticaloa
+Eravur to Kathankudy,Cultural ,"Eravur, Kathankudy",14,Muslim and Tamil community coastal route,Batticaloa
+Chenkalady to Vakarai,Flat,"Chenkalady, Vakarai",45,Former LTTE territory now peaceful fishing villages,Batticaloa
+Kantalai to Seruwila,Cultural,"Kantalai, Seruwila",38,Connects two important Buddhist temples,Trincomalee
+Gomarankadawala to Kuchchaveli,Flat,"Gomarankadawala, Kuchchaveli",50,Authentic Vedda country to beach finish,Trincomalee
+Chavakachcheri to Tellippalai,Coastal Flat,"Chavakachcheri, Tellippalai",18,Hindu kovil dotted route through palmyra groves,Jaffna
+Kopay to Uduvil,Coastal Flat,"Kopay, Uduvil",12,Passes historic missionary schools,Jaffna
+Kilinochchi to Paranthan,Coastal Flat,"Kilinochchi, Paranthan",15,Ride through former LTTE capital ruins,Kilinochchi
+Mullaitivu to Puthukkudiyiruppu,Coastal War,"Mullaitivu, Puthukkudiyiruppu",28,Final battle sites now memorialized,Mullaitivu
+Vavuniya to Cheddikulam,Coastal,"Vavuniya, Cheddikulam",40,Army checkpoint route to rehabilitation centers,Vavuniya
+Pallekelle to Gannoruwa,Mixed,"Pallekelle, Gannoruwa",10,Agricultural research stations loop,Kandy
+Hikkaduwa to Dodanduwa,Flat,"Hikkaduwa, Dodanduwa",7,Coral reef viewing spots along coast,Galle
+Dambana to Mahiyanganaya,Mountains,"Dambana, Mahiyanganaya",18,Indigenous community cultural route,Badulla
+Ampara to Uhana,Flat,"Ampara, Uhana",25,Ancient irrigation reservoir network,Ampara
+Anuradhapura to Medawachchiya,Cultural,"Anuradhapura, Medawachchiya",50,Follows historic merchant caravan route,Anuradhapura
+Makola to Dankotuwa,Flat,"Makola, Dankotuwa",22,Rice paddy backroads with toddy tavern stops,Gampaha
+Divulapitiya to Minuwangoda,Mixed,"Divulapitiya, Minuwangoda",18,Spice estate roads with peeling demonstrations,Gampaha
+Bandaragama to Horawala,Flat,"Bandaragama, Horawala",14,Birdwatching route through marshy grasslands,Kalutara
+Matugama to Baduraliya,Forest,"Matugama, Baduraliya",25,Transition zone between wetlands and Sinharaja,Kalutara
+Agalawatta to Bulathsinhala,Flat,"Agalawatta, Bulathsinhala",30,Endless rubber plantation canopy roads,Kalutara
+Pussellawa to Ramboda,Mountains,"Pussellawa, Ramboda",15,Connects two major falls with tea views,Nuwara Eliya
+Hatton to Norwood,Mountains,"Hatton, Norwood",12,Working tea estate access roads,Nuwara Eliya
+Welimada to Lunugala,Flat,"Welimada, Lunugala",28,Morning market supply route through farms,Badulla
+Passara to Namunukula,Mountains,"Passara, Namunukula",20,Steep ascent to panoramic eastern views,Badulla
+Ella to Little Adam's Peak,Mountains,"Ella Town, Little Adam's Peak",5,Short but scenic climb to iconic viewpoint,Badulla
+Kahawa to Kamburugamuwa,Mixed,"Kahawa, Kamburugamuwa",17,Authentic stilt fishing communities,Matara
+Gandara to Pitabeddara,Mixed,"Gandara, Pitabeddara",23,Traditional thatched roof village route,Matara
+Tangalle to Ranna,Flat,"Tangalle, Ranna",30,Hidden coves and turtle nesting areas,Hambantota
+Ambalantota to Bundala,Flat,"Ambalantota, Bundala",25,Flamingo spotting in shallow lagoons,Hambantota
+Tissamaharama to Wirawila,Flat,"Tissamaharama, Wirawila",18,Ancient irrigation reservoir network,Hambantota
+Mutur to Seruwila,Coastal Flat,"Mutur, Seruwila",42,Post-war resettlement area with jungle sections,Trincomalee
+Verugal to Arugam Bay,Coastal,"Verugal, Arugam Bay",38,Isolated beaches with military checkpoint,Ampara
+Akkaraipattu to Pottuvil, Cultural,"Akkaraipattu, Pottuvil",45,Traditional fishing villages with mosque views,Ampara
+Kalmunai to Sainthamaruthu,Cultural ,"Kalmunai, Sainthamaruthu",12,Muslim and Tamil community border route,Ampara
+Ninthavur to Panama,Flat,"Ninthavur, Panama",50,Least developed coastal zone with wild elephants,Ampara
+Point Pedro to Vallipuram,Coastal Flat,"Point Pedro, Vallipuram",15,Hindu temples and dramatic coastal cliffs,Jaffna
+Chunnakam to Sarasalai,Coastal Flat,"Chunnakam, Sarasalai",20,Traditional palmyra salt production areas,Jaffna
+Kilinochchi to Iranamadu,Flat,"Kilinochchi, Iranamadu",25,Post-war agricultural revival route,Kilinochchi
+Mullaitivu to Nayaru,Coastal ,"Mullaitivu, Nayaru",35,Remote beaches with monitor lizards,Mullaitivu
+Vavuniya to Nedunkeni,Forest ,"Vavuniya, Nedunkeni",40,Transition zone between dry plains and jungle,Vavuniya
+Kitulgala to Belihuloya,Forest,"Kitulgala, Belihuloya",28,Kelani River rapids viewing spots,Kegalle
+Ratnapura to Balangoda,Mixed,"Ratnapura, Balangoda",35,Traditional mining villages with market finish,Ratnapura
+Anuradhapura to Kebithigollewa,Cultural,"Anuradhapura, Kebithigollewa",60,Historic Sinhalese kingdom frontier,Anuradhapura
+Polonnaruwa to Giritale,Cultural,"Polonnaruwa, Giritale",15,Ancient hydraulic civilization showcase,Polonnaruwa
+Monaragala to Bibile,Flat,"Monaragala, Bibile",40,Cardamom and pepper growing region,Monaragala
+Boralugoda to Mirigama,Flat,"Boralugoda, Mirigama",16,Ancient Rajakariya (king's service) villages,Gampaha
+Urapola to Yakkala,Flat,"Urapola, Yakkala",13,Traditional clay brick production areas,Gampaha
+Weliveriya to Dikhena,Forest,"Weliveriya, Dikhena",9,Organic cinnamon estates with morning peelers,Gampaha
+Kalawila to Pasyala,Flat,"Kalawila, Pasyala",11,Wetland cultivation with lotus flower fields,Gampaha
+Nagoda to Baddegama,Flat,"Nagoda, Baddegama",19,Gin Ganga riverbank fishing villages,Galle
