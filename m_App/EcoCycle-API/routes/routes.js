@@ -7,6 +7,8 @@ import userController from './user/userRoutes.js';
 import staffController from './staff/StaffRoutes.js';
 import routeRoutes from './routes/routeRoutes.js';
 import cyclingRouteRoutes from './routes/cyclingRouteRoutes.js';
+import attractionRoutes from './attraction/attractionRoutes.js';
+import uploadRoutes from './upload/uploadRoutes.js';
 
 // Middleware Validation
 import validateToken from '../middleware/validateTokenHandler.js';
@@ -23,5 +25,7 @@ app.use('/navigation', roadSegmentRoutes);
 
 app.use('/route', routeRoutes);
 app.use('/cycling-routes', cyclingRouteRoutes);
+app.use('/attractions', attractionRoutes);
+app.use('/upload', uploadRoutes);
 
 export default app;
