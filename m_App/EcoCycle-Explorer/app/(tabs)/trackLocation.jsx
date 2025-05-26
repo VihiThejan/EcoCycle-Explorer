@@ -78,10 +78,6 @@ const TrackLocation = () => {
       console.log('Sensors are available, ready to collect data');
     } else {
       console.warn('Some sensors are not available on this device');
-      // Alert.alert(
-      //   "Sensor Warning",
-      //   "Some motion sensors are not available on this device. Tracking may be limited."
-      // );
     }
   };
 
@@ -135,93 +131,97 @@ const TrackLocation = () => {
     });
   }, [params]);
 
+  // Update the useEffect for road condition checking - Comment out API calls
   useEffect(() => {
     // Get user ID when component mounts
     getUserId();
 
-    // Set up road condition detection callback
-    sensorDataCollector.setOnRoadConditionDetectedCallback((pointData) => {
-      console.log('Road condition detected:', pointData);
+    // COMMENTED OUT: Road condition detection callback that's causing API errors
+    // sensorDataCollector.setOnRoadConditionDetectedCallback((pointData) => {
+    //   console.log('Road condition detected:', pointData);
 
-      // Check if this is a hazardous condition
-      const hazardousConditions = [
-        'Potholes Road',
-        'Bump Road',
-        'Hazardous Roads (Severe)',
-      ];
+    //   // Check if this is a hazardous condition
+    //   const hazardousConditions = [
+    //     'Potholes Road',
+    //     'Bump Road',
+    //     'Hazardous Roads (Severe)',
+    //   ];
 
-      if (hazardousConditions.includes(pointData.condition)) {
-        setUpcomingHazard({
-          type: pointData.condition,
-          distance: 0, // We're already on it
-        });
+    //   if (hazardousConditions.includes(pointData.condition)) {
+    //     setUpcomingHazard({
+    //       type: pointData.condition,
+    //       distance: 0, // We're already on it
+    //     });
 
-        // Show alert for hazardous road
-        Alert.alert(
-          'Road Condition Alert',
-          `You are now on a ${pointData.condition.toLowerCase()}. Please proceed with caution.`,
-          [{ text: 'OK' }],
-          { cancelable: true }
-        );
-      }
-    });
+    //     // Show alert for hazardous road
+    //     Alert.alert(
+    //       'Road Condition Alert',
+    //       `You are now on a ${pointData.condition.toLowerCase()}. Please proceed with caution.`,
+    //       [{ text: 'OK' }],
+    //       { cancelable: true }
+    //     );
+    //   }
+    // });
 
-    // Check for upcoming hazards periodically
-    const checkHazardsInterval = setInterval(async () => {
-      if (isTracking && currentLocation) {
-        try {
-          const nearbyData = await sensorDataCollector.getNearbyRoadConditions(
-            currentLocation.latitude,
-            currentLocation.longitude,
-            100 // Check within 100 meters
-          );
+    // COMMENTED OUT: Check for upcoming hazards periodically
+    // const checkHazardsInterval = setInterval(async () => {
+    //   if (isTracking && currentLocation) {
+    //     try {
+    //       const nearbyData = await sensorDataCollector.getNearbyRoadConditions(
+    //         currentLocation.latitude,
+    //         currentLocation.longitude,
+    //         100 // Check within 100 meters
+    //       );
 
-          // Update state with road condition data
-          setRoadSeverity(nearbyData.severityPercentages);
-          setWarningLevel(nearbyData.warningLevel);
-          setDominantCondition(nearbyData.dominantCondition);
+    //       // Update state with road condition data
+    //       setRoadSeverity(nearbyData.severityPercentages);
+    //       setWarningLevel(nearbyData.warningLevel);
+    //       setDominantCondition(nearbyData.dominantCondition);
 
-          // Only show warning if it exists and we haven't shown one recently
-          if (
-            nearbyData.warning &&
-            nearbyData.warningLevel !== 'none' &&
-            (!upcomingHazard || Date.now() - lastWarningTime > 30000)
-          ) {
-            setUpcomingHazard({
-              type: nearbyData.dominantCondition,
-              distance: 100,
-              warningLevel: nearbyData.warningLevel,
-            });
+    //       // Only show warning if it exists and we haven't shown one recently
+    //       if (
+    //         nearbyData.warning &&
+    //         nearbyData.warningLevel !== 'none' &&
+    //         (!upcomingHazard || Date.now() - lastWarningTime > 30000)
+    //       ) {
+    //         setUpcomingHazard({
+    //           type: nearbyData.dominantCondition,
+    //           distance: 100,
+    //           warningLevel: nearbyData.warningLevel,
+    //         });
 
-            setLastWarningTime(Date.now());
+    //         setLastWarningTime(Date.now());
 
-            // Show alert for upcoming hazard with different icons based on severity
-            Alert.alert(
-              nearbyData.warningLevel === 'severe'
-                ? '⚠️ DANGER AHEAD!'
-                : nearbyData.warningLevel === 'high'
-                ? '⚠️ Warning!'
-                : nearbyData.warningLevel === 'medium'
-                ? '⚠️ Caution!'
-                : 'ℹ️ Road Info',
-              nearbyData.warning,
-              [{ text: 'OK' }],
-              { cancelable: true }
-            );
-          }
-        } catch (error) {
-          console.error('Error checking for upcoming hazards:', error);
-        }
-      }
-    }, 15000); // Check every 15 seconds (reduced from 30s for more responsive warnings)
+    //         // Show alert for upcoming hazard with different icons based on severity
+    //         Alert.alert(
+    //           nearbyData.warningLevel === 'severe'
+    //             ? '⚠️ DANGER AHEAD!'
+    //             : nearbyData.warningLevel === 'high'
+    //             ? '⚠️ Warning!'
+    //             : nearbyData.warningLevel === 'medium'
+    //             ? '⚠️ Caution!'
+    //             : 'ℹ️ Road Info',
+    //           nearbyData.warning,
+    //           [{ text: 'OK' }],
+    //           { cancelable: true }
+    //         );
+    //       }
+    //     } catch (error) {
+    //       console.error('Error checking for upcoming hazards:', error);
+    //     }
+    //   }
+    // }, 15000); // Check every 15 seconds (reduced from 30s for more responsive warnings)
+
+    console.log('Road condition checking temporarily disabled');
 
     return () => {
       // Clean up
-      clearInterval(checkHazardsInterval);
+      // clearInterval(checkHazardsInterval);
       setUpcomingHazard(null);
     };
   }, [isTracking, currentLocation]);
 
+  // Update the useEffect for checking route dangers - Comment out road segment calls
   useEffect(() => {
     const checkRouteForDangers = async () => {
       if (directions && directions.length > 0) {
@@ -234,21 +234,24 @@ const TrackLocation = () => {
           const user = userData ? JSON.parse(userData) : null;
           console.log('User authenticated:', !!user?.token);
 
-          const danger = await sensorDataCollector.checkRouteDanger(directions);
-          console.log('Route danger check result:', danger);
+          // COMMENTED OUT: Road segment API call that's causing errors
+          // const danger = await sensorDataCollector.checkRouteDanger(directions);
+          // console.log('Route danger check result:', danger);
 
-          setRouteDanger(danger);
+          // setRouteDanger(danger);
 
           // If route is dangerous, show warning
-          if (danger.isDangerous) {
-            Alert.alert(
-              'Route Warning',
-              `This route contains ${danger.hazardousPercentage.toFixed(
-                0
-              )}% hazardous road conditions. Consider an alternative path.`,
-              [{ text: 'OK' }]
-            );
-          }
+          // if (danger.isDangerous) {
+          //   Alert.alert(
+          //     'Route Warning',
+          //     `This route contains ${danger.hazardousPercentage.toFixed(
+          //       0
+          //     )}% hazardous road conditions. Consider an alternative path.`,
+          //     [{ text: 'OK' }]
+          //   );
+          // }
+
+          console.log('Route danger checking temporarily disabled');
         } catch (error) {
           console.error('Error checking route danger:', error);
         }
@@ -258,7 +261,24 @@ const TrackLocation = () => {
     checkRouteForDangers();
   }, [directions]);
 
-  // Get current location
+  // Add centerMapOnDestination function
+  const centerMapOnDestination = () => {
+    if (mapRef.current && destinationLat && destinationLng) {
+      const destLat = parseFloat(destinationLat);
+      const destLng = parseFloat(destinationLng);
+      
+      console.log('Centering map on destination:', destLat, destLng);
+      
+      mapRef.current.animateToRegion({
+        latitude: destLat,
+        longitude: destLng,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      }, 1000);
+    }
+  };
+
+  // Update the useEffect for location and directions
   useEffect(() => {
     (async () => {
       try {
@@ -266,6 +286,12 @@ const TrackLocation = () => {
         if (status !== 'granted') {
           setError('Permission to access location was denied');
           setLoading(false);
+          // Still try to show destination if we have coordinates
+          if (destinationLat && destinationLng) {
+            setTimeout(() => {
+              centerMapOnDestination();
+            }, 1000);
+          }
           return;
         }
 
@@ -295,40 +321,46 @@ const TrackLocation = () => {
       } catch (err) {
         setError('Failed to get location: ' + err.message);
         setLoading(false);
+        // Still try to show destination if we have coordinates
+        if (destinationLat && destinationLng) {
+          setTimeout(() => {
+            centerMapOnDestination();
+          }, 1000);
+        }
       }
+
+      // Setup sensor data callback
+      sensorDataCollector.setOnDataCollectedCallback((data) => {
+        setSensorDataCount((prev) => prev + 1);
+
+        // Simulate road condition detection (will be replaced by ML model)
+        const accelMagnitude = Math.sqrt(
+          Math.pow(data.accelerometer.x, 2) +
+            Math.pow(data.accelerometer.y, 2) +
+            Math.pow(data.accelerometer.z, 2)
+        );
+
+        // Simple threshold-based condition detection (placeholder)
+        if (accelMagnitude > 1.5) {
+          setLastRoadCondition('Bumpy');
+        } else if (accelMagnitude > 1.2) {
+          setLastRoadCondition('Rough');
+        } else {
+          setLastRoadCondition('Smooth');
+        }
+      });
+
+      // Cleanup function
+      return () => {
+        if (locationSubscription.current) {
+          locationSubscription.current.remove();
+        }
+        if (timerRef.current) {
+          clearInterval(timerRef.current);
+        }
+        sensorDataCollector.stopCollection();
+      };
     })();
-
-    // Setup sensor data callback
-    sensorDataCollector.setOnDataCollectedCallback((data) => {
-      setSensorDataCount((prev) => prev + 1);
-
-      // Simulate road condition detection (will be replaced by ML model)
-      const accelMagnitude = Math.sqrt(
-        Math.pow(data.accelerometer.x, 2) +
-          Math.pow(data.accelerometer.y, 2) +
-          Math.pow(data.accelerometer.z, 2)
-      );
-
-      // Simple threshold-based condition detection (placeholder)
-      if (accelMagnitude > 1.5) {
-        setLastRoadCondition('Bumpy');
-      } else if (accelMagnitude > 1.2) {
-        setLastRoadCondition('Rough');
-      } else {
-        setLastRoadCondition('Smooth');
-      }
-    });
-
-    // Cleanup function
-    return () => {
-      if (locationSubscription.current) {
-        locationSubscription.current.remove();
-      }
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-      sensorDataCollector.stopCollection();
-    };
   }, [destinationLat, destinationLng]);
 
   // Start tracking function
@@ -432,8 +464,6 @@ const TrackLocation = () => {
             const sensorData = sensorDataCollector.stopCollection();
             console.log(`Collected ${sensorData.length} sensor readings`);
 
-            // Here you would typically send the data to your server or process it
-
             setIsTracking(false);
 
             // Show journey summary
@@ -499,7 +529,7 @@ const TrackLocation = () => {
       .padStart(2, '0')}`;
   };
 
-  // Fetch directions from Google Maps API
+  // Update the fetchDirections function
   const fetchDirections = async (startLat, startLng, destLat, destLng) => {
     try {
       console.log('Fetching directions from:', startLat, startLng);
@@ -532,25 +562,21 @@ const TrackLocation = () => {
         ]);
       } else {
         console.error('Directions API error:', data);
-        // Add more detailed error handling
+        // If directions fail, at least center on destination
+        centerMapOnDestination();
+        
         if (data.status === 'ZERO_RESULTS') {
-          setError(
-            'No route found between these locations. Try a closer destination.'
-          );
+          setError('No route found between these locations. Try a closer destination.');
         } else if (data.status === 'INVALID_REQUEST') {
-          setError(
-            'Invalid request. Please check the destination coordinates.'
-          );
+          setError('Invalid request. Please check the destination coordinates.');
         } else {
-          setError(
-            'Directions request failed: ' +
-              data.status +
-              (data.error_message ? ' - ' + data.error_message : '')
-          );
+          setError('Directions request failed: ' + data.status + (data.error_message ? ' - ' + data.error_message : ''));
         }
       }
     } catch (err) {
       console.error('Fetch error:', err);
+      // If fetch fails, at least center on destination
+      centerMapOnDestination();
       setError('Error fetching directions: ' + err.message);
     } finally {
       setLoading(false);
@@ -869,7 +895,6 @@ const TrackLocation = () => {
           <Ionicons name="headset" size={24} color="#fff"/>
         </TouchableOpacity>
 
-
       </ThemedView>
     );
   }
@@ -905,12 +930,20 @@ const TrackLocation = () => {
           style={styles.map}
           provider={PROVIDER_GOOGLE}
           initialRegion={{
-            latitude: currentLocation.latitude,
-            longitude: currentLocation.longitude,
+            latitude: destinationLat ? parseFloat(destinationLat) : currentLocation.latitude,
+            longitude: destinationLng ? parseFloat(destinationLng) : currentLocation.longitude,
             latitudeDelta: 0.01,
             longitudeDelta: 0.01,
           }}
           showsUserLocation
+          onMapReady={() => {
+            // Center on destination when map is ready
+            if (destinationLat && destinationLng) {
+              setTimeout(() => {
+                centerMapOnDestination();
+              }, 1000);
+            }
+          }}
         >
           {/* Current location marker */}
           <Marker
@@ -930,7 +963,6 @@ const TrackLocation = () => {
               pinColor="red"
             />
           )}
-
           {/* Route polyline */}
           {directions && directions.length > 0 && (
             <Polyline

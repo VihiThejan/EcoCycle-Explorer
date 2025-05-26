@@ -13,6 +13,7 @@ import 'react-native-reanimated';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { LocationProvider } from '@/components/LocationSearch/LocationContext';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { AttractionProvider } from '@/contexts/AttractionContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -38,35 +39,27 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <LocationProvider>
-          <GestureHandlerRootView style={{ flex: 1 }}>
-            <ThemeProvider
-              value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
-            >
-              <Stack>
-                <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen
-                  name="VoiceNavigation/index"
-                  options={{
-                    headerTitle: 'Voice Navigation',
+        <AttractionProvider>
+          <LocationProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <ThemeProvider
+                value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+              >
+                <Stack
+                  screenOptions={{
                     headerShown: false,
                   }}
-                />
-                <Stack.Screen
-                  name="VoiceNavigation/ChooseLocation"
-                  options={{ headerTitle: 'Choose Location' }}
-                />
-                <Stack.Screen
-                  name="VoiceNavigation/testing"
-                  options={{ headerTitle: 'Testing' }}
-                />
-                <Stack.Screen name="+not-found" />
-              </Stack>
-              <StatusBar style="auto" />
-            </ThemeProvider>
-          </GestureHandlerRootView>
-        </LocationProvider>
+                >
+                  <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                  <Stack.Screen name="all-attractions" options={{ headerShown: false }} />
+                  <Stack.Screen name="all-routes" options={{ headerShown: false }} />
+                  <Stack.Screen name="all-trending" options={{ headerShown: false }} />
+                </Stack>
+                <StatusBar style="auto" />
+              </ThemeProvider>
+            </GestureHandlerRootView>
+          </LocationProvider>
+        </AttractionProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );
