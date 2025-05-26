@@ -1,134 +1,222 @@
 /* eslint-disable no-unused-vars */
 import React from "react";
-import { Typography, Box } from "@mui/material";
-import CardRow from "./CardRow";
-import MonthlyProgress from "../../components/Monthly_pogress_Chart/MonthlyProgressChart";
-import CustomerFeedbackList from "../../components/HomeCustomerFeedbackList/HomeCustomerFeedbackList";
-import HotelList from "../../components/HomeTopHotels/TopHotels";
-import ServiceStationList from "../../components/TopServiceStations/TopServiceStations";
+import { Typography, Box, Paper, Grid } from "@mui/material";
+import { styled } from "@mui/material/styles";
+import CardRow from "./Cardrow";
+import DashboardCharts from "../../components/charts/DashboardCharts";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import PeopleIcon from "@mui/icons-material/People";
+import RouteIcon from "@mui/icons-material/Route";
+import EventIcon from "@mui/icons-material/Event";
 
+const StyledContainer = styled(Box)(({ theme }) => ({
+  display: "flex",
+  flexDirection: "column",
+  width: "100%",
+  minHeight: "100vh",
+  backgroundColor: "#f8fffe",
+  padding: "24px",
+  gap: "24px",
+}));
 
-export default function Home() {
+const WelcomeSection = styled(Paper)(({ theme }) => ({
+  background: "linear-gradient(135deg, #04bd4e 0%, #02a644 100%)",
+  color: "white",
+  borderRadius: "20px",
+  padding: "32px",
+  marginBottom: "24px",
+  position: "relative",
+  overflow: "hidden",
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    top: "-50px",
+    right: "-50px",
+    width: "200px",
+    height: "200px",
+    background: "rgba(255, 255, 255, 0.1)",
+    borderRadius: "50%",
+  },
+  "&::after": {
+    content: '""',
+    position: "absolute",
+    bottom: "-100px",
+    left: "-100px",
+    width: "300px",
+    height: "300px",
+    background: "rgba(255, 255, 255, 0.05)",
+    borderRadius: "50%",
+  },
+}));
+
+const QuickStatsCard = styled(Paper)(({ theme }) => ({
+  padding: "20px",
+  borderRadius: "16px",
+  textAlign: "center",
+  boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
+  transition: "transform 0.3s ease",
+  "&:hover": {
+    transform: "translateY(-4px)",
+  },
+}));
+
+const Home = () => {
+  const currentDate = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  const quickStats = [
+    {
+      title: "Today's Active Users",
+      value: "234",
+      icon: <PeopleIcon sx={{ fontSize: 32, color: "#04bd4e" }} />,
+      trend: "+12%",
+    },
+    {
+      title: "New Routes Created",
+      value: "8",
+      icon: <RouteIcon sx={{ fontSize: 32, color: "#2196F3" }} />,
+      trend: "+5%",
+    },
+    {
+      title: "Upcoming Events",
+      value: "12",
+      icon: <EventIcon sx={{ fontSize: 32, color: "#FF9800" }} />,
+      trend: "+3%",
+    },
+    {
+      title: "Growth Rate",
+      value: "18%",
+      icon: <TrendingUpIcon sx={{ fontSize: 32, color: "#9C27B0" }} />,
+      trend: "+2%",
+    },
+  ];
+
   return (
-    <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        width:"100%", 
-        marginLeft:"",
-        minHeight: "100vh",
-        backgroundColor: "#f4f4f4",
-        padding: "16px",
-        transition: "all 0.3s ease", 
-      }}
-    >
-      {/* Welcome Message */}
-      <Box sx={{ marginBottom: "24px", textAlign: "start", marginLeft: "10px" }}>
+    <StyledContainer>
+      {/* Welcome Section */}
+      <WelcomeSection elevation={0}>
         <Typography
           variant="h4"
           sx={{
-            fontWeight: "bold",
+            fontWeight: 700,
             marginBottom: "8px",
-            color: "#333",
+            position: "relative",
+            zIndex: 1,
           }}
         >
-          Welcome to Your Dashboard
+          Welcome to EcoCycle Explorer Admin
+        </Typography>
+        <Typography
+          variant="h6"
+          sx={{
+            opacity: 0.9,
+            marginBottom: "16px",
+            position: "relative",
+            zIndex: 1,
+          }}
+        >
+          {currentDate}
         </Typography>
         <Typography
           variant="body1"
           sx={{
-            color: "#666",
+            opacity: 0.8,
+            maxWidth: "600px",
+            position: "relative",
+            zIndex: 1,
           }}
         >
-          Here’s an overview of your key metrics. Stay updated with your data!
+          Monitor your platform's performance, manage users and content, and track the growth of the EcoCycle Explorer community.
         </Typography>
-      </Box>
+      </WelcomeSection>
 
-      {/* Card Row */}
+      {/* Main Stats Cards */}
       <CardRow />
 
-      {/* Chart Row */}
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: { xs: "column", md: "row" }, // Stack vertically on small screens
-          gap: "16px",
-          marginTop: "24px",
+      {/* Quick Stats */}
+      <Grid container spacing={3} sx={{ mb: 3 }}>
+        {quickStats.map((stat, index) => (
+          <Grid item xs={12} sm={6} md={3} key={index}>
+            <QuickStatsCard>
+              {stat.icon}
+              <Typography variant="h4" sx={{ fontWeight: 700, my: 1, color: "#333" }}>
+                {stat.value}
+              </Typography>
+              <Typography variant="body2" color="textSecondary" gutterBottom>
+                {stat.title}
+              </Typography>
+              <Typography 
+                variant="caption" 
+                sx={{ 
+                  color: "#04bd4e", 
+                  fontWeight: 600,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 0.5,
+                }}
+              >
+                <TrendingUpIcon sx={{ fontSize: 16 }} />
+                {stat.trend}
+              </Typography>
+            </QuickStatsCard>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* Charts Section */}
+      <DashboardCharts />
+
+      {/* Recent Activity Summary */}
+      <Paper 
+        sx={{ 
+          p: 3, 
+          borderRadius: "16px", 
+          boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)" 
         }}
       >
-        {/* Left Side: Bar Chart */}
-        <Box
-          sx={{
-            flex: 7, // 70% width
-            backgroundColor: "#fff",
-            borderRadius: "8px",
-            padding: "16px",
-            boxShadow: "0px 1px 3px rgba(0,0,0,0.2)",
-            minHeight: "300px",
-          }}
-        >
-          <MonthlyProgress />
-        </Box>
-
-      {/* Right Side: Customer Feedbacks */}
-      <Box
-          sx={{
-            flex: 3, // 30% width
-            backgroundColor: "#fff",
-            borderRadius: "8px",
-            padding: "16px",
-            boxShadow: "0px 1px 3px rgba(0,0,0,0.2)",
-            minHeight: "300px",
-          }}
->
-        <CustomerFeedbackList />
-      </Box>
-      </Box>
-
-
-      {/* Right Side: Top Visiting Hotels and Service Stations */}
-      <Box
-        sx={{
-          marginTop:"20px",
-          flex: 3,
-          backgroundColor: "#fff",
-          borderRadius: "8px",
-          padding: "16px",
-          boxShadow: "0px 1px 3px rgba(0,0,0,0.2)",
-          minHeight: "300px", 
-          display: "flex", 
-          gap: "16px", 
-        }}
-      >
-        {/* Left: Top Visiting Hotels */}
-        <Box
-          sx={{
-            flex: 1, // Equal width
-            backgroundColor: "#f9f9f9",
-            borderRadius: "8px",
-            padding: "8px",
-            boxShadow: "0px 1px 3px rgba(0,0,0,0.1)",
-          }}
-        >
-          <HotelList />
-        </Box>
-
-        {/* Right: Service Stations */}
-        <Box
-          sx={{
-            flex: 1, // Equal width
-            backgroundColor: "#f9f9f9",
-            borderRadius: "8px",
-            padding: "8px",
-            boxShadow: "0px 1px 3px rgba(0,0,0,0.1)",
-          }}
-        >
-          <ServiceStationList />
-        </Box>
-      </Box>
-
-
-    
-    </Box>
+        <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#333" }}>
+          Recent Activity Summary
+        </Typography>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={4}>
+            <Box sx={{ textAlign: "center", p: 2 }}>
+              <Typography variant="h3" sx={{ color: "#04bd4e", fontWeight: 700 }}>
+                47
+              </Typography>
+              <Typography variant="body2" color="textSecondary">
+                New users this week
+              </Typography>
+            </Box>
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <Box sx={{ textAlign: "center", p: 2 }}>
+              <Typography variant="h3" sx={{ color: "#2196F3", fontWeight: 700 }}>
+                23
+              </Typography>
+              <Typography variant="body2" color="textSecondary">
+                Routes created today
+              </Typography>
+            </Box>
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <Box sx={{ textAlign: "center", p: 2 }}>
+              <Typography variant="h3" sx={{ color: "#FF9800", fontWeight: 700 }}>
+                156
+              </Typography>
+              <Typography variant="body2" color="textSecondary">
+                Total destinations
+              </Typography>
+            </Box>
+          </Grid>
+        </Grid>
+      </Paper>
+    </StyledContainer>
   );
-}
+};
+
+export default Home;
