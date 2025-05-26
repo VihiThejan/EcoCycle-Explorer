@@ -213,7 +213,7 @@ const ResultScreen = () => {
         console.log("Sending Request:", JSON.stringify(requestData));
 
         const response = await axios.post(
-          "http://192.168.142.1:4000/api/route/recommend-routes",
+          "http://178.128.27.126/api/route/recommend-routes",
           requestData,
           {
             headers: { "Content-Type": "application/json" },
