@@ -4,39 +4,39 @@ import Typography from "@mui/material/Typography";
 import { styled } from "@mui/material/styles";
 
 const StyledCard = styled(Box)(({ theme, gradient }) => ({
-  background: gradient || "linear-gradient(135deg, #04bd4e 0%, #02a644 100%)",
+  background: gradient || "linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)",
   color: "#fff",
   borderRadius: "16px",
-  padding: "24px",
+  padding: "20px",
   display: "flex",
   flexDirection: "row",
   alignItems: "center",
   justifyContent: "space-between",
-  minWidth: "280px",
-  height: "120px",
-  boxShadow: "0 8px 32px rgba(4, 189, 78, 0.3)",
+  minWidth: "240px",
+  height: "100px",
+  boxShadow: "0 4px 20px rgba(30, 58, 138, 0.15)",
   transition: "all 0.3s ease",
   position: "relative",
   overflow: "hidden",
   "&:hover": {
-    transform: "translateY(-4px)",
-    boxShadow: "0 12px 40px rgba(4, 189, 78, 0.4)",
+    transform: "translateY(-2px)",
+    boxShadow: "0 8px 25px rgba(30, 58, 138, 0.2)",
   },
   "&::before": {
     content: '""',
     position: "absolute",
     top: 0,
     right: 0,
-    width: "100px",
-    height: "100px",
+    width: "80px",
+    height: "80px",
     background: "rgba(255, 255, 255, 0.1)",
     borderRadius: "50%",
-    transform: "translate(30px, -30px)",
+    transform: "translate(25px, -25px)",
   },
 }));
 
 const IconContainer = styled(Box)({
-  fontSize: "48px",
+  fontSize: "40px",
   color: "rgba(255, 255, 255, 0.9)",
   display: "flex",
   alignItems: "center",
@@ -57,12 +57,12 @@ const CardComponent = ({ title, amount, icon, gradient }) => {
     <StyledCard gradient={gradient}>
       <ContentContainer>
         <Typography 
-          variant="h6" 
+          variant="body2" 
           sx={{ 
-            fontWeight: 600, 
-            marginBottom: "8px",
-            opacity: 0.9,
-            fontSize: "0.875rem"
+            fontWeight: 500, 
+            marginBottom: "4px",
+            opacity: 0.8,
+            fontSize: "0.75rem"
           }}
         >
           {title}
@@ -71,7 +71,7 @@ const CardComponent = ({ title, amount, icon, gradient }) => {
           variant="h4" 
           sx={{ 
             fontWeight: 700,
-            fontSize: "2rem"
+            fontSize: "1.75rem"
           }}
         >
           {amount}

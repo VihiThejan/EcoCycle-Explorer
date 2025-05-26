@@ -16,8 +16,8 @@ const AppBarStyled = styled(MuiAppBar, {
   shouldForwardProp: (prop) => prop !== "open",
 })(({ theme, open }) => ({
   zIndex: theme.zIndex.drawer + 1,
-  background: "linear-gradient(135deg, #04bd4e 0%, #02a644 100%)",
-  boxShadow: "0 4px 20px 0 rgba(4, 189, 78, 0.3)",
+  background: "linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)",
+  boxShadow: "0 4px 20px 0 rgba(30, 58, 138, 0.15)",
   transition: theme.transitions.create(["width", "margin"], {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,

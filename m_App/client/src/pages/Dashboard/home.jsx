@@ -14,49 +14,55 @@ const StyledContainer = styled(Box)(({ theme }) => ({
   flexDirection: "column",
   width: "100%",
   minHeight: "100vh",
-  backgroundColor: "#f8fffe",
-  padding: "24px",
-  gap: "24px",
+  backgroundColor: "#f8fafc",
+  padding: "20px",
+  gap: "20px",
+  [theme.breakpoints.down('md')]: {
+    padding: "16px",
+    gap: "16px",
+  },
 }));
 
 const WelcomeSection = styled(Paper)(({ theme }) => ({
-  background: "linear-gradient(135deg, #04bd4e 0%, #02a644 100%)",
+  background: "linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)",
   color: "white",
-  borderRadius: "20px",
-  padding: "32px",
-  marginBottom: "24px",
+  borderRadius: "16px",
+  padding: "24px",
+  marginBottom: "16px",
   position: "relative",
   overflow: "hidden",
+  [theme.breakpoints.down('md')]: {
+    padding: "20px",
+  },
   "&::before": {
     content: '""',
     position: "absolute",
-    top: "-50px",
-    right: "-50px",
-    width: "200px",
-    height: "200px",
+    top: "-40px",
+    right: "-40px",
+    width: "160px",
+    height: "160px",
     background: "rgba(255, 255, 255, 0.1)",
     borderRadius: "50%",
   },
   "&::after": {
     content: '""',
     position: "absolute",
-    bottom: "-100px",
-    left: "-100px",
-    width: "300px",
-    height: "300px",
+    bottom: "-80px",
+    left: "-80px",
+    width: "240px",
+    height: "240px",
     background: "rgba(255, 255, 255, 0.05)",
     borderRadius: "50%",
   },
 }));
 
 const QuickStatsCard = styled(Paper)(({ theme }) => ({
-  padding: "20px",
-  borderRadius: "16px",
+  padding: "16px",
+  borderRadius: "12px",
   textAlign: "center",
-  boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
   transition: "transform 0.3s ease",
   "&:hover": {
-    transform: "translateY(-4px)",
+    transform: "translateY(-2px)",
   },
 }));
 
@@ -72,25 +78,25 @@ const Home = () => {
     {
       title: "Today's Active Users",
       value: "234",
-      icon: <PeopleIcon sx={{ fontSize: 32, color: "#04bd4e" }} />,
+      icon: <PeopleIcon sx={{ fontSize: 28, color: "#1e3a8a" }} />,
       trend: "+12%",
     },
     {
       title: "New Routes Created",
       value: "8",
-      icon: <RouteIcon sx={{ fontSize: 32, color: "#2196F3" }} />,
+      icon: <RouteIcon sx={{ fontSize: 28, color: "#0284c7" }} />,
       trend: "+5%",
     },
     {
       title: "Upcoming Events",
       value: "12",
-      icon: <EventIcon sx={{ fontSize: 32, color: "#FF9800" }} />,
+      icon: <EventIcon sx={{ fontSize: 28, color: "#059669" }} />,
       trend: "+3%",
     },
     {
       title: "Growth Rate",
       value: "18%",
-      icon: <TrendingUpIcon sx={{ fontSize: 32, color: "#9C27B0" }} />,
+      icon: <TrendingUpIcon sx={{ fontSize: 28, color: "#7c3aed" }} />,
       trend: "+2%",
     },
   ];
@@ -106,6 +112,7 @@ const Home = () => {
             marginBottom: "8px",
             position: "relative",
             zIndex: 1,
+            fontSize: { xs: "1.75rem", md: "2.125rem" },
           }}
         >
           Welcome to EcoCycle Explorer Admin
@@ -114,9 +121,10 @@ const Home = () => {
           variant="h6"
           sx={{
             opacity: 0.9,
-            marginBottom: "16px",
+            marginBottom: "12px",
             position: "relative",
             zIndex: 1,
+            fontSize: { xs: "1rem", md: "1.25rem" },
           }}
         >
           {currentDate}
@@ -128,6 +136,7 @@ const Home = () => {
             maxWidth: "600px",
             position: "relative",
             zIndex: 1,
+            fontSize: { xs: "0.875rem", md: "1rem" },
           }}
         >
           Monitor your platform's performance, manage users and content, and track the growth of the EcoCycle Explorer community.
@@ -138,29 +147,30 @@ const Home = () => {
       <CardRow />
 
       {/* Quick Stats */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
+      <Grid container spacing={2} sx={{ mb: 2 }}>
         {quickStats.map((stat, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
+          <Grid item xs={6} sm={3} key={index}>
             <QuickStatsCard>
               {stat.icon}
-              <Typography variant="h4" sx={{ fontWeight: 700, my: 1, color: "#333" }}>
+              <Typography variant="h5" sx={{ fontWeight: 700, my: 1, color: "#1e293b", fontSize: { xs: "1.25rem", md: "1.5rem" } }}>
                 {stat.value}
               </Typography>
-              <Typography variant="body2" color="textSecondary" gutterBottom>
+              <Typography variant="body2" color="textSecondary" gutterBottom sx={{ fontSize: "0.75rem" }}>
                 {stat.title}
               </Typography>
               <Typography 
                 variant="caption" 
                 sx={{ 
-                  color: "#04bd4e", 
+                  color: "#059669", 
                   fontWeight: 600,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   gap: 0.5,
+                  fontSize: "0.7rem",
                 }}
               >
-                <TrendingUpIcon sx={{ fontSize: 16 }} />
+                <TrendingUpIcon sx={{ fontSize: 14 }} />
                 {stat.trend}
               </Typography>
             </QuickStatsCard>
@@ -174,47 +184,102 @@ const Home = () => {
       {/* Recent Activity Summary */}
       <Paper 
         sx={{ 
-          p: 3, 
-          borderRadius: "16px", 
-          boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)" 
+          p: { xs: 2, md: 3 }, 
+          borderRadius: "12px",
+          mt: 2,
         }}
       >
-        <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#333" }}>
+        <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#1e293b", fontSize: "1.1rem" }}>
           Recent Activity Summary
         </Typography>
         <Grid container spacing={2}>
           <Grid item xs={12} md={4}>
             <Box sx={{ textAlign: "center", p: 2 }}>
-              <Typography variant="h3" sx={{ color: "#04bd4e", fontWeight: 700 }}>
+              <Typography variant="h3" sx={{ color: "#1e3a8a", fontWeight: 700, fontSize: { xs: "1.75rem", md: "3rem" } }}>
                 47
               </Typography>
-              <Typography variant="body2" color="textSecondary">
+              <Typography variant="body2" color="textSecondary" sx={{ fontSize: "0.8rem" }}>
                 New users this week
               </Typography>
             </Box>
           </Grid>
           <Grid item xs={12} md={4}>
             <Box sx={{ textAlign: "center", p: 2 }}>
-              <Typography variant="h3" sx={{ color: "#2196F3", fontWeight: 700 }}>
+              <Typography variant="h3" sx={{ color: "#0284c7", fontWeight: 700, fontSize: { xs: "1.75rem", md: "3rem" } }}>
                 23
               </Typography>
-              <Typography variant="body2" color="textSecondary">
+              <Typography variant="body2" color="textSecondary" sx={{ fontSize: "0.8rem" }}>
                 Routes created today
               </Typography>
             </Box>
           </Grid>
           <Grid item xs={12} md={4}>
             <Box sx={{ textAlign: "center", p: 2 }}>
-              <Typography variant="h3" sx={{ color: "#FF9800", fontWeight: 700 }}>
+              <Typography variant="h3" sx={{ color: "#059669", fontWeight: 700, fontSize: { xs: "1.75rem", md: "3rem" } }}>
                 156
               </Typography>
-              <Typography variant="body2" color="textSecondary">
+              <Typography variant="body2" color="textSecondary" sx={{ fontSize: "0.8rem" }}>
                 Total destinations
               </Typography>
             </Box>
           </Grid>
         </Grid>
       </Paper>
+
+      {/* Platform Insights */}
+      <Grid container spacing={2}>
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ p: 2, borderRadius: "12px", height: "200px" }}>
+            <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#1e293b", fontSize: "1rem" }}>
+              Platform Health
+            </Typography>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography variant="body2" color="textSecondary">Server Uptime</Typography>
+                <Typography variant="body2" sx={{ color: "#059669", fontWeight: 600 }}>99.9%</Typography>
+              </Box>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography variant="body2" color="textSecondary">API Response Time</Typography>
+                <Typography variant="body2" sx={{ color: "#0284c7", fontWeight: 600 }}>120ms</Typography>
+              </Box>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography variant="body2" color="textSecondary">Active Sessions</Typography>
+                <Typography variant="body2" sx={{ color: "#1e3a8a", fontWeight: 600 }}>1,247</Typography>
+              </Box>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography variant="body2" color="textSecondary">Error Rate</Typography>
+                <Typography variant="body2" sx={{ color: "#dc2626", fontWeight: 600 }}>0.1%</Typography>
+              </Box>
+            </Box>
+          </Paper>
+        </Grid>
+        
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ p: 2, borderRadius: "12px", height: "200px" }}>
+            <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#1e293b", fontSize: "1rem" }}>
+              User Engagement
+            </Typography>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography variant="body2" color="textSecondary">Daily Active Users</Typography>
+                <Typography variant="body2" sx={{ color: "#1e3a8a", fontWeight: 600 }}>892</Typography>
+              </Box>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography variant="body2" color="textSecondary">Average Session Time</Typography>
+                <Typography variant="body2" sx={{ color: "#059669", fontWeight: 600 }}>24m</Typography>
+              </Box>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography variant="body2" color="textSecondary">Routes Completed</Typography>
+                <Typography variant="body2" sx={{ color: "#7c3aed", fontWeight: 600 }}>156</Typography>
+              </Box>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography variant="body2" color="textSecondary">User Satisfaction</Typography>
+                <Typography variant="body2" sx={{ color: "#0284c7", fontWeight: 600 }}>4.8/5</Typography>
+              </Box>
+            </Box>
+          </Paper>
+        </Grid>
+      </Grid>
     </StyledContainer>
   );
 };

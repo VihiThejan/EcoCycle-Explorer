@@ -58,7 +58,7 @@ const DrawerHeader = styled("div")(({ theme }) => ({
   alignItems: "center",
   justifyContent: "space-between",
   padding: theme.spacing(0, 2),
-  background: "linear-gradient(135deg, #04bd4e 0%, #02a644 100%)",
+  background: "linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)",
   color: "white",
   minHeight: "64px",
 }));
@@ -69,23 +69,23 @@ const Drawer = styled(MuiDrawer)(({ theme, open }) => ({
   whiteSpace: "nowrap",
   boxSizing: "border-box",
   "& .MuiDrawer-paper": {
-    background: "linear-gradient(180deg, #ffffff 0%, #f8fffe 100%)",
-    borderRight: "1px solid #e0f2e7",
+    background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+    borderRight: "1px solid #e2e8f0",
   },
   ...(open && {
     ...openedMixin(theme),
     "& .MuiDrawer-paper": {
       ...openedMixin(theme),
-      background: "linear-gradient(180deg, #ffffff 0%, #f8fffe 100%)",
-      borderRight: "1px solid #e0f2e7",
+      background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+      borderRight: "1px solid #e2e8f0",
     },
   }),
   ...(!open && {
     ...closedMixin(theme),
     "& .MuiDrawer-paper": {
       ...closedMixin(theme),
-      background: "linear-gradient(180deg, #ffffff 0%, #f8fffe 100%)",
-      borderRight: "1px solid #e0f2e7",
+      background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+      borderRight: "1px solid #e2e8f0",
     },
   }),
 }));
@@ -95,17 +95,17 @@ const StyledListItemButton = styled(ListItemButton)(({ theme, active }) => ({
   borderRadius: "12px",
   transition: "all 0.3s ease",
   "&:hover": {
-    backgroundColor: "#e8f5e8",
+    backgroundColor: "#e0f2fe",
     transform: "translateX(4px)",
   },
   ...(active && {
-    backgroundColor: "rgba(4, 189, 78, 0.1)",
-    borderLeft: "4px solid #04bd4e",
+    backgroundColor: "rgba(30, 58, 138, 0.1)",
+    borderLeft: "4px solid #1e3a8a",
     "& .MuiListItemIcon-root": {
-      color: "#04bd4e",
+      color: "#1e3a8a",
     },
     "& .MuiListItemText-primary": {
-      color: "#04bd4e",
+      color: "#1e3a8a",
       fontWeight: 600,
     },
   }),
@@ -113,7 +113,7 @@ const StyledListItemButton = styled(ListItemButton)(({ theme, active }) => ({
 
 const SectionHeader = styled(Typography)(({ theme }) => ({
   padding: "16px 16px 8px 16px",
-  color: "#666",
+  color: "#64748b",
   fontSize: "0.75rem",
   fontWeight: 600,
   textTransform: "uppercase",
@@ -182,7 +182,7 @@ const Sidebar = ({ open, handleDrawerClose, handleLogout }) => {
               minWidth: 0, 
               mr: open ? 3 : "auto", 
               justifyContent: "center",
-              color: isActive(path) ? "#04bd4e" : "#666",
+              color: isActive(path) ? "#1e3a8a" : "#64748b",
             }}>
               {icon}
             </ListItemIcon>
@@ -209,7 +209,7 @@ const Sidebar = ({ open, handleDrawerClose, handleLogout }) => {
         {open ? (
           <>
             <StyledListItemButton onClick={() => toggleSection(sectionKey)}>
-              <ListItemIcon sx={{ minWidth: 0, mr: 3, justifyContent: "center", color: "#666" }}>
+              <ListItemIcon sx={{ minWidth: 0, mr: 3, justifyContent: "center", color: "#64748b" }}>
                 <GroupIcon />
               </ListItemIcon>
               <ListItemText 
@@ -218,7 +218,7 @@ const Sidebar = ({ open, handleDrawerClose, handleLogout }) => {
                   "& .MuiListItemText-primary": {
                     fontSize: "0.875rem",
                     fontWeight: 500,
-                    color: "#333",
+                    color: "#334155",
                   }
                 }}
               />
@@ -255,35 +255,35 @@ const Sidebar = ({ open, handleDrawerClose, handleLogout }) => {
           {renderRoutes(mainRoutes)}
         </List>
         
-        <Divider sx={{ my: 2, mx: 2, backgroundColor: "#e0f2e7" }} />
+        <Divider sx={{ my: 2, mx: 2, backgroundColor: "#e2e8f0" }} />
         
         <List>
           {renderExpandableSection("Management", managementRoutes, "management")}
         </List>
         
-        <Divider sx={{ my: 1, mx: 2, backgroundColor: "#e0f2e7" }} />
+        <Divider sx={{ my: 1, mx: 2, backgroundColor: "#e2e8f0" }} />
         
         <List>
           {renderExpandableSection("Content", contentRoutes, "content")}
         </List>
         
-        <Divider sx={{ my: 1, mx: 2, backgroundColor: "#e0f2e7" }} />
+        <Divider sx={{ my: 1, mx: 2, backgroundColor: "#e2e8f0" }} />
         
         <List>
           {renderExpandableSection("System", systemRoutes, "system")}
         </List>
       </Box>
 
-      <Box sx={{ borderTop: "1px solid #e0f2e7", p: 1 }}>
+      <Box sx={{ borderTop: "1px solid #e2e8f0", p: 1 }}>
         <ListItem disablePadding>
           <Tooltip title={!open ? "Logout" : ""} placement="right">
             <StyledListItemButton 
               onClick={handleLogout} 
               sx={{ 
                 justifyContent: open ? "initial" : "center",
-                color: "#d32f2f",
+                color: "#dc2626",
                 "&:hover": {
-                  backgroundColor: "#ffebee",
+                  backgroundColor: "#fef2f2",
                 }
               }}
             >
@@ -291,7 +291,7 @@ const Sidebar = ({ open, handleDrawerClose, handleLogout }) => {
                 minWidth: 0, 
                 mr: open ? 3 : "auto", 
                 justifyContent: "center",
-                color: "#d32f2f",
+                color: "#dc2626",
               }}>
                 <LogoutIcon />
               </ListItemIcon>

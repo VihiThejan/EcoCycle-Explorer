@@ -33,8 +33,8 @@ const DashboardCharts = () => {
       {
         label: "New Users",
         data: [65, 89, 120, 151, 189, 234],
-        borderColor: "#04bd4e",
-        backgroundColor: "rgba(4, 189, 78, 0.1)",
+        borderColor: "#1e3a8a",
+        backgroundColor: "rgba(30, 58, 138, 0.1)",
         tension: 0.4,
         fill: true,
       },
@@ -48,11 +48,11 @@ const DashboardCharts = () => {
         label: "Route Usage",
         data: [45, 32, 28, 38, 25],
         backgroundColor: [
-          "#04bd4e",
-          "#2196F3",
-          "#FF9800",
-          "#9C27B0",
-          "#E91E63",
+          "#1e3a8a",
+          "#0284c7",
+          "#059669",
+          "#7c3aed",
+          "#dc2626",
         ],
         borderWidth: 0,
       },
@@ -65,8 +65,8 @@ const DashboardCharts = () => {
       {
         label: "Active Users",
         data: [120, 145, 167, 189],
-        backgroundColor: "rgba(4, 189, 78, 0.8)",
-        borderColor: "#04bd4e",
+        backgroundColor: "rgba(30, 58, 138, 0.8)",
+        borderColor: "#1e3a8a",
         borderWidth: 1,
         borderRadius: 8,
       },
@@ -80,8 +80,11 @@ const DashboardCharts = () => {
       legend: {
         position: "bottom",
         labels: {
-          padding: 20,
+          padding: 15,
           usePointStyle: true,
+          font: {
+            size: 12,
+          },
         },
       },
     },
@@ -90,10 +93,20 @@ const DashboardCharts = () => {
         grid: {
           color: "rgba(0, 0, 0, 0.05)",
         },
+        ticks: {
+          font: {
+            size: 11,
+          },
+        },
       },
       x: {
         grid: {
           display: false,
+        },
+        ticks: {
+          font: {
+            size: 11,
+          },
         },
       },
     },
@@ -106,29 +119,31 @@ const DashboardCharts = () => {
       legend: {
         position: "bottom",
         labels: {
-          padding: 15,
+          padding: 10,
           usePointStyle: true,
+          font: {
+            size: 11,
+          },
         },
       },
     },
-    cutout: "60%",
+    cutout: "65%",
   };
 
   return (
-    <Grid container spacing={3}>
+    <Grid container spacing={2}>
       <Grid item xs={12} md={8}>
         <Paper 
           sx={{ 
-            p: 3, 
-            borderRadius: "16px", 
-            boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
-            height: "400px"
+            p: 2, 
+            borderRadius: "12px", 
+            height: "300px"
           }}
         >
-          <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#333" }}>
+          <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#1e293b", fontSize: "1rem" }}>
             User Growth Trend
           </Typography>
-          <Box sx={{ height: "320px" }}>
+          <Box sx={{ height: "240px" }}>
             <Line data={userGrowthData} options={chartOptions} />
           </Box>
         </Paper>
@@ -137,16 +152,15 @@ const DashboardCharts = () => {
       <Grid item xs={12} md={4}>
         <Paper 
           sx={{ 
-            p: 3, 
-            borderRadius: "16px", 
-            boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
-            height: "400px"
+            p: 2, 
+            borderRadius: "12px", 
+            height: "300px"
           }}
         >
-          <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#333" }}>
+          <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#1e293b", fontSize: "1rem" }}>
             Route Popularity
           </Typography>
-          <Box sx={{ height: "320px" }}>
+          <Box sx={{ height: "240px" }}>
             <Doughnut data={routeUsageData} options={doughnutOptions} />
           </Box>
         </Paper>
@@ -155,16 +169,15 @@ const DashboardCharts = () => {
       <Grid item xs={12}>
         <Paper 
           sx={{ 
-            p: 3, 
-            borderRadius: "16px", 
-            boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
-            height: "350px"
+            p: 2, 
+            borderRadius: "12px", 
+            height: "280px"
           }}
         >
-          <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#333" }}>
+          <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: "#1e293b", fontSize: "1rem" }}>
             Weekly Activity
           </Typography>
-          <Box sx={{ height: "270px" }}>
+          <Box sx={{ height: "220px" }}>
             <Bar data={monthlyActivityData} options={chartOptions} />
           </Box>
         </Paper>

@@ -18,10 +18,8 @@ const CardRow = () => {
     activeUsers: 0,
   });
 
-  // Mock data - replace with actual API calls
   useEffect(() => {
     const fetchStats = async () => {
-      // Simulate API call
       setTimeout(() => {
         setStats({
           totalUsers: 1247,
@@ -42,37 +40,37 @@ const CardRow = () => {
       title: "Total Users",
       amount: stats.totalUsers.toLocaleString(),
       icon: <GroupIcon />,
-      gradient: "linear-gradient(135deg, #04bd4e 0%, #02a644 100%)",
+      gradient: "linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)",
     },
     {
       title: "Active Users",
       amount: stats.activeUsers.toLocaleString(),
       icon: <TrendingUpIcon />,
-      gradient: "linear-gradient(135deg, #2196F3 0%, #1976D2 100%)",
+      gradient: "linear-gradient(135deg, #0284c7 0%, #0369a1 100%)",
     },
     {
       title: "Cycling Routes",
       amount: stats.totalRoutes,
       icon: <RouteIcon />,
-      gradient: "linear-gradient(135deg, #FF9800 0%, #F57C00 100%)",
+      gradient: "linear-gradient(135deg, #059669 0%, #047857 100%)",
     },
     {
       title: "Destinations",
       amount: stats.totalDestinations,
       icon: <BeachAccessIcon />,
-      gradient: "linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%)",
+      gradient: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
     },
     {
       title: "Cultural Events",
       amount: stats.totalEvents,
       icon: <EventIcon />,
-      gradient: "linear-gradient(135deg, #E91E63 0%, #C2185B 100%)",
+      gradient: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)",
     },
     {
       title: "Staff Members",
       amount: stats.totalStaff,
       icon: <AdminPanelSettingsIcon />,
-      gradient: "linear-gradient(135deg, #607D8B 0%, #455A64 100%)",
+      gradient: "linear-gradient(135deg, #475569 0%, #334155 100%)",
     },
   ];
 
@@ -84,11 +82,11 @@ const CardRow = () => {
           xs: "1fr",
           sm: "repeat(2, 1fr)",
           md: "repeat(3, 1fr)",
-          lg: "repeat(3, 1fr)",
-          xl: "repeat(4, 1fr)",
+          lg: "repeat(4, 1fr)",
+          xl: "repeat(6, 1fr)",
         },
-        gap: "20px",
-        margin: "0 0 24px 0",
+        gap: "16px",
+        margin: "0 0 20px 0",
       }}
     >
       {cardData.map((data, index) => (

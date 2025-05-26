@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import CssBaseline from "@mui/material/CssBaseline";
-import { styled } from "@mui/material/styles";
+import { styled, useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Sidebar from "./components/sidebar/Sidebar";
 import AppBarComponent from "./components/appbar/Appbar";
 import Home from "./pages/Dashboard/home";
@@ -31,12 +32,23 @@ const DrawerHeader = styled("div")(({ theme }) => ({
 
 const App = () => {
   const { isLoggedIn, logout, loading } = useAuth();
-  const [open, setOpen] = React.useState(false);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [open, setOpen] = useState(!isMobile);
   const [superAdminExists, setSuperAdminExists] = useState(null);
   const [checkingSetup, setCheckingSetup] = useState(true);
 
   const handleDrawerOpen = () => setOpen(true);
   const handleDrawerClose = () => setOpen(false);
+
+  // Close sidebar on mobile when route changes
+  useEffect(() => {
+    if (isMobile) {
+      setOpen(false);
+    } else {
+      setOpen(true);
+    }
+  }, [isMobile]);
 
   useEffect(() => {
     checkSetupStatus();
@@ -76,7 +88,6 @@ const App = () => {
     );
   }
 
-  // If no superadmin exists, show setup page
   if (superAdminExists === false) {
     return (
       <Router>
@@ -90,10 +101,8 @@ const App = () => {
     <Router>
       <ToastContainer />
       <Routes>
-        {/* Public Route */}
         <Route path="/login" element={<SignIn />} />
 
-        {/* Protected Routes */}
         {isLoggedIn ? (
           <Route
             path="*"
@@ -110,7 +119,18 @@ const App = () => {
                   handleDrawerClose={handleDrawerClose}
                   handleLogout={logout}
                 />
-                <Box component="main" sx={{ width: "100%", flexGrow: 1, p: 3 }}>
+                <Box 
+                  component="main" 
+                  sx={{ 
+                    width: "100%", 
+                    flexGrow: 1, 
+                    p: { xs: 2, md: 3 },
+                    transition: theme.transitions.create('margin', {
+                      easing: theme.transitions.easing.sharp,
+                      duration: theme.transitions.duration.leavingScreen,
+                    }),
+                  }}
+                >
                   <DrawerHeader />
                   <Routes>
                     <Route path="/" element={<Home />} />
