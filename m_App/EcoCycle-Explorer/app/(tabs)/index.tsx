@@ -635,7 +635,7 @@ export default function Home() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>🔥 Trending This Week</Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/all-trending' as any)}>
               <Text style={styles.seeAllText}>View All</Text>
             </TouchableOpacity>
           </View>

@@ -43,23 +43,66 @@ export const getAllAttractions = expressAsyncHandler(async (req, res) => {
 // @GET("/attractions/mobile") - For mobile app (only published)
 export const getPublishedAttractions = expressAsyncHandler(async (req, res) => {
   try {
-    const { featured, trending, category, latitude, longitude, radius = 50 } = req.query;
+    const { 
+      featured, 
+      trending, 
+      category, 
+      latitude, 
+      longitude, 
+      radius = 50,
+      minRating,
+      limit = 50,
+      sortBy = 'rating',
+      enhanced,
+      search
+    } = req.query;
     
     const query = { isPublished: true };
     
     if (featured === 'true') query.showInFeaturedRoutes = true;
     if (trending === 'true') query.showInTrendingRoutes = true;
     if (category) query.category = category;
+    if (minRating) query.rating = { $gte: parseFloat(minRating) };
 
     let attractions;
 
-    // If location provided, find nearby attractions using aggregation
-    if (latitude && longitude) {
+    // Enhanced location-based search
+    if (latitude && longitude && enhanced) {
       const lat = parseFloat(latitude);
       const lng = parseFloat(longitude);
-      const radiusInMeters = parseFloat(radius) * 1000; // Convert km to meters
+      const radiusInMeters = parseFloat(radius) * 1000;
       
-      console.log(`Searching near: ${lat}, ${lng} within ${radiusInMeters}m`);
+      try {
+        attractions = await AttractionModel.aggregate([
+          {
+            $geoNear: {
+              near: { type: "Point", coordinates: [lng, lat] },
+              distanceField: "distance",
+              maxDistance: radiusInMeters,
+              spherical: true,
+              query: query
+            }
+          },
+          {
+            $addFields: {
+              distanceKm: { $divide: ["$distance", 1000] }
+            }
+          },
+          { $sort: getSortCriteria(sortBy) },
+          { $limit: parseInt(limit) }
+        ]);
+      } catch (geoError) {
+        console.log('Enhanced GeoNear failed, falling back:', geoError.message);
+        attractions = await AttractionModel.find(query)
+          .sort(getSortCriteria(sortBy))
+          .limit(parseInt(limit));
+      }
+    }
+    // Regular location search
+    else if (latitude && longitude) {
+      const lat = parseFloat(latitude);
+      const lng = parseFloat(longitude);
+      const radiusInMeters = parseFloat(radius) * 1000;
       
       try {
         attractions = await AttractionModel.aggregate([
@@ -73,19 +116,19 @@ export const getPublishedAttractions = expressAsyncHandler(async (req, res) => {
             }
           },
           { $sort: { distance: 1 } },
-          { $limit: 50 }
+          { $limit: parseInt(limit) }
         ]);
       } catch (geoError) {
-        console.log('GeoNear failed, falling back to regular query:', geoError.message);
-        // Fallback to regular query if geospatial fails
         attractions = await AttractionModel.find(query)
           .sort({ rating: -1, visitCount: -1 })
-          .limit(50);
+          .limit(parseInt(limit));
       }
-    } else {
+    }
+    // Regular search without location
+    else {
       attractions = await AttractionModel.find(query)
-        .sort({ rating: -1, visitCount: -1 })
-        .limit(50);
+        .sort(getSortCriteria(sortBy))
+        .limit(parseInt(limit));
     }
 
     console.log(`Found ${attractions.length} attractions`);
@@ -95,10 +138,26 @@ export const getPublishedAttractions = expressAsyncHandler(async (req, res) => {
     res.status(500).json({ 
       message: 'Failed to fetch attractions', 
       error: error.message,
-      attractions: [] // Return empty array on error
+      attractions: []
     });
   }
 });
+
+// Helper function for sort criteria
+function getSortCriteria(sortBy) {
+  switch (sortBy) {
+    case 'distance':
+      return { distance: 1 };
+    case 'rating':
+      return { rating: -1, visitCount: -1 };
+    case 'visitCount':
+      return { visitCount: -1, rating: -1 };
+    case 'name':
+      return { name: 1 };
+    default:
+      return { rating: -1, visitCount: -1 };
+  }
+}
 
 // @POST("/attractions")
 export const createAttraction = expressAsyncHandler(async (req, res) => {

@@ -131,6 +131,113 @@ class AttractionService {
       distance: `${this.calculateDistance(userLat, userLon, attraction.latitude, attraction.longitude).toFixed(1)} km`
     }));
   }
+
+  // Get attractions with enhanced location filtering
+  async getNearbyAttractionsEnhanced(
+    latitude: number, 
+    longitude: number, 
+    radius: number = 50,
+    options: {
+      category?: string;
+      minRating?: number;
+      limit?: number;
+      sortBy?: 'distance' | 'rating' | 'visitCount';
+    } = {}
+  ): Promise<Attraction[]> {
+    try {
+      const queryParams = new URLSearchParams();
+      queryParams.append('latitude', latitude.toString());
+      queryParams.append('longitude', longitude.toString());
+      queryParams.append('radius', radius.toString());
+      queryParams.append('enhanced', 'true');
+      
+      if (options.category) queryParams.append('category', options.category);
+      if (options.minRating) queryParams.append('minRating', options.minRating.toString());
+      if (options.limit) queryParams.append('limit', options.limit.toString());
+      if (options.sortBy) queryParams.append('sortBy', options.sortBy);
+
+      const endpoint = `/attractions/mobile?${queryParams.toString()}`;
+      const response: AttractionResponse = await this.makeRequest(endpoint);
+      
+      return response.attractions || [];
+    } catch (error) {
+      console.error('Failed to fetch enhanced nearby attractions:', error);
+      return [];
+    }
+  }
+
+  // Get attractions by multiple categories
+  async getAttractionsByCategories(categories: string[]): Promise<Attraction[]> {
+    try {
+      const allAttractions = await this.getPublishedAttractions();
+      return allAttractions.filter(attraction => 
+        categories.includes(attraction.category)
+      );
+    } catch (error) {
+      console.error('Failed to fetch attractions by categories:', error);
+      return [];
+    }
+  }
+
+  // Search attractions with enhanced filters
+  async searchAttractions(query: string, filters: {
+    category?: string;
+    minRating?: number;
+    hasEntryFee?: boolean;
+    latitude?: number;
+    longitude?: number;
+    radius?: number;
+  } = {}): Promise<Attraction[]> {
+    try {
+      let attractions = await this.getPublishedAttractions();
+      
+      // Apply location filter if provided
+      if (filters.latitude && filters.longitude) {
+        attractions = this.addDistanceToAttractions(
+          attractions, 
+          filters.latitude, 
+          filters.longitude
+        );
+        
+        if (filters.radius) {
+          attractions = attractions.filter(attraction => {
+            const distance = parseFloat(attraction.distance?.toString().replace(' km', '') || '999');
+            return distance <= filters.radius!;
+          });
+        }
+      }
+
+      // Apply text search
+      if (query) {
+        attractions = attractions.filter(attraction =>
+          attraction.name.toLowerCase().includes(query.toLowerCase()) ||
+          attraction.description.toLowerCase().includes(query.toLowerCase()) ||
+          attraction.address.toLowerCase().includes(query.toLowerCase()) ||
+          attraction.category.toLowerCase().includes(query.toLowerCase())
+        );
+      }
+
+      // Apply filters
+      if (filters.category) {
+        attractions = attractions.filter(attraction => attraction.category === filters.category);
+      }
+
+      if (filters.minRating) {
+        attractions = attractions.filter(attraction => attraction.rating >= filters.minRating!);
+      }
+
+      if (filters.hasEntryFee !== undefined) {
+        attractions = attractions.filter(attraction => 
+          filters.hasEntryFee ? attraction.entryFee : !attraction.entryFee
+        );
+      }
+
+      return attractions;
+    } catch (error) {
+      console.error('Failed to search attractions:', error);
+      return [];
+    }
+  }
 }
 
 export default new AttractionService();

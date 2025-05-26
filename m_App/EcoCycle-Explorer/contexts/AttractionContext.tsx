@@ -7,11 +7,27 @@ interface AttractionContextType {
   featuredAttractions: Attraction[];
   trendingAttractions: Attraction[];
   nearbyAttractions: Attraction[];
+  searchResults: Attraction[];
   loading: boolean;
   refreshing: boolean;
+  isSearching: boolean;
   userLocation: Location.LocationObject | null;
   refreshAttractions: () => Promise<void>;
   getAttractionsByCategory: (category: string) => Attraction[];
+  searchAttractions: (
+    query: string, 
+    filters?: {
+      category?: string;
+      minRating?: number;
+      radius?: number;
+    }
+  ) => Promise<Attraction[]>;
+  getEnhancedNearbyAttractions: (options?: {
+    category?: string;
+    minRating?: number;
+    radius?: number;
+    sortBy?: 'distance' | 'rating' | 'visitCount';
+  }) => Promise<Attraction[]>;
 }
 
 const AttractionContext = createContext<AttractionContextType | undefined>(undefined);
@@ -28,6 +44,8 @@ export const AttractionProvider: React.FC<AttractionProviderProps> = ({ children
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [userLocation, setUserLocation] = useState<Location.LocationObject | null>(null);
+  const [searchResults, setSearchResults] = useState<Attraction[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
   useEffect(() => {
     initializeAttractions();
@@ -127,16 +145,69 @@ export const AttractionProvider: React.FC<AttractionProviderProps> = ({ children
     );
   };
 
+  // Search attractions
+  const searchAttractions = async (
+    query: string, 
+    filters?: {
+      category?: string;
+      minRating?: number;
+      radius?: number;
+    }
+  ) => {
+    setIsSearching(true);
+    try {
+      const results = await attractionService.searchAttractions(query, {
+        ...filters,
+        latitude: userLocation?.coords.latitude,
+        longitude: userLocation?.coords.longitude,
+      });
+      setSearchResults(results);
+      return results;
+    } catch (error) {
+      console.error('Error searching attractions:', error);
+      return [];
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  // Get enhanced nearby attractions
+  const getEnhancedNearbyAttractions = async (options?: {
+    category?: string;
+    minRating?: number;
+    radius?: number;
+    sortBy?: 'distance' | 'rating' | 'visitCount';
+  }) => {
+    if (!userLocation) return [];
+    
+    try {
+      const results = await attractionService.getNearbyAttractionsEnhanced(
+        userLocation.coords.latitude,
+        userLocation.coords.longitude,
+        options?.radius || 50,
+        options
+      );
+      return results;
+    } catch (error) {
+      console.error('Error getting enhanced nearby attractions:', error);
+      return [];
+    }
+  };
+
   const value: AttractionContextType = {
     attractions,
     featuredAttractions,
     trendingAttractions,
     nearbyAttractions,
+    searchResults,
     loading,
     refreshing,
+    isSearching,
     userLocation,
     refreshAttractions,
     getAttractionsByCategory,
+    searchAttractions,
+    getEnhancedNearbyAttractions,
   };
 
   return (
