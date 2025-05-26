@@ -88,6 +88,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="iot"
+        options={{
+          href: null, // Hide from tab bar
+        }}
+      />
+      <Tabs.Screen
         name="routes"
         options={{
           href: null, // Hide from tab bar
