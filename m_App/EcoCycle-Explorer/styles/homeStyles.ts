@@ -548,5 +548,187 @@ export const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 10,
   },
-});
 
+  // Weather Card Styles
+  weatherCard: {
+    marginHorizontal: 20,
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  
+  weatherCardGradient: {
+    padding: 20,
+  },
+  
+  weatherCardContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  
+  weatherInfo: {
+    flex: 1,
+  },
+  
+  weatherLocation: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginBottom: 4,
+  },
+  
+  weatherTemp: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  
+  weatherCondition: {
+    fontSize: 16,
+    color: 'rgba(255, 255, 255, 0.9)',
+  },
+  
+  weatherIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  
+  weatherDetails: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingTop: 15,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  
+  weatherDetail: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  
+  weatherDetailText: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginLeft: 6,
+  },
+
+  // Trending Destinations Styles
+  trendingCard: {
+    width: width * 0.4,
+    height: 120,
+    borderRadius: 16,
+    marginRight: 12,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  
+  trendingImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 16,
+  },
+  
+  trendingOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '100%',
+  },
+  
+  trendingContent: {
+    position: 'absolute',
+    bottom: 12,
+    left: 12,
+    right: 12,
+  },
+  
+  trendingName: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  
+  trendingMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  
+  trendingVisitors: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginLeft: 4,
+  },
+
+  // Achievement Card Styles
+  achievementCard: {
+    marginHorizontal: 20,
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  
+  achievementGradient: {
+    padding: 20,
+  },
+  
+  achievementContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  
+  achievementInfo: {
+    flex: 1,
+  },
+  
+  achievementTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  
+  achievementSubtitle: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginBottom: 12,
+  },
+  
+  progressBar: {
+    height: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    borderRadius: 3,
+    marginBottom: 8,
+  },
+  
+  progressFill: {
+    height: '100%',
+    width: '70%',
+    backgroundColor: '#fff',
+    borderRadius: 3,
+  },
+  
+  progressText: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  
+  achievementIcon: {
+    marginLeft: 16,
+  },
+});

@@ -48,21 +48,22 @@ export const darkTheme: ThemeColors = {
   info: '#3b82f6',
 };
 
+// Fix gradient types to be readonly tuples
 export const gradients = {
-  primary: ['#667eea', '#764ba2'],
-  secondary: ['#4facfe', '#00f2fe'],
-  success: ['#10b981', '#34d399'],
-  warning: ['#f59e0b', '#fbbf24'],
-  error: ['#ef4444', '#f87171'],
-  info: ['#3b82f6', '#60a5fa'],
-  sunset: ['#FF6B6B', '#FF8E53'],
-  ocean: ['#4ECDC4', '#44A08D'],
-  forest: ['#10b981', '#34d399'],
-  sky: ['#45B7D1', '#96C93D'],
-  purple: ['#F093FB', '#F5576C'],
-  card: ['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.85)'],
-  cardDark: ['rgba(30,30,30,0.95)', 'rgba(40,40,40,0.85)'],
-};
+  primary: ['#667eea', '#764ba2'] as const,
+  secondary: ['#4facfe', '#00f2fe'] as const,
+  success: ['#10b981', '#34d399'] as const,
+  warning: ['#f59e0b', '#fbbf24'] as const,
+  error: ['#ef4444', '#f87171'] as const,
+  info: ['#3b82f6', '#60a5fa'] as const,
+  sunset: ['#FF6B6B', '#FF8E53'] as const,
+  ocean: ['#4ECDC4', '#44A08D'] as const,
+  forest: ['#10b981', '#34d399'] as const,
+  sky: ['#45B7D1', '#96C93D'] as const,
+  purple: ['#F093FB', '#F5576C'] as const,
+  card: ['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.85)'] as const,
+  cardDark: ['rgba(30,30,30,0.95)', 'rgba(40,40,40,0.85)'] as const,
+} as const;
 
 export const ThemeManager = {
   async getTheme(): Promise<'light' | 'dark'> {
@@ -86,7 +87,7 @@ export const ThemeManager = {
     return isDark ? darkTheme : lightTheme;
   },
 
-  getGradient(name: keyof typeof gradients): string[] {
+  getGradient<T extends keyof typeof gradients>(name: T): typeof gradients[T] {
     return gradients[name];
   },
 };

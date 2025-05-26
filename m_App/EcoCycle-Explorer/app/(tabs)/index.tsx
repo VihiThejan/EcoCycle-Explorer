@@ -30,7 +30,7 @@ import { FEATURED_ROUTES, NEARBY_ATTRACTIONS, QUICK_ACTIONS, ECO_TIPS } from '@/
 
 const { width, height } = Dimensions.get('window');
 
-// Enhanced gradient colors
+// Enhanced gradient colors - Fixed types
 const HEADER_GRADIENT = gradients.primary;
 const CARD_GRADIENT = gradients.card;
 const DARK_CARD_GRADIENT = gradients.cardDark;
@@ -222,6 +222,87 @@ export default function Home() {
     );
   };
 
+  const renderTrendingDestination = ({ item }: { item: any }) => (
+    <TouchableOpacity style={styles.trendingCard} activeOpacity={0.8}>
+      <Image source={{ uri: item.image }} style={styles.trendingImage} />
+      <LinearGradient
+        colors={['transparent', 'rgba(0,0,0,0.7)']}
+        style={styles.trendingOverlay}
+      />
+      <View style={styles.trendingContent}>
+        <Text style={styles.trendingName}>{item.name}</Text>
+        <View style={styles.trendingMeta}>
+          <Ionicons name="people" size={12} color="#fff" />
+          <Text style={styles.trendingVisitors}>{item.visitors}</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
+  const renderWeatherCard = () => (
+    <Animated.View 
+      style={[
+        styles.weatherCard,
+        {
+          opacity: fadeAnim,
+          transform: [{ translateY: slideAnim }],
+        },
+      ]}
+    >
+      <LinearGradient
+        colors={gradients.sky}
+        style={styles.weatherCardGradient}
+      >
+        <View style={styles.weatherCardContent}>
+          <View style={styles.weatherInfo}>
+            <Text style={styles.weatherLocation}>{weatherData.location}</Text>
+            <Text style={styles.weatherTemp}>{weatherData.temp}</Text>
+            <Text style={styles.weatherCondition}>{weatherData.condition}</Text>
+          </View>
+          <View style={styles.weatherIcon}>
+            <Ionicons name={weatherData.icon as any} size={48} color="#fff" />
+          </View>
+        </View>
+        <View style={styles.weatherDetails}>
+          <View style={styles.weatherDetail}>
+            <Ionicons name="water" size={16} color="rgba(255,255,255,0.8)" />
+            <Text style={styles.weatherDetailText}>68%</Text>
+          </View>
+          <View style={styles.weatherDetail}>
+            <Ionicons name="leaf" size={16} color="rgba(255,255,255,0.8)" />
+            <Text style={styles.weatherDetailText}>12 km/h</Text>
+          </View>
+          <View style={styles.weatherDetail}>
+            <Ionicons name="sunny" size={16} color="rgba(255,255,255,0.8)" />
+            <Text style={styles.weatherDetailText}>UV 6</Text>
+          </View>
+        </View>
+      </LinearGradient>
+    </Animated.View>
+  );
+
+  // Mock data for trending destinations
+  const trendingDestinations = [
+    {
+      id: '1',
+      name: 'Ella Rock',
+      visitors: '2.3k this week',
+      image: 'https://images.unsplash.com/photo-1566053343013-b1b6e0d01b36?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+    },
+    {
+      id: '2',
+      name: 'Mirissa Beach',
+      visitors: '1.8k this week',
+      image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+    },
+    {
+      id: '3',
+      name: 'Adam\'s Peak',
+      visitors: '1.5k this week',
+      image: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+    }
+  ];
+
   if (loading) {
     return (
       <ThemedView style={styles.loadingContainer}>
@@ -326,6 +407,11 @@ export default function Home() {
           </LinearGradient>
         </Animated.View>
 
+        {/* Weather Card */}
+        <View style={styles.section}>
+          {renderWeatherCard()}
+        </View>
+
         {/* Quick Actions */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -392,6 +478,25 @@ export default function Home() {
           />
         </View>
 
+        {/* Trending Destinations */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>🔥 Trending This Week</Text>
+            <TouchableOpacity>
+              <Text style={styles.seeAllText}>View All</Text>
+            </TouchableOpacity>
+          </View>
+          
+          <FlatList
+            data={trendingDestinations}
+            renderItem={renderTrendingDestination}
+            keyExtractor={item => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.horizontalList}
+          />
+        </View>
+
         {/* Nearby Attractions */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -414,6 +519,45 @@ export default function Home() {
         {/* Eco Tip Card */}
         <View style={styles.section}>
           {renderEcoTip()}
+        </View>
+
+        {/* Achievement Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>🏆 Your Progress</Text>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
+              <Text style={styles.seeAllText}>View Profile</Text>
+            </TouchableOpacity>
+          </View>
+          
+          <Animated.View 
+            style={[
+              styles.achievementCard,
+              {
+                opacity: fadeAnim,
+                transform: [{ translateY: slideAnim }],
+              },
+            ]}
+          >
+            <LinearGradient
+              colors={gradients.purple}
+              style={styles.achievementGradient}
+            >
+              <View style={styles.achievementContent}>
+                <View style={styles.achievementInfo}>
+                  <Text style={styles.achievementTitle}>Eco Warrior</Text>
+                  <Text style={styles.achievementSubtitle}>Complete 3 more routes to unlock</Text>
+                  <View style={styles.progressBar}>
+                    <View style={styles.progressFill} />
+                  </View>
+                  <Text style={styles.progressText}>7/10 routes completed</Text>
+                </View>
+                <View style={styles.achievementIcon}>
+                  <MaterialIcons name="eco" size={40} color="#fff" />
+                </View>
+              </View>
+            </LinearGradient>
+          </Animated.View>
         </View>
 
         {/* Bottom spacing */}
