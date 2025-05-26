@@ -526,7 +526,7 @@ const VoiceNavigation = () => {
   };
 
   if (error || (!isLoading && locationsData.length === 0)) {
-    const isNoLocationsError = error === 'No locations found around this route' || locationsData.length === 0;
+    const isNoLocationsError = error === 'No locations Found Around This Route' || locationsData.length === 0;
     if (!isNoLocationsError && !error?.includes("Server error: 'name'")) {
       console.error('Error:', error);
       showError(error);
