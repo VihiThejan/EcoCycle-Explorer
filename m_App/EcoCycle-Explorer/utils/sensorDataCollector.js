@@ -2,6 +2,7 @@ import { Accelerometer, Gyroscope } from 'expo-sensors';
 import * as Location from 'expo-location';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import rideTrackingService from '../services/rideTrackingService';
 
 class SensorDataCollector {
   constructor() {
@@ -10,23 +11,42 @@ class SensorDataCollector {
     this.isCollecting = false;
     this.accelerometerSubscription = null;
     this.gyroscopeSubscription = null;
-    this.dataBuffer = [];
+    
+    // Dynamic timestamp-based buffer
+    this.sensorBuffer = [];
+    this.gpsPoints = [];
+    this.lastGpsPoint = null;
+    this.accumulatedDistance = 0;
+    this.segmentThreshold = 10; // 10 meters
+    
+    // Callbacks
     this.onDataCollectedCallback = null;
-    this.pointsToReport = [];
+    this.onSegmentCreatedCallback = null;
     this.onRoadConditionDetectedCallback = null;
-    this.userId = null; // Set this when user logs in
-    this.apiBaseUrl = 'http://178.128.27.126';
-    this.lastReportedLocation = null;
-    this.minDistanceBetweenReports = 10; // Minimum 10 meters between reports
+    
+    // User info
+    this.userId = null;
+    this.deviceId = null;
+    this.currentRideId = null;
   }
 
   setUserId(userId) {
     this.userId = userId;
   }
 
-  // Start collecting sensor data
+  setDeviceId(deviceId) {
+    this.deviceId = deviceId;
+  }
+
+  setCurrentRideId(rideId) {
+    this.currentRideId = rideId;
+  }
+
+  // Start collecting sensor data with segmentation
   startCollection(updateInterval = 100) {
     if (this.isCollecting) return;
+
+    console.log('Starting sensor data collection with segmentation...');
 
     // Configure update interval for sensors
     Accelerometer.setUpdateInterval(updateInterval);
@@ -35,19 +55,19 @@ class SensorDataCollector {
     // Subscribe to accelerometer updates
     this.accelerometerSubscription = Accelerometer.addListener(data => {
       this.accelerometerData = data;
-      this.processSensorData();
+      this.addSensorReading();
     });
 
     // Subscribe to gyroscope updates
     this.gyroscopeSubscription = Gyroscope.addListener(data => {
       this.gyroscopeData = data;
-      this.processSensorData();
     });
 
     this.isCollecting = true;
-    this.lastReportedLocation = null;
-    this.pointsToReport = [];
-    console.log('Sensor data collection started');
+    this.sensorBuffer = [];
+    this.gpsPoints = [];
+    this.lastGpsPoint = null;
+    this.accumulatedDistance = 0;
   }
 
   // Stop collecting sensor data
@@ -65,208 +85,216 @@ class SensorDataCollector {
       this.gyroscopeSubscription = null;
     }
     
-    // Report all collected points
-    this.reportPointsToServer();
+    // Process any remaining data if we have accumulated some distance
+    if (this.accumulatedDistance > 0 && this.gpsPoints.length >= 2) {
+      this.processSegment();
+    }
 
     this.isCollecting = false;
     console.log('Sensor data collection stopped');
     
-    // Return the collected data buffer
-    return this.dataBuffer;
+    return {
+      totalSegments: Math.floor(this.accumulatedDistance / this.segmentThreshold),
+      totalDistance: this.accumulatedDistance,
+      bufferSize: this.sensorBuffer.length
+    };
   }
 
-  // Process and store sensor data with location
-  processSensorData() {
+  // Add sensor reading to timestamp-based buffer
+  addSensorReading() {
     if (!this.isCollecting) return;
     
-    // We'll add location data when this is called from trackLocation component
-  }
-
-  // Add location data and store the complete sensor reading
-  addLocationData(location) {
-    if (!this.isCollecting || !location) return;
-
-    const timestamp = new Date().getTime();
+    const timestamp = Date.now();
     const sensorReading = {
       timestamp,
       accelerometer: { ...this.accelerometerData },
-      gyroscope: { ...this.gyroscopeData },
-      location: {
-        latitude: location.latitude,
-        longitude: location.longitude,
-        speed: location.speed || 0,
-        altitude: location.altitude || 0,
-        accuracy: location.accuracy || 0,
-      }
+      gyroscope: { ...this.gyroscopeData }
     };
 
-    // Add to buffer
-    this.dataBuffer.push(sensorReading);
-    
-    // Check if we should report this point
-    this.checkPointReporting(sensorReading);
+    // Add to dynamic buffer
+    this.sensorBuffer.push(sensorReading);
     
     // Call callback if registered
     if (this.onDataCollectedCallback) {
       this.onDataCollectedCallback(sensorReading);
     }
     
-    // For debugging
-    if (this.dataBuffer.length % 10 === 0) {
-      console.log(`Collected ${this.dataBuffer.length} sensor readings`);
-    }
+    // Clean old data (keep last 5 minutes to ensure we don't lose segment data)
+    const fiveMinutesAgo = timestamp - (5 * 60 * 1000);
+    this.sensorBuffer = this.sensorBuffer.filter(reading => reading.timestamp > fiveMinutesAgo);
   }
 
-  // Check if we should report this point
-  checkPointReporting(sensorReading) {
-    const currentLocation = sensorReading.location;
-    
-    // If this is the first point or we've moved enough distance
-    if (!this.lastReportedLocation || 
-        this.calculateDistance(
-          this.lastReportedLocation.latitude,
-          this.lastReportedLocation.longitude,
-          currentLocation.latitude,
-          currentLocation.longitude
-        ) >= this.minDistanceBetweenReports) {
-      
-      // Add to points to report
-      this.pointsToReport.push({
-        latitude: currentLocation.latitude,
-        longitude: currentLocation.longitude,
-        accelerometerData: sensorReading.accelerometer,
-        gyroscopeData: sensorReading.gyroscope,
-        timestamp: sensorReading.timestamp
-      });
-      
-      // Update last reported location
-      this.lastReportedLocation = currentLocation;
-      
-      // Predict road condition (random until ML model is ready)
-      const roadCondition = this.predictRoadCondition(sensorReading);
-      
-      // Notify about road condition if callback is set
-      if (this.onRoadConditionDetectedCallback) {
-        this.onRoadConditionDetectedCallback({
-          location: currentLocation,
-          condition: roadCondition
-        });
-      }
-      
-      // If we have enough points, report them to the server
-      if (this.pointsToReport.length >= 10) {
-        this.reportPointsToServer();
+  // Add GPS point and check for segmentation
+  addGpsPoint(location) {
+    if (!this.isCollecting || !location) return;
+
+    const gpsPoint = {
+      timestamp: Date.now(),
+      latitude: location.latitude,
+      longitude: location.longitude,
+      speed: location.speed || 0,
+      altitude: location.altitude || 0,
+      accuracy: location.accuracy || 0
+    };
+
+    this.gpsPoints.push(gpsPoint);
+
+    // Calculate distance from last GPS point
+    if (this.lastGpsPoint) {
+      const distance = this.calculateDistance(
+        this.lastGpsPoint.latitude,
+        this.lastGpsPoint.longitude,
+        gpsPoint.latitude,
+        gpsPoint.longitude
+      );
+
+      this.accumulatedDistance += distance;
+
+      // Check if we've reached the segmentation threshold
+      if (this.accumulatedDistance >= this.segmentThreshold) {
+        this.processSegment();
       }
     }
-  }
-  
-  // Predict road condition based on sensor data (random until ML model is ready)
-  // Update the predictRoadCondition method to be more accurate
-predictRoadCondition(sensorReading) {
-  // Calculate acceleration magnitude
-  const accel = sensorReading.accelerometer;
-  const magnitude = Math.sqrt(
-    Math.pow(accel.x, 2) + 
-    Math.pow(accel.y, 2) + 
-    Math.pow(accel.z, 2)
-  );
-  
-  // Calculate gyroscope magnitude for rotation detection
-  const gyro = sensorReading.gyroscope;
-  const gyroMagnitude = Math.sqrt(
-    Math.pow(gyro.x, 2) + 
-    Math.pow(gyro.y, 2) + 
-    Math.pow(gyro.z, 2)
-  );
-  
-  // Road condition categories
-  const conditions = [
-    'Smooth Asphalt',
-    'Slightly Rough Asphalt',
-    'Gravel Road',
-    'Rough Gravel & Cobblestone',
-    'Potholes Road',
-    'Bump Road',
-    'Hazardous Roads (Severe)'
-  ];
-  
-  // More sophisticated condition determination based on both accelerometer and gyroscope
-  let conditionIndex;
-  
-  if (magnitude < 1.0 && gyroMagnitude < 0.3) {
-    // Smooth roads with minimal rotation
-    conditionIndex = 0;
-  } else if (magnitude < 1.5 && gyroMagnitude < 0.5) {
-    // Slightly rough roads
-    conditionIndex = 1;
-  } else if (magnitude < 2.0 && gyroMagnitude < 0.8) {
-    // Gravel roads
-    conditionIndex = 2;
-  } else if (magnitude < 2.5 && gyroMagnitude < 1.0) {
-    // Rough gravel
-    conditionIndex = 3;
-  } else if (magnitude < 3.0 || gyroMagnitude < 1.5) {
-    // Potholes
-    conditionIndex = 4;
-  } else if (magnitude < 4.0 || gyroMagnitude < 2.0) {
-    // Bumpy roads
-    conditionIndex = 5;
-  } else {
-    // Hazardous roads
-    conditionIndex = 6;
-  }
-  
-  return conditions[conditionIndex];
-}
 
-  
-  // Report collected points to the server
-  async reportPointsToServer() {
-    if (!this.userId || this.pointsToReport.length === 0) return;
-    
+    this.lastGpsPoint = gpsPoint;
+  }
+
+  // Process a segment when threshold is reached
+  async processSegment() {
+    if (this.gpsPoints.length < 2) return;
+
+    const segmentStartPoint = this.gpsPoints[0];
+    const segmentEndPoint = this.gpsPoints[this.gpsPoints.length - 1];
+
+    // Extract sensor data for this time window
+    const segmentSensorData = this.sensorBuffer.filter(reading =>
+      reading.timestamp >= segmentStartPoint.timestamp &&
+      reading.timestamp <= segmentEndPoint.timestamp
+    );
+
+    if (segmentSensorData.length === 0) {
+      console.warn('No sensor data found for segment time window');
+      this.resetSegmentData();
+      return;
+    }
+
+    // Compute features from sensor data
+    const features = this.computeFeatures(segmentSensorData);
+
+    // Create segment object
+    const segmentData = {
+      user_id: this.userId,
+      device_id: this.deviceId,
+      ride_id: this.currentRideId,
+      timestamp_start: new Date(segmentStartPoint.timestamp).toISOString(),
+      timestamp_end: new Date(segmentEndPoint.timestamp).toISOString(),
+      start_location: {
+        lat: segmentStartPoint.latitude,
+        lon: segmentStartPoint.longitude
+      },
+      end_location: {
+        lat: segmentEndPoint.latitude,
+        lon: segmentEndPoint.longitude
+      },
+      distance_meters: this.accumulatedDistance,
+      features
+    };
+
     try {
-      // Get authentication token
-      const token = await this.getAuthToken();
+      // Submit segment to backend
+      await rideTrackingService.submitSegment(segmentData);
       
-      // Clone and clear the points to report
-      const pointsToReport = [...this.pointsToReport];
-      this.pointsToReport = [];
-      
-      console.log(`Reporting ${pointsToReport.length} points to server...`);
-      
-      // Report each point
-      for (const point of pointsToReport) {
-        try {
-          const response = await fetch(`${this.apiBaseUrl}/road-segments/report-point`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': token ? `Bearer ${token}` : ''
-            },
-            body: JSON.stringify({
-              userId: this.userId,
-              latitude: point.latitude,
-              longitude: point.longitude,
-              accelerometerData: point.accelerometerData,
-              gyroscopeData: point.gyroscopeData,
-              timestamp: point.timestamp
-            })
-          });
-          
-          if (!response.ok) {
-            console.error('Failed to report road point:', await response.text());
-          }
-        } catch (error) {
-          console.error('Error reporting road point:', error);
-        }
+      // Call callback if registered
+      if (this.onSegmentCreatedCallback) {
+        this.onSegmentCreatedCallback(segmentData);
       }
-      
-      console.log(`Reported ${pointsToReport.length} road points to server`);
+
+      console.log(`Segment processed: ${this.accumulatedDistance.toFixed(2)}m with ${segmentSensorData.length} sensor readings`);
     } catch (error) {
-      console.error('Error reporting road points:', error);
+      console.error('Failed to submit segment:', error);
     }
+
+    // Reset for next segment
+    this.resetSegmentData();
   }
-  
+
+  // Compute feature vector from sensor data
+  computeFeatures(sensorData) {
+    if (sensorData.length === 0) return {};
+
+    const accX = sensorData.map(d => d.accelerometer.x);
+    const accY = sensorData.map(d => d.accelerometer.y);
+    const accZ = sensorData.map(d => d.accelerometer.z);
+    const gyroX = sensorData.map(d => d.gyroscope.x);
+    const gyroY = sensorData.map(d => d.gyroscope.y);
+    const gyroZ = sensorData.map(d => d.gyroscope.z);
+
+    // Calculate magnitude arrays
+    const accMagnitude = sensorData.map(d => 
+      Math.sqrt(d.accelerometer.x ** 2 + d.accelerometer.y ** 2 + d.accelerometer.z ** 2)
+    );
+    const gyroMagnitude = sensorData.map(d => 
+      Math.sqrt(d.gyroscope.x ** 2 + d.gyroscope.y ** 2 + d.gyroscope.z ** 2)
+    );
+
+    return {
+      // Accelerometer features
+      acc_x_mean: this.mean(accX),
+      acc_x_std: this.std(accX),
+      acc_x_max: Math.max(...accX),
+      acc_x_min: Math.min(...accX),
+      acc_y_mean: this.mean(accY),
+      acc_y_std: this.std(accY),
+      acc_y_max: Math.max(...accY),
+      acc_y_min: Math.min(...accY),
+      acc_z_mean: this.mean(accZ),
+      acc_z_std: this.std(accZ),
+      acc_z_max: Math.max(...accZ),
+      acc_z_min: Math.min(...accZ),
+      
+      // Gyroscope features
+      gyro_x_mean: this.mean(gyroX),
+      gyro_x_std: this.std(gyroX),
+      gyro_x_max: Math.max(...gyroX),
+      gyro_x_min: Math.min(...gyroX),
+      gyro_y_mean: this.mean(gyroY),
+      gyro_y_std: this.std(gyroY),
+      gyro_y_max: Math.max(...gyroY),
+      gyro_y_min: Math.min(...gyroY),
+      gyro_z_mean: this.mean(gyroZ),
+      gyro_z_std: this.std(gyroZ),
+      gyro_z_max: Math.max(...gyroZ),
+      gyro_z_min: Math.min(...gyroZ),
+      
+      // Energy and magnitude features
+      acc_energy: this.energy(accMagnitude),
+      gyro_energy: this.energy(gyroMagnitude),
+      acc_magnitude_mean: this.mean(accMagnitude),
+      gyro_magnitude_mean: this.mean(gyroMagnitude)
+    };
+  }
+
+  // Statistical functions
+  mean(arr) {
+    return arr.reduce((sum, val) => sum + val, 0) / arr.length;
+  }
+
+  std(arr) {
+    const mean = this.mean(arr);
+    const variance = arr.reduce((sum, val) => sum + (val - mean) ** 2, 0) / arr.length;
+    return Math.sqrt(variance);
+  }
+
+  energy(arr) {
+    return arr.reduce((sum, val) => sum + val ** 2, 0) / arr.length;
+  }
+
+  // Reset segment data for next segment
+  resetSegmentData() {
+    this.gpsPoints = this.gpsPoints.length > 0 ? [this.gpsPoints[this.gpsPoints.length - 1]] : [];
+    this.accumulatedDistance = 0;
+  }
+
   // Calculate distance between two coordinates using Haversine formula
   calculateDistance(lat1, lon1, lat2, lon2) {
     const R = 6371e3; // Earth's radius in meters
@@ -286,31 +314,33 @@ predictRoadCondition(sensorReading) {
   toRadians(degrees) {
     return degrees * Math.PI / 180;
   }
-  
-  // Set callback for when road condition is detected
-  setOnRoadConditionDetectedCallback(callback) {
-    this.onRoadConditionDetectedCallback = callback;
-  }
-  
-  // Set callback for when new data is collected
+
+  // Set callbacks
   setOnDataCollectedCallback(callback) {
     this.onDataCollectedCallback = callback;
   }
-  
-  // Clear the data buffer
-  clearDataBuffer() {
-    this.dataBuffer = [];
+
+  setOnSegmentCreatedCallback(callback) {
+    this.onSegmentCreatedCallback = callback;
   }
-  
-  // Get the current buffer
-  getDataBuffer() {
-    return this.dataBuffer;
+
+  setOnRoadConditionDetectedCallback(callback) {
+    this.onRoadConditionDetectedCallback = callback;
   }
-  
-  // Get nearby road conditions from server
+
+  // Get current buffer stats
+  getBufferStats() {
+    return {
+      sensorBufferSize: this.sensorBuffer.length,
+      gpsPointsCount: this.gpsPoints.length,
+      accumulatedDistance: this.accumulatedDistance,
+      isCollecting: this.isCollecting
+    };
+  }
+
+  // Legacy methods for compatibility
   async getNearbyRoadConditions(latitude, longitude, radius = 100) {
-    console.log('getNearbyRoadConditions called - temporarily disabled');
-    // Return safe default response
+    console.log('getNearbyRoadConditions called - using new segmentation system');
     return {
       points: [],
       totalPoints: 0,
@@ -319,93 +349,10 @@ predictRoadCondition(sensorReading) {
       warningLevel: 'none',
       warning: null
     };
-
-    // COMMENTED OUT: Original API call
-    // try {
-    //   const response = await fetch(
-    //     `${this.apiBaseUrl}/road-segments/nearby-points?latitude=${latitude}&longitude=${longitude}&radius=${radius}`
-    //   );
-    
-    //   if (!response.ok) {
-    //     throw new Error('Failed to fetch nearby road conditions');
-    //   }
-    
-    //   const data = await response.json();
-    
-    //   // Process the response data
-    //   const warningInfo = {
-    //     points: data.points || [],
-    //     totalPoints: data.totalPoints || 0,
-    //     dominantCondition: data.dominantCondition || 'Unknown',
-    //     severityPercentages: data.severityPercentages || { low: 0, medium: 0, high: 0 },
-    //     warningLevel: data.warningLevel || 'none',
-    //     warning: data.warning || null
-    //   };
-    
-    //   return warningInfo;
-    // } catch (error) {
-    //   console.error('Error getting nearby road conditions:', error);
-    //   return {
-    //     points: [],
-    //     totalPoints: 0,
-    //     dominantCondition: 'Unknown',
-    //     severityPercentages: { low: 0, medium: 0, high: 0 },
-    //     warningLevel: 'none',
-    //     warning: null
-    //   };
-    // }
   }
-  
-  // Check if a route is dangerous
-  // Update the checkRouteDanger method to handle errors better
-async checkRouteDanger(route) {
-  try {
-    // Get authentication token
-    const token = await this.getAuthToken();
-    
-    console.log('Checking route danger for', route.length, 'points');
-    
-    if (!token) {
-      console.warn('No authentication token available');
-      // Return fallback data when no token is available
-      return {
-        isDangerous: false,
-        hazardousPercentage: 0,
-        severityPercentages: { low: 30, medium: 30, high: 40 },
-        points: [],
-        warning: null,
-        warningLevel: 'none'
-      };
-    }
-    
-    const response = await fetch(`${this.apiBaseUrl}/road-segments/route-points`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({ route })
-    });
-    
-    if (!response.ok) {
-      const responseText = await response.text();
-      console.error('API Error Response:', responseText);
-      throw new Error(`API responded with status: ${response.status} - ${response.statusText}`);
-    }
-    
-    const data = await response.json();
-    return {
-      isDangerous: data.routeStats?.isDangerous || false,
-      hazardousPercentage: data.routeStats?.hazardousPercentage || 0,
-      severityPercentages: data.severityPercentages || { low: 0, medium: 0, high: 0 },
-      points: data.points || [],
-      warning: data.warning,
-      warningLevel: data.routeStats?.warningLevel || 'none'
-    };
-  } catch (error) {
-    console.error('Error checking route danger:', error);
-    
-    // Return fallback data
+
+  async checkRouteDanger(route) {
+    console.log('checkRouteDanger called - using new segmentation system');
     return {
       isDangerous: false,
       hazardousPercentage: 0,
@@ -417,231 +364,4 @@ async checkRouteDanger(route) {
   }
 }
 
-  
-  // Get area road condition statistics
-  async getAreaRoadConditionStats(latitude, longitude, radius = 500) {
-    try {
-      const response = await fetch(
-        `${this.apiBaseUrl}/road-segments/area-stats?centerLat=${latitude}&centerLng=${longitude}&radius=${radius}`
-      );
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch area road condition statistics');
-      }
-      
-      return await response.json();
-    } catch (error) {
-      console.error('Error getting area road condition stats:', error);
-      return {
-        totalPoints: 0,
-        conditionCounts: {},
-        conditionPercentages: {},
-        severityPercentages: { low: 0, medium: 0, high: 0 },
-        areaQuality: 'Unknown'
-      };
-    }
-  }
-  
-  // Get road condition heatmap data
-  async getRoadConditionHeatmap(bounds) {
-    try {
-      let url = `${this.apiBaseUrl}/road-segments/heatmap`;
-      
-      if (bounds) {
-        url += `?bounds=${bounds.minLat},${bounds.minLng},${bounds.maxLat},${bounds.maxLng}`;
-      }
-      
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch road condition heatmap data');
-      }
-      
-      return await response.json();
-    } catch (error) {
-        console.error('Error getting road condition heatmap data:', error);
-        return {
-          heatmapData: [],
-          pointCount: 0
-        };
-      }
-    }
-    
-    // Get authentication token
-    async getAuthToken() {
-      try {
-        const userData = await AsyncStorage.getItem('user');
-        if (userData) {
-          const user = JSON.parse(userData);
-          console.log('Found user token:', !!user.token);
-          return user.token;
-        }
-        console.log('No user data found in AsyncStorage');
-        return null;
-      } catch (error) {
-        console.error('Error getting auth token:', error);
-        return null;
-      }
-    }
-    
-    // Get user's contribution statistics
-    async getUserContributionStats() {
-      if (!this.userId) return null;
-      
-      try {
-        const token = await this.getAuthToken();
-        
-        const response = await fetch(`${this.apiBaseUrl}/road-segments/user-stats/${this.userId}`, {
-          headers: {
-            'Authorization': token ? `Bearer ${token}` : ''
-          }
-        });
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch user contribution statistics');
-        }
-        
-        return await response.json();
-      } catch (error) {
-        console.error('Error getting user contribution stats:', error);
-        return {
-          totalReports: 0,
-          totalDistance: 0,
-          contributedAreas: 0,
-          lastContribution: null
-        };
-      }
-    }
-    
-    // Get recommended routes based on road conditions
-    async getRecommendedRoutes(startLat, startLng, destLat, destLng) {
-      try {
-        const response = await fetch(
-          `${this.apiBaseUrl}/road-segments/recommended-routes?startLat=${startLat}&startLng=${startLng}&destLat=${destLat}&destLng=${destLng}`
-        );
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch recommended routes');
-        }
-        
-        return await response.json();
-      } catch (error) {
-        console.error('Error getting recommended routes:', error);
-        return {
-          routes: [],
-          message: 'Failed to get recommended routes'
-        };
-      }
-    }
-    
-    // Submit feedback about road condition accuracy
-    async submitRoadConditionFeedback(pointId, isAccurate, actualCondition = null) {
-      if (!this.userId) return false;
-      
-      try {
-        const token = await this.getAuthToken();
-        
-        const response = await fetch(`${this.apiBaseUrl}/road-segments/feedback`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': token ? `Bearer ${token}` : ''
-          },
-          body: JSON.stringify({
-            userId: this.userId,
-            pointId,
-            isAccurate,
-            actualCondition
-          })
-        });
-        
-        if (!response.ok) {
-          throw new Error('Failed to submit road condition feedback');
-        }
-        
-        return true;
-      } catch (error) {
-        console.error('Error submitting road condition feedback:', error);
-        return false;
-      }
-    }
-    
-    // Get road condition changes over time for a specific area
-    async getRoadConditionHistory(latitude, longitude, radius = 500, timespan = 'month') {
-      try {
-        const response = await fetch(
-          `${this.apiBaseUrl}/road-segments/history?latitude=${latitude}&longitude=${longitude}&radius=${radius}&timespan=${timespan}`
-        );
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch road condition history');
-        }
-        
-        return await response.json();
-      } catch (error) {
-        console.error('Error getting road condition history:', error);
-        return {
-          timePoints: [],
-          conditionChanges: {},
-          message: 'Failed to get road condition history'
-        };
-      }
-    }
-    
-    // Report a road hazard (immediate danger)
-    async reportRoadHazard(latitude, longitude, hazardType, description = '') {
-      if (!this.userId) return false;
-      
-      try {
-        const token = await this.getAuthToken();
-        
-        const response = await fetch(`${this.apiBaseUrl}/road-segments/hazard`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': token ? `Bearer ${token}` : ''
-          },
-          body: JSON.stringify({
-            userId: this.userId,
-            latitude,
-            longitude,
-            hazardType,
-            description,
-            timestamp: new Date().toISOString()
-          })
-        });
-        
-        if (!response.ok) {
-          throw new Error('Failed to report road hazard');
-        }
-        
-        return true;
-      } catch (error) {
-        console.error('Error reporting road hazard:', error);
-        return false;
-      }
-    }
-    
-    // Get nearby road hazards
-    async getNearbyHazards(latitude, longitude, radius = 1000) {
-      try {
-        const response = await fetch(
-          `${this.apiBaseUrl}/road-segments/hazards?latitude=${latitude}&longitude=${longitude}&radius=${radius}`
-        );
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch nearby hazards');
-        }
-        
-        return await response.json();
-      } catch (error) {
-        console.error('Error getting nearby hazards:', error);
-        return {
-          hazards: [],
-          message: 'Failed to get nearby hazards'
-        };
-      }
-    }
-  }
-  
-  export default new SensorDataCollector();
+export default new SensorDataCollector();

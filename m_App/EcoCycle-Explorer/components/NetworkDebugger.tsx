@@ -35,7 +35,7 @@ export const NetworkDebugger: React.FC = () => {
   const testManualURL = async () => {
     addResult('🔍 Testing manual URL...');
     try {
-      const response = await fetch('http://178.128.27.126/api/alive');
+      const response = await fetch('http://192.168.142.1:4000/api/alive');
       addResult(`Manual test: ${response.ok ? '✅ SUCCESS' : '❌ FAILED'} (${response.status})`);
     } catch (error) {
       addResult(`❌ Manual test failed: ${error}`);
@@ -45,7 +45,7 @@ export const NetworkDebugger: React.FC = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>🔧 Network Debugger</Text>
-      <Text style={styles.subtitle}>IP: 178.128.27.126</Text>
+      <Text style={styles.subtitle}>IP: 192.168.142.1:4000</Text>
       
       <View style={styles.buttons}>
         <TouchableOpacity 

@@ -21,7 +21,7 @@ export default function VerifyOTP() {
 
     setLoading(true);
     try {
-      const response = await fetch('http://178.128.27.126/api/auth/verify-otp', {
+      const response = await fetch('http://192.168.142.1:4000/api/auth/verify-otp', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -52,7 +52,7 @@ export default function VerifyOTP() {
     }
 
     try {
-      const response = await fetch('http://178.128.27.126/api/auth/resend-otp', {
+      const response = await fetch('http://192.168.142.1:4000/api/auth/resend-otp', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

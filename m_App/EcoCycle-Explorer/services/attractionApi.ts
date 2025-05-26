@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API_BASE_URL = 'http://178.128.27.126/api';
+const API_BASE_URL = 'http://192.168.142.1:4000/api';
 
 interface AttractionResponse {
   attractions: Attraction[];
