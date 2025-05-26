@@ -10,118 +10,71 @@ import {
   Animated,
   RefreshControl,
   StatusBar,
-  Dimensions
+  Dimensions,
+  Platform
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialIcons, Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedView } from '@/components/ThemedView';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
 import { styles } from '@/styles/homeStyles';
+import { useAuth } from '@/contexts/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const { width } = Dimensions.get('window');
+// Import utility functions and constants
+import { renderIcon, commonIcons } from '@/utils/iconUtils';
+import { ThemeManager, gradients, getDifficultyColor, getCategoryColor } from '@/utils/themeUtils';
+import { FEATURED_ROUTES, NEARBY_ATTRACTIONS, QUICK_ACTIONS, ECO_TIPS } from '@/constants/AppData';
 
-// Define gradient color constants
-const HEADER_GRADIENT = ['#667eea', '#764ba2'] as const;
-const ROUTE_IMAGE_GRADIENT = ['transparent', 'rgba(0,0,0,0.6)'] as const;
-const ECO_TIP_GRADIENT = ['#10b981', '#34d399'] as const;
+const { width, height } = Dimensions.get('window');
 
-// Define types for our data
-interface RouteItem {
-  id: string;
-  name: string;
-  distance: string;
-  difficulty: string;
-  image: string;
-  description: string;
+// Enhanced gradient colors
+const HEADER_GRADIENT = gradients.primary;
+const CARD_GRADIENT = gradients.card;
+const DARK_CARD_GRADIENT = gradients.cardDark;
+
+interface WeatherData {
+  temp: string;
+  condition: string;
+  icon: string;
+  location: string;
 }
-
-interface AttractionItem {
-  id: string;
-  name: string;
-  distance: string;
-  image: string;
-  latitude: number;
-  longitude: number;
-}
-
-// Enhanced mock data for featured routes
-const featuredRoutes: RouteItem[] = [
-  {
-    id: '1',
-    name: 'Colombo Coastal Paradise',
-    distance: '12 km',
-    difficulty: 'Easy',
-    image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
-    description: "Experience breathtaking ocean views along Colombo's premium coastal cycling route."
-  },
-  {
-    id: '2',
-    name: 'Kandy Hill Adventure',
-    distance: '25 km',
-    difficulty: 'Moderate',
-    image: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
-    description: 'Discover ancient temples and lush tea plantations in the cultural heart of Sri Lanka.'
-  },
-  {
-    id: '3',
-    name: 'Galle Fort Heritage',
-    distance: '8 km',
-    difficulty: 'Easy',
-    image: 'https://images.unsplash.com/photo-1586028363732-d16f0e9e3a9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80',
-    description: 'Journey through 400 years of history in this UNESCO World Heritage site.'
-  },
-];
-
-// Enhanced mock data for nearby attractions
-const nearbyAttractions: AttractionItem[] = [
-  {
-    id: '1',
-    name: 'Temple of the Tooth',
-    distance: '2.5 km',
-    image: 'https://images.unsplash.com/photo-1605649487212-47bdab064df7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
-    latitude: 7.2936,
-    longitude: 80.6413,
-  },
-  {
-    id: '2',
-    name: 'Sigiriya Rock Fortress',
-    distance: '15 km',
-    image: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
-    latitude: 7.9570,
-    longitude: 80.7603,
-  },
-  {
-    id: '3',
-    name: 'Yala National Park',
-    distance: '8 km',
-    image: 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
-    latitude: 6.3698,
-    longitude: 81.5046,
-  },
-  {
-    id: '4',
-    name: 'Pinnawala Elephant Orphanage',
-    distance: '20 km',
-    image: 'https://images.unsplash.com/photo-1551969014-7d2c4cddf0b6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80',
-    latitude: 7.3000,
-    longitude: 80.3833,
-  }
-];
 
 export default function Home() {
   const router = useRouter();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [weatherData, setWeatherData] = useState({ temp: '28°C', condition: 'Sunny' });
-  const [userName, setUserName] = useState('Traveler');
+  const [weatherData, setWeatherData] = useState<WeatherData>({ 
+    temp: '28°C', 
+    condition: 'Sunny',
+    icon: 'sunny',
+    location: 'Colombo'
+  });
+  const [userName, setUserName] = useState('Explorer');
   const [fadeAnim] = useState(new Animated.Value(0));
   const [slideAnim] = useState(new Animated.Value(50));
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
-    // Animation on component mount
+    initializeApp();
+  }, []);
+
+  const initializeApp = async () => {
     setLoading(true);
+    
+    // Get user data
+    if (user) {
+      setUserName(user.firstName || 'Explorer');
+    }
+    
+    // Check theme preference using ThemeManager
+    const currentTheme = await ThemeManager.getTheme();
+    setIsDarkMode(currentTheme === 'dark');
+    
+    // Animate entrance
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
@@ -138,61 +91,22 @@ export default function Home() {
     setTimeout(() => {
       setLoading(false);
     }, 1000);
-  }, []);
+  };
 
   const onRefresh = () => {
     setRefreshing(true);
-    // Simulate data refresh
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
   };
 
-  const quickActions = [
-    {
-      title: 'Find Routes You Love',
-      icon: 'heart',
-      color: '#FF6B6B',
-      gradient: ['#FF6B6B', '#FF8E53'] as const,
-      onPress: () => router.push('/(tabs)/routes/PreferanceScreen' as any),
-    },
-    {
-      title: 'Voice Navigation',
-      icon: 'mic',
-      color: '#4ECDC4',
-      gradient: ['#4ECDC4', '#44A08D'] as const,
-      onPress: () => router.push('/VoiceNavigation' as any),
-    },
-    {
-      title: 'Explore Map',
-      icon: 'map',
-      color: '#45B7D1',
-      gradient: ['#45B7D1', '#96C93D'] as const,
-      onPress: () => router.push('/map' as any),
-    },
-    {
-      title: 'Navigate',
-      icon: 'navigate',
-      color: '#F093FB',
-      gradient: ['#F093FB', '#F5576C'] as const,
-      onPress: () => router.push('/(tabs)/trackLocation'),
-    },
-  ];
-
-  const renderRouteItem = ({ item, index }: { item: RouteItem; index: number }) => (
+  const renderRouteItem = ({ item }: { item: typeof FEATURED_ROUTES[0] }) => (
     <Animated.View 
       style={[
         styles.routeCard,
         {
           opacity: fadeAnim,
-          transform: [
-            {
-              translateY: slideAnim.interpolate({
-                inputRange: [0, 50],
-                outputRange: [0, 50],
-              }),
-            },
-          ],
+          transform: [{ translateY: slideAnim }],
         },
       ]}
     >
@@ -200,41 +114,46 @@ export default function Home() {
         onPress={() => router.push(`/route-details/${item.id}` as any)}
         activeOpacity={0.9}
       >
-        <View style={{ position: 'relative' }}>
+        <View style={styles.routeImageContainer}>
           <Image source={{ uri: item.image }} style={styles.routeImage} />
           <LinearGradient
-            colors={ROUTE_IMAGE_GRADIENT}
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 60,
-            }}
+            colors={['transparent', 'rgba(0,0,0,0.8)']}
+            style={styles.routeImageOverlay}
           />
-          <View style={styles.routeImageOverlay}>
-            <Text style={styles.routeDifficulty}>{item.difficulty}</Text>
+          <View style={styles.routeImageLabels}>
+            <View style={[styles.difficultyBadge, { backgroundColor: getDifficultyColor(item.difficulty) }]}>
+              <Text style={styles.difficultyText}>{item.difficulty}</Text>
+            </View>
+            <View style={styles.ratingBadge}>
+              <Ionicons name="star" size={12} color="#FFD700" />
+              <Text style={styles.ratingText}>{item.rating}</Text>
+            </View>
           </View>
         </View>
+        
         <View style={styles.routeInfo}>
           <ThemedText type="subtitle" style={styles.routeName}>{item.name}</ThemedText>
-          <View style={styles.routeDetails}>
-            <View style={styles.routeDetail}>
+          
+          <View style={styles.routeStats}>
+            <View style={styles.routeStat}>
               <Ionicons name="bicycle" size={16} color="#64748b" />
-              <ThemedText style={styles.routeDetailText}>{item.distance}</ThemedText>
+              <Text style={styles.routeStatText}>{item.distance}</Text>
             </View>
-            <View style={styles.routeDetail}>
+            <View style={styles.routeStat}>
               <Ionicons name="time" size={16} color="#64748b" />
-              <ThemedText style={styles.routeDetailText}>2-3h</ThemedText>
+              <Text style={styles.routeStatText}>{item.estimatedTime}</Text>
             </View>
           </View>
-          <ThemedText style={styles.routeDescription}>{item.description}</ThemedText>
+          
+          <Text style={styles.routeDescription} numberOfLines={2}>
+            {item.description}
+          </Text>
         </View>
       </TouchableOpacity>
     </Animated.View>
   );
 
-  const renderAttractionItem = ({ item }: { item: AttractionItem }) => (
+  const renderAttractionItem = ({ item }: { item: typeof NEARBY_ATTRACTIONS[0] }) => (
     <TouchableOpacity 
       style={styles.attractionCard}
       onPress={() => {
@@ -249,22 +168,65 @@ export default function Home() {
       }}
       activeOpacity={0.8}
     >
-      <Image source={{ uri: item.image }} style={styles.attractionImage} />
+      <View style={styles.attractionImageContainer}>
+        <Image source={{ uri: item.image }} style={styles.attractionImage} />
+        <View style={[styles.attractionBadge, { backgroundColor: getCategoryColor(item.category) }]}>
+          <Text style={styles.attractionCategory}>{item.category}</Text>
+        </View>
+      </View>
+      
       <View style={styles.attractionInfo}>
-        <ThemedText type="subtitle" style={styles.attractionName}>{item.name}</ThemedText>
-        <View style={styles.attractionDetail}>
-          <Ionicons name="location" size={14} color="#64748b" />
-          <ThemedText style={styles.attractionDistance}>{item.distance}</ThemedText>
+        <Text style={styles.attractionName} numberOfLines={1}>{item.name}</Text>
+        
+        <View style={styles.attractionMeta}>
+          <View style={styles.attractionDistance}>
+            <Ionicons name="location" size={12} color="#64748b" />
+            <Text style={styles.attractionDistanceText}>{item.distance}</Text>
+          </View>
+          <View style={styles.attractionRating}>
+            <Ionicons name="star" size={12} color="#FFD700" />
+            <Text style={styles.attractionRatingText}>{item.rating}</Text>
+          </View>
         </View>
       </View>
     </TouchableOpacity>
   );
 
+  const renderEcoTip = () => {
+    const currentTip = ECO_TIPS[0]; // You can randomize this or cycle through tips
+    
+    return (
+      <Animated.View 
+        style={[
+          styles.ecoTipCard,
+          {
+            opacity: fadeAnim,
+            transform: [{ translateY: slideAnim }],
+          },
+        ]}
+      >
+        <LinearGradient
+          colors={gradients.success}
+          style={styles.ecoTipIcon}
+        >
+          <MaterialIcons name="eco" size={24} color="#fff" />
+        </LinearGradient>
+        
+        <View style={styles.ecoTipContent}>
+          <Text style={styles.ecoTipTitle}>{currentTip.title}</Text>
+          <Text style={styles.ecoTipText}>
+            {currentTip.content}
+          </Text>
+        </View>
+      </Animated.View>
+    );
+  };
+
   if (loading) {
     return (
       <ThemedView style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={Colors.light.tint} />
-        <ThemedText style={{ marginTop: 16, fontSize: 16, fontWeight: '500' }}>
+        <ThemedText style={styles.loadingText}>
           Loading your adventure...
         </ThemedText>
       </ThemedView>
@@ -273,7 +235,8 @@ export default function Home() {
 
   return (
     <ThemedView style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      
       <ScrollView 
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -284,8 +247,9 @@ export default function Home() {
             tintColor={Colors.light.tint}
           />
         }
+        contentContainerStyle={styles.scrollContent}
       >
-        {/* Enhanced Header with Gradient */}
+        {/* Modern Header */}
         <LinearGradient
           colors={HEADER_GRADIENT}
           style={styles.header}
@@ -301,18 +265,24 @@ export default function Home() {
               },
             ]}
           >
-            <View style={styles.userInfo}>
-              <ThemedText style={styles.greeting}>Hello, {userName}! 👋</ThemedText>
-              <ThemedText type="title" style={styles.title}>Discover Sri Lanka</ThemedText>
-            </View>
-            <View style={styles.weatherWidget}>
-              <Ionicons name="sunny" size={24} color="#FFD700" />
-              <ThemedText style={styles.weatherText}>{weatherData.temp}</ThemedText>
+            <View style={styles.headerTop}>
+              <View style={styles.userInfo}>
+                <Text style={styles.greeting}>Hello, {userName}! 👋</Text>
+                <Text style={styles.title}>Discover Sri Lanka</Text>
+                <Text style={styles.subtitle}>Your eco-friendly cycling companion</Text>
+              </View>
+              
+              <View style={styles.headerActions}>
+                <TouchableOpacity style={styles.weatherWidget}>
+                  <Ionicons name={weatherData.icon as any} size={20} color="#FFD700" />
+                  <Text style={styles.weatherText}>{weatherData.temp}</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </Animated.View>
         </LinearGradient>
 
-        {/* Stats Section */}
+        {/* Stats Cards */}
         <Animated.View 
           style={[
             styles.statsContainer,
@@ -322,28 +292,53 @@ export default function Home() {
             },
           ]}
         >
-          <View style={styles.statItem}>
-            <ThemedText style={styles.statNumber}>156</ThemedText>
-            <ThemedText style={styles.statLabel}>Routes</ThemedText>
-          </View>
-          <View style={styles.statItem}>
-            <ThemedText style={styles.statNumber}>23k+</ThemedText>
-            <ThemedText style={styles.statLabel}>Cyclists</ThemedText>
-          </View>
-          <View style={styles.statItem}>
-            <ThemedText style={styles.statNumber}>4.9★</ThemedText>
-            <ThemedText style={styles.statLabel}>Rating</ThemedText>
-          </View>
+          <LinearGradient
+            colors={isDarkMode ? DARK_CARD_GRADIENT : CARD_GRADIENT}
+            style={styles.statsCard}
+          >
+            <View style={styles.statItem}>
+              <View style={[styles.statIcon, { backgroundColor: '#e3f2fd' }]}>
+                <MaterialIcons name="route" size={24} color="#2196f3" />
+              </View>
+              <Text style={styles.statNumber}>156+</Text>
+              <Text style={styles.statLabel}>Routes</Text>
+            </View>
+            
+            <View style={styles.statDivider} />
+            
+            <View style={styles.statItem}>
+              <View style={[styles.statIcon, { backgroundColor: '#e8f5e8' }]}>
+                <MaterialIcons name="group" size={24} color="#4caf50" />
+              </View>
+              <Text style={styles.statNumber}>23k+</Text>
+              <Text style={styles.statLabel}>Cyclists</Text>
+            </View>
+            
+            <View style={styles.statDivider} />
+            
+            <View style={styles.statItem}>
+              <View style={[styles.statIcon, { backgroundColor: '#fff3e0' }]}>
+                <Ionicons name="star" size={24} color="#ff9800" />
+              </View>
+              <Text style={styles.statNumber}>4.9★</Text>
+              <Text style={styles.statLabel}>Rating</Text>
+            </View>
+          </LinearGradient>
         </Animated.View>
 
-        {/* Enhanced Quick Actions */}
-        <View style={styles.quickActions}>
-          <ThemedText style={styles.quickActionsTitle}>What would you like to do?</ThemedText>
+        {/* Quick Actions */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>What would you like to do?</Text>
+            <Feather name="zap" size={20} color={Colors.light.tint} />
+          </View>
+          
           <View style={styles.quickActionsGrid}>
-            {quickActions.map((action, index) => (
+            {QUICK_ACTIONS.map((action, index) => (
               <Animated.View
-                key={index}
+                key={action.id}
                 style={[
+                  styles.quickActionWrapper,
                   {
                     opacity: fadeAnim,
                     transform: [
@@ -358,96 +353,70 @@ export default function Home() {
                 ]}
               >
                 <TouchableOpacity 
-                  style={styles.actionButton}
-                  onPress={action.onPress}
+                  style={styles.quickActionButton}
+                  onPress={() => router.push(action.route as any)}
                   activeOpacity={0.8}
                 >
                   <LinearGradient
                     colors={action.gradient}
-                    style={styles.actionIcon}
+                    style={styles.quickActionIcon}
                   >
-                    <Ionicons name={action.icon as any} size={28} color="#fff" />
+                    {renderIcon(action.icon, action.iconLib, 24, '#fff')}
                   </LinearGradient>
-                  <ThemedText style={styles.actionText}>{action.title}</ThemedText>
+                  <Text style={styles.quickActionTitle}>{action.title}</Text>
+                  <Text style={styles.quickActionSubtitle}>{action.subtitle}</Text>
                 </TouchableOpacity>
               </Animated.View>
             ))}
           </View>
         </View>
 
-        {/* Enhanced Featured Routes */}
+        {/* Featured Routes */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>🚴‍♂️ Featured Routes</ThemedText>
+            <Text style={styles.sectionTitle}>🚴‍♂️ Featured Routes</Text>
             <TouchableOpacity onPress={() => router.push('/all-routes' as any)}>
-              <ThemedText style={styles.seeAllText}>See All</ThemedText>
+              <Text style={styles.seeAllText}>See All</Text>
             </TouchableOpacity>
           </View>
+          
           <FlatList
-            data={featuredRoutes}
+            data={FEATURED_ROUTES}
             renderItem={renderRouteItem}
             keyExtractor={item => item.id}
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.routesList}
-            snapToInterval={296}
+            contentContainerStyle={styles.horizontalList}
+            snapToInterval={width * 0.8}
             decelerationRate="fast"
           />
         </View>
 
-        {/* Enhanced Nearby Attractions */}
+        {/* Nearby Attractions */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>🏛️ Nearby Attractions</ThemedText>
+            <Text style={styles.sectionTitle}>🏛️ Nearby Attractions</Text>
             <TouchableOpacity onPress={() => router.push('/all-attractions' as any)}>
-              <ThemedText style={styles.seeAllText}>See All</ThemedText>
+              <Text style={styles.seeAllText}>Explore</Text>
             </TouchableOpacity>
           </View>
+          
           <FlatList
-            data={nearbyAttractions}
+            data={NEARBY_ATTRACTIONS}
             renderItem={renderAttractionItem}
             keyExtractor={item => item.id}
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.attractionsList}
+            contentContainerStyle={styles.horizontalList}
           />
         </View>
 
-        {/* Enhanced Eco Tips */}
-        <View style={[styles.section, styles.ecoTipsSection]}>
-          <View style={styles.sectionHeader}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>🌱 Eco-Friendly Tips</ThemedText>
-          </View>
-          <Animated.View 
-            style={[
-              styles.ecoTipCard,
-              {
-                opacity: fadeAnim,
-                transform: [{ translateY: slideAnim }],
-              },
-            ]}
-          >
-            <LinearGradient
-              colors={ECO_TIP_GRADIENT}
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginRight: 16,
-              }}
-            >
-              <Ionicons name="leaf" size={24} color="#fff" />
-            </LinearGradient>
-            <ThemedText style={styles.ecoTipText}>
-              🚰 Bring a reusable water bottle on your cycling adventures to reduce plastic waste. 
-              Sri Lanka has many refill stations available at temples and shops!
-            </ThemedText>
-          </Animated.View>
+        {/* Eco Tip Card */}
+        <View style={styles.section}>
+          {renderEcoTip()}
         </View>
 
-        {/* Spacing for bottom navigation */}
+        {/* Bottom spacing */}
         <View style={{ height: 100 }} />
       </ScrollView>
 
@@ -457,7 +426,12 @@ export default function Home() {
         onPress={() => router.push('/(tabs)/routes')}
         activeOpacity={0.8}
       >
-        <Ionicons name="add" size={32} color="#fff" />
+        <LinearGradient
+          colors={gradients.primary}
+          style={styles.fabGradient}
+        >
+          <Ionicons name="add" size={28} color="#fff" />
+        </LinearGradient>
       </TouchableOpacity>
     </ThemedView>
   );
