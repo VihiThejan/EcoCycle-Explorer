@@ -171,8 +171,7 @@ const VoiceNavigation = () => {
   };
 
 
-   const getRouteDuration = () => {
-    // Estimate duration based on distance and average cycling speed (15 km/h)
+  // Estimate duration based on distance and average cycling speed (15 km/h)
   const getRouteDuration = () => {
     const distance = getRouteDistance();
     const durationInMinutes = (distance / 15) * 60; // Convert to minutes
