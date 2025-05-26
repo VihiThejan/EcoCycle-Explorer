@@ -3,7 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { showError } from '@/components/LocationSearch/HelperFunction';
 
-const BASE_URL = 'http://192.168.8.187:8000';
+// server url
+const BASE_URL = 'http://178.128.27.126:8003';
+
+// local url
+// const BASE_URL = 'http://192.168.8.187:8000';
 
 const LocationContext = createContext();
 
