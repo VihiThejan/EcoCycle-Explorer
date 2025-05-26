@@ -84,7 +84,7 @@ const RouteDetailsScreen = () => {
   });
 
   const API_KEY = "2a6a6470635eba7b2b7c94cb528ee610";
-  const GOOGLE_MAPS_API_KEY = "AIzaSyAOeL-fUON761cUmmht44wZNFARhVozfe0";
+  const GOOGLE_MAPS_API_KEY = "AIzaSyCwXu_hZC6f6M1tuez0hWwxR0lpFg8rqxg";
   const BASE_URL = "https://api.openweathermap.org/data/2.5";
   const GOOGLE_DIRECTIONS_URL = "https://maps.googleapis.com/maps/api/directions/json";
   const GOOGLE_GEOCODE_URL = "https://maps.googleapis.com/maps/api/geocode/json";
