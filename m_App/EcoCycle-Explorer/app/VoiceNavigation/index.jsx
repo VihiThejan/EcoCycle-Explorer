@@ -28,6 +28,12 @@ import polyline from '@mapbox/polyline';
 import { LogBox } from 'react-native';
 import EnhancedWeatherComponent from './EnhancedWeatherComponent';
 
+import CarbonFootprintComponent from '../../components/CarbonFootprint/CarbonFootprintComponent';
+import CarbonFloatingButton from '../../components/CarbonFootprint/CarbonFloatingButton';
+import LocalCarbonFootprintComponent from '../../components/CarbonFootprint/LocalCarbonFootprintComponent';
+import LocalCarbonFloatingButton from '../../components/CarbonFootprint/LocalCarbonFloatingButton';
+
+
 // Suppress specific warnings in development mode
 if (__DEV__) {
   LogBox.ignoreLogs([
@@ -67,6 +73,8 @@ const VoiceNavigation = () => {
     }),
   });
 
+   
+  const [tripCarbonData, setTripCarbonData] = useState(null);
   const [weatherData, setWeatherData] = useState(null);
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
@@ -80,6 +88,10 @@ const VoiceNavigation = () => {
   const [startLocationName, setStartLocationName] = useState('');
   const [endLocationName, setEndLocationName] = useState('');
   const [zoomLevel, setZoomLevel] = useState(LATITUDE_DELTA);
+
+  const [isCarbonModalVisible, setIsCarbonModalVisible] = useState(false);
+const [carbonInitialTab, setCarbonInitialTab] = useState('calculator');
+  
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
@@ -110,6 +122,58 @@ const VoiceNavigation = () => {
       console.error('Weather fetch error:', error);
       showError('Could not fetch weather data');
     }
+  };
+
+    const handleCarbonButtonPress = (initialTab = 'calculator') => {
+    setCarbonInitialTab(initialTab);
+    setIsCarbonModalVisible(true);
+  };
+
+   const handleTripCalculated = (carbonData) => {
+    setTripCarbonData(carbonData);
+    // You can add additional logic here, such as:
+    // - Showing a success toast
+    // - Updating route statistics
+    // - Saving to local storage
+    console.log('Trip carbon footprint calculated:', carbonData);
+  };
+
+  const getCurrentRouteData = () => {
+    if (!routeStart || !destinationCodes || destinationCodes.latitude === 0) {
+      return null;
+    }
+
+    return {
+      startLocation: routeStart,
+      endLocation: destinationCodes,
+      startAddress: startLocationName,
+      endAddress: endLocationName,
+      distance: getRouteDistance(),
+      duration: getRouteDuration(),
+      weather: weatherData,
+      coordinates: routeCoordinates
+    };
+  };
+
+  const getRouteDistance = () => {
+    if (routeCoordinates.length < 2) return 0;
+    
+    let totalDistance = 0;
+    for (let i = 0; i < routeCoordinates.length - 1; i++) {
+      totalDistance += getDistance(
+        routeCoordinates[i].latitude,
+        routeCoordinates[i].longitude,
+        routeCoordinates[i + 1].latitude,
+        routeCoordinates[i + 1].longitude
+      );
+    }
+    return totalDistance;
+  };
+
+  const getRouteDuration = () => {
+    // Estimate duration based on distance and average cycling speed (15 km/h)
+    const distance = getRouteDistance();
+    return (distance / 15) * 60; // Convert to minutes
   };
 
   const reverseGeocodeLocation = async (latitude, longitude) => {
@@ -143,6 +207,8 @@ const VoiceNavigation = () => {
       setEndLocationName('');
     }
   };
+
+
 
   const geocodeLocation = async (locationName) => {
     try {
@@ -687,6 +753,24 @@ const VoiceNavigation = () => {
       >
         <Ionicons name="search" size={24} color="#000" />
       </TouchableOpacity>
+
+      <LocalCarbonFloatingButton
+ onPress={handleCarbonButtonPress}
+ routeData={getCurrentRouteData()}
+ isVisible={true}
+ position="bottom-right"
+/>
+
+<LocalCarbonFootprintComponent
+ isVisible={isCarbonModalVisible}
+ onClose={() => setIsCarbonModalVisible(false)}
+ routeData={getCurrentRouteData()}
+ onCalculateTrip={(carbonData) => {
+   console.log('Trip calculated:', carbonData);
+   // Handle successful calculation
+ }}
+ initialTab={carbonInitialTab}
+/>
 
       {destination && (
         <TouchableOpacity
