@@ -143,13 +143,23 @@ const [carbonInitialTab, setCarbonInitialTab] = useState('calculator');
       return null;
     }
 
+    const distance = getRouteDistance();
+    const duration = getRouteDuration();
+    
+    console.log('Route data being passed:', {
+      distance: distance,
+      duration: duration,
+      startLocation: routeStart,
+      endLocation: destinationCodes
+    });
+
     return {
       startLocation: routeStart,
       endLocation: destinationCodes,
       startAddress: startLocationName,
       endAddress: endLocationName,
-      distance: getRouteDistance(),
-      duration: getRouteDuration(),
+      distance: distance,
+      duration: duration, // Duration in minutes
       weather: weatherData,
       coordinates: routeCoordinates
     };
@@ -170,10 +180,13 @@ const [carbonInitialTab, setCarbonInitialTab] = useState('calculator');
     return totalDistance;
   };
 
-  const getRouteDuration = () => {
+   const getRouteDuration = () => {
     // Estimate duration based on distance and average cycling speed (15 km/h)
     const distance = getRouteDistance();
-    return (distance / 15) * 60; // Convert to minutes
+    const durationInMinutes = (distance / 15) * 60; // Convert to minutes
+    
+    // Return duration in minutes (make sure it's a valid number)
+    return Math.round(durationInMinutes) || 0;
   };
 
   const reverseGeocodeLocation = async (latitude, longitude) => {

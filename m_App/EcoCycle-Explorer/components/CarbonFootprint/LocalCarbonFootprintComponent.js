@@ -193,14 +193,15 @@ const LocalCarbonFootprintComponent = ({
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>🚴‍♂️ Trip Calculator</Text>
         
-        {routeData && (
+       {routeData && (
           <View style={styles.routeInfo}>
             <Text style={styles.routeText}>
               📍 Distance: {routeData.distance?.toFixed(2) || 0} km
             </Text>
             <Text style={styles.routeText}>
-              ⏱️ Duration: {Math.round((routeData.duration || 0) / 60)} min
+              ⏱️ Duration: {Math.round(routeData.duration || 0)} min
             </Text>
+            
           </View>
         )}
 

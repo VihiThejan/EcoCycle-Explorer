@@ -42,7 +42,7 @@ export class LocalCarbonFootprintCalculator {
   }
 
   // Calculate carbon footprint for a trip
-  async calculateCarbonFootprint(tripData) {
+async calculateCarbonFootprint(tripData) {
     try {
       const {
         startLocation,
@@ -60,6 +60,15 @@ export class LocalCarbonFootprintCalculator {
         throw new Error('Missing required fields: startLocation, endLocation, distance, transportModes');
       }
 
+      // Ensure duration is a number and convert to proper format if needed
+      const validDuration = typeof duration === 'number' ? duration : parseFloat(duration) || 0;
+      
+      console.log('Processing trip data:', {
+        distance: distance,
+        duration: validDuration,
+        transportModes: transportModes
+      });
+
       // Create trip object
       const trip = {
         id: this.generateId(),
@@ -68,7 +77,7 @@ export class LocalCarbonFootprintCalculator {
           startLocation,
           endLocation,
           distance: parseFloat(distance),
-          duration: parseFloat(duration),
+          duration: validDuration, // Duration in minutes
           date: new Date().toISOString()
         },
         transportModes: this.sanitizeTransportModes(transportModes),
