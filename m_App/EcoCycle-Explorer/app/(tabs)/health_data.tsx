@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef  } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ import { useRouter } from 'expo-router';
 import { LineChart } from 'react-native-chart-kit';
 import { Dimensions } from 'react-native';
 import { initializeApp } from 'firebase/app';
-import { getDatabase, ref, set, onValue, push, off, query, orderByKey, limitToLast } from 'firebase/database';
+import { getDatabase, ref, set, onValue, push, off, query, orderByKey, limitToLast, update } from 'firebase/database';
 import { db } from '@/helpers/firebase';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -87,6 +87,7 @@ const HealthMonitor = () => {
   const [timeframe, setTimeframe] = useState('day');
   const [abnormalDetected, setAbnormalDetected] = useState(false);
   const [abnormalType, setAbnormalType] = useState('');
+  const hasMarkedAbnormal = useRef(false);
 
   useEffect(() => {
     fetchUserData();
@@ -120,6 +121,17 @@ const HealthMonitor = () => {
       checkForAbnormalHeartRate();
     }
   }, [measurements]);
+
+  useEffect(() => {
+    if (abnormalDetected && !hasMarkedAbnormal.current) {
+      markMeasurementAsAbnormal(); 
+      hasMarkedAbnormal.current = true;
+    }
+  
+    if (!abnormalDetected) {
+      hasMarkedAbnormal.current = false; 
+    }
+  }, [abnormalDetected]);
 
   const fetchUserData = async () => {
     try {
@@ -286,6 +298,17 @@ const HealthMonitor = () => {
         setMeasurements(measurementList);
       }
     });
+  };
+
+  const markMeasurementAsAbnormal = async() => {
+    if (!userData) return;
+  
+    const controlRef = ref(db, `devices/${selectedDevice}/signal`);
+    await set(controlRef, {
+      abnormal: true,
+    });
+
+    setIsLoading(false);
   };
 
   const checkForAbnormalHeartRate = () => {
@@ -708,7 +731,8 @@ const HealthMonitor = () => {
           </View>
 
           {/* Emergency Alert Section */}
-          {abnormalDetected && (
+          {!abnormalDetected && (
+            
             <View style={styles.emergencySection}>
               <ThemedText style={styles.emergencyTitle}>⚠️ Abnormal Heart Rate Detected</ThemedText>
               
@@ -784,7 +808,11 @@ const HealthMonitor = () => {
             </TouchableOpacity>
             <TouchableOpacity
                 style={styles.stopButton}
-                onPress={stopMeasurement}
+                onPress={() => {
+                  stopMeasurement();
+                  markMeasurementAsAbnormal();
+                }}
+             
               >
                 <Text style={styles.buttonText}>Stop Measurement</Text>
               </TouchableOpacity>
