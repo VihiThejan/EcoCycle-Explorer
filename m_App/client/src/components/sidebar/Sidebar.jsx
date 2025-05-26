@@ -149,6 +149,7 @@ const Sidebar = ({ open, handleDrawerClose, handleLogout }) => {
   ];
 
   const contentRoutes = [
+    { text: "Attractions", icon: <BeachAccessIcon />, path: "/attractions" },
     { text: "Destinations", icon: <BeachAccessIcon />, path: "/destinations" },
     { text: "Cultural Events", icon: <EventIcon />, path: "/add-cultural-event" },
     { text: "Hotels", icon: <HotelIcon />, path: "/hotel-management" },

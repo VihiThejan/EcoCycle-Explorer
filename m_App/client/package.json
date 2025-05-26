@@ -16,6 +16,7 @@
     "@mui/icons-material": "^6.1.9",
     "@mui/material": "^6.1.9",
     "@mui/x-data-grid": "^7.23.0",
+    "@react-google-maps/api": "^2.20.6",
     "axios": "^1.7.8",
     "chart.js": "^4.4.9",
     "ecocycleadmin": "file:",

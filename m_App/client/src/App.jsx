@@ -25,6 +25,9 @@ import AddCyclingRoute from './pages/AddCyclingRoute';
 import SuperAdminSetup from "./components/SuperAdminSetup/SuperAdminSetup";
 import { checkSuperAdminExists } from "./api/auth";
 import { CircularProgress, Typography } from "@mui/material";
+import AttractionManagement from "./pages/AttractionManagement/AttractionManagement";
+import AddEditAttraction from "./pages/AttractionManagement/AddEditAttraction";
+import ViewAttraction from "./pages/AttractionManagement/ViewAttraction";
 
 const DrawerHeader = styled("div")(({ theme }) => ({
   ...theme.mixins.toolbar,
@@ -146,6 +149,10 @@ const App = () => {
                     <Route path="/add-cycling-route" element={<AddCyclingRoute />} />
                     <Route path="/add-cultural-event" element={<AddCulturalEvent />} />
                     <Route path="/addNewStaff" element={<NewStaff />} />
+                    <Route path="/attractions" element={<AttractionManagement />} />
+                    <Route path="/attractions/add" element={<AddEditAttraction />} />
+                    <Route path="/attractions/edit/:id" element={<AddEditAttraction />} />
+                    <Route path="/attractions/view/:id" element={<ViewAttraction />} />
                   </Routes>
                 </Box>
               </Box>
