@@ -22,11 +22,15 @@ import { Colors } from '@/constants/Colors';
 import { styles } from '@/styles/homeStyles';
 import { useAuth } from '@/contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Location from 'expo-location';
+// Add this import at the top of the file
+import { CombinedRouteItem } from '@/types/combinedTypes';
 
 // Import utility functions and constants
 import { renderIcon, commonIcons } from '@/utils/iconUtils';
 import { ThemeManager, gradients, getDifficultyColor, getCategoryColor } from '@/utils/themeUtils';
-import { FEATURED_ROUTES, NEARBY_ATTRACTIONS, QUICK_ACTIONS, ECO_TIPS } from '@/constants/AppData';
+import { FEATURED_ROUTES, QUICK_ACTIONS, ECO_TIPS } from '@/constants/AppData';
+import attractionService, { Attraction } from '@/services/attractionApi';
 
 const { width, height } = Dimensions.get('window');
 
@@ -40,6 +44,11 @@ interface WeatherData {
   condition: string;
   icon: string;
   location: string;
+}
+
+interface UserLocation {
+  latitude: number;
+  longitude: number;
 }
 
 export default function Home() {
@@ -57,6 +66,13 @@ export default function Home() {
   const [fadeAnim] = useState(new Animated.Value(0));
   const [slideAnim] = useState(new Animated.Value(50));
   const [isDarkMode, setIsDarkMode] = useState(false);
+  
+  // New state for attractions
+  const [nearbyAttractions, setNearbyAttractions] = useState<Attraction[]>([]);
+  const [featuredAttractions, setFeaturedAttractions] = useState<Attraction[]>([]);
+  const [trendingAttractions, setTrendingAttractions] = useState<Attraction[]>([]);
+  const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
+  const [attractionsLoading, setAttractionsLoading] = useState(true);
 
   useEffect(() => {
     initializeApp();
@@ -74,6 +90,9 @@ export default function Home() {
     const currentTheme = await ThemeManager.getTheme();
     setIsDarkMode(currentTheme === 'dark');
     
+    // Get user location and load attractions
+    await getUserLocationAndLoadAttractions();
+    
     // Animate entrance
     Animated.parallel([
       Animated.timing(fadeAnim, {
@@ -88,19 +107,75 @@ export default function Home() {
       }),
     ]).start();
 
-    setTimeout(() => {
-      setLoading(false);
-    }, 1000);
+    setLoading(false);
   };
 
-  const onRefresh = () => {
+  const getUserLocationAndLoadAttractions = async () => {
+    try {
+      setAttractionsLoading(true);
+      
+      // Request location permission
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        console.log('Permission to access location was denied');
+        // Load attractions without location
+        await loadAttractions();
+        return;
+      }
+
+      // Get current position
+      let location = await Location.getCurrentPositionAsync({});
+      const userLoc = {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+      };
+      setUserLocation(userLoc);
+
+      // Load attractions with location
+      await loadAttractions(userLoc);
+    } catch (error) {
+      console.error('Error getting location:', error);
+      // Load attractions without location
+      await loadAttractions();
+    } finally {
+      setAttractionsLoading(false);
+    }
+  };
+
+  const loadAttractions = async (location?: UserLocation) => {
+    try {
+      // Load different types of attractions
+      const [nearby, featured, trending] = await Promise.all([
+        location 
+          ? attractionService.getNearbyAttractions(location.latitude, location.longitude, 50)
+          : attractionService.getPublishedAttractions(),
+        attractionService.getFeaturedAttractions(),
+        attractionService.getTrendingAttractions(),
+      ]);
+
+      // Add distance if location is available
+      if (location) {
+        setNearbyAttractions(attractionService.addDistanceToAttractions(nearby, location.latitude, location.longitude));
+        setFeaturedAttractions(attractionService.addDistanceToAttractions(featured, location.latitude, location.longitude));
+        setTrendingAttractions(attractionService.addDistanceToAttractions(trending, location.latitude, location.longitude));
+      } else {
+        setNearbyAttractions(nearby);
+        setFeaturedAttractions(featured);
+        setTrendingAttractions(trending);
+      }
+    } catch (error) {
+      console.error('Error loading attractions:', error);
+    }
+  };
+
+  const onRefresh = async () => {
     setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
+    await getUserLocationAndLoadAttractions();
+    setRefreshing(false);
   };
 
-  const renderRouteItem = ({ item }: { item: typeof FEATURED_ROUTES[0] }) => (
+  // Update the renderRouteItem function with proper coordinate validation
+  const renderRouteItem = ({ item, isAttraction = false }: { item: any, isAttraction?: boolean }) => (
     <Animated.View 
       style={[
         styles.routeCard,
@@ -111,65 +186,131 @@ export default function Home() {
       ]}
     >
       <TouchableOpacity 
-        onPress={() => router.push(`/route-details/${item.id}` as any)}
+        onPress={() => {
+          if (isAttraction) {
+            // Ensure we have valid coordinates before navigating
+            const lat = item.latitude || 0;
+            const lng = item.longitude || 0;
+            
+            console.log('Navigating to attraction:', {
+              name: item.name,
+              lat: lat,
+              lng: lng
+            });
+            
+            // Navigate to trackLocation for attractions
+            router.push({
+              pathname: '/(tabs)/trackLocation',
+              params: {
+                destinationName: item.name,
+                destinationLat: lat.toString(),
+                destinationLng: lng.toString(),
+              }
+            });
+          } else {
+            // Navigate to route details for cycling routes
+            router.push(`/route-details/${item.id}` as any);
+          }
+        }}
         activeOpacity={0.9}
       >
         <View style={styles.routeImageContainer}>
-          <Image source={{ uri: item.image }} style={styles.routeImage} />
+          <Image 
+            source={{ 
+              uri: isAttraction 
+                ? (item.images?.[0] || 'https://via.placeholder.com/300x200') 
+                : (item.image || 'https://via.placeholder.com/300x200')
+            }} 
+            style={styles.routeImage} 
+          />
           <LinearGradient
             colors={['transparent', 'rgba(0,0,0,0.8)']}
             style={styles.routeImageOverlay}
           />
           <View style={styles.routeImageLabels}>
-            <View style={[styles.difficultyBadge, { backgroundColor: getDifficultyColor(item.difficulty) }]}>
-              <Text style={styles.difficultyText}>{item.difficulty}</Text>
-            </View>
+            {!isAttraction && item.difficulty && (
+              <View style={[styles.difficultyBadge, { backgroundColor: getDifficultyColor(item.difficulty) }]}>
+                <Text style={styles.difficultyText}>{item.difficulty}</Text>
+              </View>
+            )}
+            {isAttraction && item.category && (
+              <View style={[styles.difficultyBadge, { backgroundColor: getCategoryColor(item.category) }]}>
+                <Text style={styles.difficultyText}>{item.category}</Text>
+              </View>
+            )}
             <View style={styles.ratingBadge}>
               <Ionicons name="star" size={12} color="#FFD700" />
-              <Text style={styles.ratingText}>{item.rating}</Text>
+              <Text style={styles.ratingText}>
+                {isAttraction ? (item.rating || 0).toFixed(1) : (item.rating || 0)}
+              </Text>
             </View>
           </View>
         </View>
         
         <View style={styles.routeInfo}>
-          <ThemedText type="subtitle" style={styles.routeName}>{item.name}</ThemedText>
+          <ThemedText type="subtitle" style={styles.routeName}>
+            {item.name}
+          </ThemedText>
           
           <View style={styles.routeStats}>
             <View style={styles.routeStat}>
-              <Ionicons name="bicycle" size={16} color="#64748b" />
-              <Text style={styles.routeStatText}>{item.distance}</Text>
+              <Ionicons name={isAttraction ? "location" : "bicycle"} size={16} color="#64748b" />
+              <Text style={styles.routeStatText}>
+                {isAttraction ? (item.distance || 'Unknown') : (item.distance || 'N/A')}
+              </Text>
             </View>
-            <View style={styles.routeStat}>
-              <Ionicons name="time" size={16} color="#64748b" />
-              <Text style={styles.routeStatText}>{item.estimatedTime}</Text>
-            </View>
+            {!isAttraction && item.estimatedTime && (
+              <View style={styles.routeStat}>
+                <Ionicons name="time" size={16} color="#64748b" />
+                <Text style={styles.routeStatText}>{item.estimatedTime}</Text>
+              </View>
+            )}
+            {isAttraction && item.entryFee && (
+              <View style={styles.routeStat}>
+                <Ionicons name="card" size={16} color="#64748b" />
+                <Text style={styles.routeStatText}>{item.entryFee}</Text>
+              </View>
+            )}
           </View>
           
           <Text style={styles.routeDescription} numberOfLines={2}>
-            {item.description}
+            {item.description || 'No description available'}
           </Text>
         </View>
       </TouchableOpacity>
     </Animated.View>
   );
 
-  const renderAttractionItem = ({ item }: { item: typeof NEARBY_ATTRACTIONS[0] }) => (
+  // Update the renderAttractionItem function with better coordinate validation
+  const renderAttractionItem = ({ item }: { item: Attraction }) => (
     <TouchableOpacity 
       style={styles.attractionCard}
       onPress={() => {
+        const lat = item.latitude || 0;
+        const lng = item.longitude || 0;
+        
+        console.log('Navigating to attraction from nearby list:', {
+          name: item.name,
+          lat: lat,
+          lng: lng
+        });
+        
         router.push({
           pathname: '/(tabs)/trackLocation',
           params: {
             destinationName: item.name,
-            destinationLat: item.latitude.toString(),
-            destinationLng: item.longitude.toString(),
+            destinationLat: lat.toString(),
+            destinationLng: lng.toString(),
           }
         });
       }}
       activeOpacity={0.8}
     >
       <View style={styles.attractionImageContainer}>
-        <Image source={{ uri: item.image }} style={styles.attractionImage} />
+        <Image 
+          source={{ uri: item.images[0] || 'https://via.placeholder.com/300x200' }} 
+          style={styles.attractionImage} 
+        />
         <View style={[styles.attractionBadge, { backgroundColor: getCategoryColor(item.category) }]}>
           <Text style={styles.attractionCategory}>{item.category}</Text>
         </View>
@@ -181,11 +322,13 @@ export default function Home() {
         <View style={styles.attractionMeta}>
           <View style={styles.attractionDistance}>
             <Ionicons name="location" size={12} color="#64748b" />
-            <Text style={styles.attractionDistanceText}>{item.distance}</Text>
+            <Text style={styles.attractionDistanceText}>
+              {item.distance || 'Unknown distance'}
+            </Text>
           </View>
           <View style={styles.attractionRating}>
             <Ionicons name="star" size={12} color="#FFD700" />
-            <Text style={styles.attractionRatingText}>{item.rating}</Text>
+            <Text style={styles.attractionRatingText}>{item.rating.toFixed(1)}</Text>
           </View>
         </View>
       </View>
@@ -222,9 +365,34 @@ export default function Home() {
     );
   };
 
-  const renderTrendingDestination = ({ item }: { item: any }) => (
-    <TouchableOpacity style={styles.trendingCard} activeOpacity={0.8}>
-      <Image source={{ uri: item.image }} style={styles.trendingImage} />
+  const renderTrendingDestination = ({ item }: { item: Attraction }) => (
+    <TouchableOpacity 
+      style={styles.trendingCard} 
+      activeOpacity={0.8}
+      onPress={() => {
+        const lat = item.latitude || 0;
+        const lng = item.longitude || 0;
+        
+        console.log('Navigating to trending attraction:', {
+          name: item.name,
+          lat: lat,
+          lng: lng
+        });
+        
+        router.push({
+          pathname: '/(tabs)/trackLocation',
+          params: {
+            destinationName: item.name,
+            destinationLat: lat.toString(),
+            destinationLng: lng.toString(),
+          }
+        });
+      }}
+    >
+      <Image 
+        source={{ uri: item.images[0] || 'https://via.placeholder.com/300x200' }} 
+        style={styles.trendingImage} 
+      />
       <LinearGradient
         colors={['transparent', 'rgba(0,0,0,0.7)']}
         style={styles.trendingOverlay}
@@ -233,7 +401,7 @@ export default function Home() {
         <Text style={styles.trendingName}>{item.name}</Text>
         <View style={styles.trendingMeta}>
           <Ionicons name="people" size={12} color="#fff" />
-          <Text style={styles.trendingVisitors}>{item.visitors}</Text>
+          <Text style={styles.trendingVisitors}>{item.visitCount} visits</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -280,28 +448,6 @@ export default function Home() {
       </LinearGradient>
     </Animated.View>
   );
-
-  // Mock data for trending destinations
-  const trendingDestinations = [
-    {
-      id: '1',
-      name: 'Ella Rock',
-      visitors: '2.3k this week',
-      image: 'https://images.unsplash.com/photo-1566053343013-b1b6e0d01b36?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
-    },
-    {
-      id: '2',
-      name: 'Mirissa Beach',
-      visitors: '1.8k this week',
-      image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
-    },
-    {
-      id: '3',
-      name: 'Adam\'s Peak',
-      visitors: '1.5k this week',
-      image: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
-    }
-  ];
 
   if (loading) {
     return (
@@ -389,10 +535,10 @@ export default function Home() {
             
             <View style={styles.statItem}>
               <View style={[styles.statIcon, { backgroundColor: '#e8f5e8' }]}>
-                <MaterialIcons name="group" size={24} color="#4caf50" />
+                <MaterialIcons name="place" size={24} color="#4caf50" />
               </View>
-              <Text style={styles.statNumber}>23k+</Text>
-              <Text style={styles.statLabel}>Cyclists</Text>
+              <Text style={styles.statNumber}>{nearbyAttractions.length}+</Text>
+              <Text style={styles.statLabel}>Places</Text>
             </View>
             
             <View style={styles.statDivider} />
@@ -457,19 +603,26 @@ export default function Home() {
           </View>
         </View>
 
-        {/* Featured Routes */}
+        {/* Featured Routes Section - Include both cycling routes and featured attractions */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>🚴‍♂️ Featured Routes</Text>
+            <Text style={styles.sectionTitle}>🚴‍♂️ Featured Routes & Places</Text>
             <TouchableOpacity onPress={() => router.push('/all-routes' as any)}>
               <Text style={styles.seeAllText}>See All</Text>
             </TouchableOpacity>
           </View>
           
           <FlatList
-            data={FEATURED_ROUTES}
-            renderItem={renderRouteItem}
-            keyExtractor={item => item.id}
+            data={[
+              // Combine cycling routes and featured attractions with proper typing
+              ...FEATURED_ROUTES.map(route => ({ ...route, isAttraction: false, itemId: route.id })),
+              ...featuredAttractions.map(attraction => ({ ...attraction, isAttraction: true, itemId: attraction._id }))
+            ]}
+            renderItem={({ item }) => renderRouteItem({ 
+              item: item as any, 
+              isAttraction: item.isAttraction || false
+            })}
+            keyExtractor={(item: any) => item.itemId || item.id || item._id}
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.horizontalList}
@@ -487,14 +640,25 @@ export default function Home() {
             </TouchableOpacity>
           </View>
           
-          <FlatList
-            data={trendingDestinations}
-            renderItem={renderTrendingDestination}
-            keyExtractor={item => item.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalList}
-          />
+          {attractionsLoading ? (
+            <View style={{ padding: 20, alignItems: 'center' }}>
+              <ActivityIndicator size="small" color={Colors.light.tint} />
+              <Text style={{ marginTop: 8, color: '#64748b' }}>Loading trending places...</Text>
+            </View>
+          ) : trendingAttractions.length > 0 ? (
+            <FlatList
+              data={trendingAttractions.slice(0, 5)}
+              renderItem={renderTrendingDestination}
+              keyExtractor={item => item._id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalList}
+            />
+          ) : (
+            <View style={{ padding: 20, alignItems: 'center' }}>
+              <Text style={{ color: '#64748b' }}>No trending destinations available</Text>
+            </View>
+          )}
         </View>
 
         {/* Nearby Attractions */}
@@ -502,18 +666,41 @@ export default function Home() {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>🏛️ Nearby Attractions</Text>
             <TouchableOpacity onPress={() => router.push('/all-attractions' as any)}>
-              <Text style={styles.seeAllText}>Explore</Text>
+              <Text style={styles.seeAllText}>Explore All</Text>
             </TouchableOpacity>
           </View>
           
-          <FlatList
-            data={NEARBY_ATTRACTIONS}
-            renderItem={renderAttractionItem}
-            keyExtractor={item => item.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalList}
-          />
+          {attractionsLoading ? (
+            <View style={{ padding: 20, alignItems: 'center' }}>
+              <ActivityIndicator size="small" color={Colors.light.tint} />
+              <Text style={{ marginTop: 8, color: '#64748b' }}>Loading nearby attractions...</Text>
+            </View>
+          ) : nearbyAttractions.length > 0 ? (
+            <FlatList
+              data={nearbyAttractions} // Show all nearby attractions, not just first 10
+              renderItem={renderAttractionItem}
+              keyExtractor={item => item._id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalList}
+            />
+          ) : (
+            <View style={{ padding: 20, alignItems: 'center' }}>
+              <Text style={{ color: '#64748b' }}>No attractions available in your area</Text>
+              <TouchableOpacity 
+                style={{ 
+                  marginTop: 10, 
+                  paddingHorizontal: 16, 
+                  paddingVertical: 8, 
+                  backgroundColor: Colors.light.tint, 
+                  borderRadius: 8 
+                }}
+                onPress={onRefresh}
+              >
+                <Text style={{ color: '#fff', fontWeight: '600' }}>Refresh</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
 
         {/* Eco Tip Card */}

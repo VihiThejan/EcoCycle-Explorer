@@ -7,12 +7,16 @@ import BeachAccessIcon from "@mui/icons-material/BeachAccess";
 import EventIcon from "@mui/icons-material/Event";
 import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import { getAttractionStats } from "../../api/attraction";
 
 const CardRow = () => {
   const [stats, setStats] = useState({
     totalUsers: 0,
     totalRoutes: 0,
     totalDestinations: 0,
+    totalAttractions: 0,
+    publishedAttractions: 0,
+    featuredAttractions: 0,
     totalEvents: 0,
     totalStaff: 0,
     activeUsers: 0,
@@ -20,16 +24,41 @@ const CardRow = () => {
 
   useEffect(() => {
     const fetchStats = async () => {
-      setTimeout(() => {
-        setStats({
-          totalUsers: 1247,
-          totalRoutes: 89,
-          totalDestinations: 156,
-          totalEvents: 24,
-          totalStaff: 12,
-          activeUsers: 234,
-        });
-      }, 1000);
+      try {
+        // Fetch attraction stats
+        const attractionData = await getAttractionStats();
+        
+        // Simulate other stats
+        setTimeout(() => {
+          setStats({
+            totalUsers: 1247,
+            totalRoutes: 89,
+            totalDestinations: 156,
+            totalAttractions: attractionData.stats?.total || 0,
+            publishedAttractions: attractionData.stats?.published || 0,
+            featuredAttractions: attractionData.stats?.featured || 0,
+            totalEvents: 24,
+            totalStaff: 12,
+            activeUsers: 234,
+          });
+        }, 1000);
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+        // Fallback to default values
+        setTimeout(() => {
+          setStats({
+            totalUsers: 1247,
+            totalRoutes: 89,
+            totalDestinations: 156,
+            totalAttractions: 0,
+            publishedAttractions: 0,
+            featuredAttractions: 0,
+            totalEvents: 24,
+            totalStaff: 12,
+            activeUsers: 234,
+          });
+        }, 1000);
+      }
     };
 
     fetchStats();
@@ -59,6 +88,18 @@ const CardRow = () => {
       amount: stats.totalDestinations,
       icon: <BeachAccessIcon />,
       gradient: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
+    },
+    {
+      title: "Attractions",
+      amount: `${stats.publishedAttractions}/${stats.totalAttractions}`,
+      icon: <BeachAccessIcon />,
+      gradient: "linear-gradient(135deg, #059669 0%, #047857 100%)",
+    },
+    {
+      title: "Featured Places",
+      amount: stats.featuredAttractions,
+      icon: <BeachAccessIcon />,
+      gradient: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)",
     },
     {
       title: "Cultural Events",

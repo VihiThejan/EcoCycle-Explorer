@@ -6,6 +6,20 @@ const attractionSchema = new mongoose.Schema(
     description: { type: String, required: true },
     latitude: { type: Number, required: true },
     longitude: { type: Number, required: true },
+    
+    // Add GeoJSON location field for geospatial queries
+    location: {
+      type: {
+        type: String,
+        enum: ['Point'],
+        default: 'Point'
+      },
+      coordinates: {
+        type: [Number], // [longitude, latitude]
+        required: true
+      }
+    },
+    
     category: { 
       type: String, 
       enum: ['Religious', 'Historical', 'Nature', 'Cultural', 'Adventure', 'Beach', 'Mountain'], 
@@ -43,7 +57,18 @@ const attractionSchema = new mongoose.Schema(
   }
 );
 
-// Index for geospatial queries
-attractionSchema.index({ latitude: 1, longitude: 1 });
+// Create 2dsphere index for geospatial queries
+attractionSchema.index({ location: '2dsphere' });
+
+// Pre-save middleware to automatically set location field from lat/lng
+attractionSchema.pre('save', function(next) {
+  if (this.latitude !== undefined && this.longitude !== undefined) {
+    this.location = {
+      type: 'Point',
+      coordinates: [this.longitude, this.latitude] // [lng, lat] order for GeoJSON
+    };
+  }
+  next();
+});
 
 export default mongoose.model('attractions', attractionSchema);

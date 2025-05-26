@@ -35,6 +35,7 @@ export const getAllAttractions = expressAsyncHandler(async (req, res) => {
       total
     });
   } catch (error) {
+    console.error('Error in getAllAttractions:', error);
     res.status(500).json({ message: error.message });
   }
 });
@@ -52,33 +53,50 @@ export const getPublishedAttractions = expressAsyncHandler(async (req, res) => {
 
     let attractions;
 
-    // If location provided, find nearby attractions
+    // If location provided, find nearby attractions using aggregation
     if (latitude && longitude) {
       const lat = parseFloat(latitude);
       const lng = parseFloat(longitude);
-      const radiusInKm = parseFloat(radius);
+      const radiusInMeters = parseFloat(radius) * 1000; // Convert km to meters
       
-      attractions = await AttractionModel.aggregate([
-        {
-          $geoNear: {
-            near: { type: "Point", coordinates: [lng, lat] },
-            distanceField: "distance",
-            maxDistance: radiusInKm * 1000, // Convert to meters
-            spherical: true,
-            query: query
-          }
-        },
-        { $sort: { distance: 1 } }
-      ]);
+      console.log(`Searching near: ${lat}, ${lng} within ${radiusInMeters}m`);
+      
+      try {
+        attractions = await AttractionModel.aggregate([
+          {
+            $geoNear: {
+              near: { type: "Point", coordinates: [lng, lat] },
+              distanceField: "distance",
+              maxDistance: radiusInMeters,
+              spherical: true,
+              query: query
+            }
+          },
+          { $sort: { distance: 1 } },
+          { $limit: 50 }
+        ]);
+      } catch (geoError) {
+        console.log('GeoNear failed, falling back to regular query:', geoError.message);
+        // Fallback to regular query if geospatial fails
+        attractions = await AttractionModel.find(query)
+          .sort({ rating: -1, visitCount: -1 })
+          .limit(50);
+      }
     } else {
       attractions = await AttractionModel.find(query)
         .sort({ rating: -1, visitCount: -1 })
         .limit(50);
     }
 
+    console.log(`Found ${attractions.length} attractions`);
     res.status(200).json({ attractions });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error('Error in getPublishedAttractions:', error);
+    res.status(500).json({ 
+      message: 'Failed to fetch attractions', 
+      error: error.message,
+      attractions: [] // Return empty array on error
+    });
   }
 });
 
@@ -103,6 +121,7 @@ export const createAttraction = expressAsyncHandler(async (req, res) => {
       attraction: populatedAttraction 
     });
   } catch (error) {
+    console.error('Error in createAttraction:', error);
     res.status(500).json({ message: error.message });
   }
 });
@@ -120,6 +139,7 @@ export const getAttractionById = expressAsyncHandler(async (req, res) => {
 
     res.status(200).json({ attraction });
   } catch (error) {
+    console.error('Error in getAttractionById:', error);
     res.status(500).json({ message: error.message });
   }
 });
@@ -148,6 +168,7 @@ export const updateAttraction = expressAsyncHandler(async (req, res) => {
       attraction 
     });
   } catch (error) {
+    console.error('Error in updateAttraction:', error);
     res.status(500).json({ message: error.message });
   }
 });
@@ -163,6 +184,7 @@ export const deleteAttraction = expressAsyncHandler(async (req, res) => {
 
     res.status(200).json({ message: 'Attraction deleted successfully' });
   } catch (error) {
+    console.error('Error in deleteAttraction:', error);
     res.status(500).json({ message: error.message });
   }
 });
@@ -190,6 +212,7 @@ export const togglePublishStatus = expressAsyncHandler(async (req, res) => {
       attraction 
     });
   } catch (error) {
+    console.error('Error in togglePublishStatus:', error);
     res.status(500).json({ message: error.message });
   }
 });
@@ -219,6 +242,7 @@ export const getAttractionStats = expressAsyncHandler(async (req, res) => {
       categoryStats
     });
   } catch (error) {
+    console.error('Error in getAttractionStats:', error);
     res.status(500).json({ message: error.message });
   }
 });
