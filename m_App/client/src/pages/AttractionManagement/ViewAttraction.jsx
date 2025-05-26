@@ -34,7 +34,7 @@ import { GoogleMap, LoadScript, Marker } from '@react-google-maps/api';
 import { getAttractionById } from '../../api/attraction';
 import { toast } from 'react-toastify';
 
-const GOOGLE_MAPS_API_KEY = 'AIzaSyAOeL-fUON761cUmmht44wZNFARhVozfe0';
+const GOOGLE_MAPS_API_KEY = 'AIzaSyCwXu_hZC6f6M1tuez0hWwxR0lpFg8rqxg';
 
 const mapContainerStyle = {
   width: '100%',

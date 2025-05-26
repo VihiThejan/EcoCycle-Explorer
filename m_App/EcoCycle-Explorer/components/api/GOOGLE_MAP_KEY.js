@@ -1,1 +1,1 @@
-export const GOOGLE_MAP_KEY = 'AIzaSyAOeL-fUON761cUmmht44wZNFARhVozfe0';
+export const GOOGLE_MAP_KEY = 'AIzaSyCwXu_hZC6f6M1tuez0hWwxR0lpFg8rqxg';
