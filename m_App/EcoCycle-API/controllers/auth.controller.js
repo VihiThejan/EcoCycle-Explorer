@@ -68,21 +68,18 @@ export const registerUserHandler = expressAsyncHandler(async(req,res) => {
       const token = speakeasy.totp({
         secret: secret.base32,
         encoding: 'base32',
-        step: 60,
+        step: 300,
       });
 
       const db_user = await UserModel.findOne({
-        $or: [{ email }, { mobile }],
+        $or: [{ email }],
       });
 
       if (db_user) {
         if (db_user.isVerifiedUser == true) {
           res.status(400).send({ message: 'User already Registered!' });
-        } else if (db_user.mobile === mobile) {
-          return res.status(400)
-            .send({ message: 'Mobile Number Already Taken!' });
         } else {
-          await sendEmail(email, 'EcoCycle | OTP', `Your OTP is ${token}`);
+          await sendEmail(db_user.email, 'EcoCycle | OTP', `Your OTP is ${token}`);
           res.send({ status: 'SUCCESS', message: 'Verification OTP send' });
         }
         return;
@@ -98,7 +95,7 @@ export const registerUserHandler = expressAsyncHandler(async(req,res) => {
 
       const hashPassword = await bcrypt.hash(password, 8);
 
-      const user = new UserModel({
+      await UserModel.create({
         userID : formattedUserID,
         firstName: firstName,
         middleName: middleName,
@@ -113,11 +110,10 @@ export const registerUserHandler = expressAsyncHandler(async(req,res) => {
         nicNumber: nicNumber,
         profile_pic: profile_pic,
       });
-
-      await user.save();
-
+    
       await sendEmail(email, 'EcoCycle | OTP', `Your OTP is ${token}`);
-      res.send({ status: 'SUCCESS', message: 'Verification OTP send' });
+    
+      return res.send({ status: 'SUCCESS', message: 'Verification OTP send' });
 
     }catch(error){
       return res.status(500).send({ message: error.message });
@@ -137,7 +133,7 @@ export const sendOtpForVerification = async(req,res) => {
     secret: user.twoFactorAuthSecret,
     encoding: 'base32',
     token: otp,
-    step: 60,
+    step: 300,
     window: 1,
   });
   
@@ -172,7 +168,7 @@ export const resendOtpForVerification = async(req,res) => {
   const token = speakeasy.totp({
     secret: secret.base32,
     encoding: 'base32',
-    step: 60,
+    step: 300,
   });
 
   const filter = { email: email };

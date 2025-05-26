@@ -20,32 +20,51 @@ export const generateToken = (user) => {
 
 // MARK: Email
 export const sendEmail = async (emailAddress, subject, content) => {
+  try{
+    if (!emailAddress || typeof emailAddress !== 'string' || emailAddress.trim() === '') {
+      console.error("❌ Invalid email address provided to sendEmail:", emailAddress);
+      throw new Error("No valid email address provided");
+    }
+  
+    console.log("📨 Sending email to:", emailAddress);
+  
     const transporter = nodemailer.createTransport(
       smtpTransport({
         service: 'gmail',
         host: 'smtp.gmail.com',
+        port: 587,
         auth: {
-          user: 'janithk2001@gmail.com',
-          pass: 'jcru smnu ayky qwry',
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS, 
         },
         secure: true,
+        connectionTimeout: 20000, // 10 seconds
+        socketTimeout: 15000,    // 15 seconds
+        greetingTimeout: 10000     // 5 seconds
       }),
     );
   
-    var mailOptions = {
-      from: 'janithk2001@gmail.com',
-      to: emailAddress,
+    const mail = 'janithkbusiness@gmail.com'
+  
+    const mailOptions = {
+      from: process.env.EMAIL_USER,
+      to: `${emailAddress}`,
       subject: subject,
       html: content,
     };
   
     const info = await transporter.sendMail(mailOptions);
-    console.log(info.response);
+    console.log("📧 Email sent, response:", info.response);
+  
     if (info.response) {
       return { message: 'Verification OTP email sent!' };
     } else {
       return { message: 'Verification OTP email not sent!' };
     }
+
+  }catch(error){
+    console.log("error in mail:"+error.message);
+  }
 };
 
 //bot testing

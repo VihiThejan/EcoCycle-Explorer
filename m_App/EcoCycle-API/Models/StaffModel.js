@@ -4,14 +4,11 @@ const staffSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     employeeType: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
+    email: { type: String, required: true },
     password: { type: String, require: true },
-    role: { 
-      type: String, 
-      enum: ['superadmin', 'admin', 'staff member', 'medical officer', 'support staff'], 
-      default: 'admin' 
-    },
-    isActive: { type: Boolean, default: true },
+    
+
+    // Add other fields as needed
     createdAt: { type: Date, default: Date.now }
   },
   {
