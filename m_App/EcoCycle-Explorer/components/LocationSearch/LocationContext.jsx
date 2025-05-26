@@ -85,7 +85,6 @@ export const LocationProvider = ({ children }) => {
           console.warn('Invalid location data:', loc);
           return null;
         }
-        console.log(`Location ${loc.name} image_urls:`, loc.image_urls);
         return {
           id: loc.name + '-' + index,
           latitude: parseFloat(loc.latitude),
@@ -106,8 +105,6 @@ export const LocationProvider = ({ children }) => {
         longitude: parseFloat(coord.lon),
       }));
 
-      console.log("Formatted locations:", formattedLocations);
-      console.log("Formatted route coordinates:", formattedRoute);
 
       if (formattedLocations.length === 0) {
         setError('No locations found around this route');

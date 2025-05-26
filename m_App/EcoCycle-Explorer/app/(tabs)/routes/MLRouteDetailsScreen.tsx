@@ -194,8 +194,6 @@ const MLRouteDetailsScreenContent = () => {
     }
   }, [params.routeData]);
 
-  console.log("MLroutes11111", mlRoute);
-
   const [favorite, setFavorite] = useState<boolean>(false);
   const [geminiAdvice, setGeminiAdvice] = useState<GeminiAdvice | null>(null);
   const [routeAnalysis, setRouteAnalysis] = useState<RouteAnalysis | null>(null);

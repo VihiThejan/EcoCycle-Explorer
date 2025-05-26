@@ -379,7 +379,6 @@ const LocationModal = React.forwardRef(({ location }, ref) => {
   };
 
   if (!location) {
-    console.log('No location data provided to LocationModal');
     return (
       <Modalize ref={ref} snapPoint={500} modalHeight={100}>
         <View

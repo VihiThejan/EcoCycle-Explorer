@@ -52,6 +52,9 @@ const VoiceNavigation = () => {
   const modalizeRef = useRef(null);
   const [isSearchModalVisible, setIsSearchModalVisible] = useState(false);
   const [isRouteLoading, setIsRouteLoading] = useState(false);
+  const [startCityInit, setStartCityInit] = useState("");
+  const [endCityInit, setEndCityInit] = useState("");
+
 
   const [state, setState] = useState({
     curLoc: { latitude: 6.906109046691409, longitude: 79.96826488246904 },
@@ -258,7 +261,6 @@ const VoiceNavigation = () => {
     setSubRoutes(newSubRoutes);
   };
 
-  console.log(params.routeData);
 
   useEffect(() => {
     if (params.routeData) {
@@ -273,6 +275,8 @@ const VoiceNavigation = () => {
 
             const startCoords = await geocodeLocation(startCity);
             const endCoords = await geocodeLocation(endCity);
+            setStartCityInit(startCity);
+            setEndCityInit(endCity);
 
             if (startCoords && endCoords) {
               setState(prevState => ({
@@ -296,6 +300,9 @@ const VoiceNavigation = () => {
 
             const startCoords = await geocodeLocation(startCity);
             const endCoords = await geocodeLocation(endCity);
+
+            setStartCityInit(startCity);
+            setEndCityInit(endCity);
 
             if (startCoords && endCoords) {
               setState(prevState => ({
@@ -667,25 +674,33 @@ const VoiceNavigation = () => {
 
       {weatherData && (
         <View style={styles.weatherContainer}>
-          <View style={{ flex: 1 }}>
+          {/* <View style={{ flex: 1 }}>
             <Text style={styles.weatherText}>
               {Math.round(weatherData.temperature)}°C - {weatherData.description}
             </Text>
             <Text style={styles.weatherCoordinates}>
               Lat: {curLoc.latitude.toFixed(4)}, Lon: {curLoc.longitude.toFixed(4)}
             </Text>
-          </View>
+          </View> */}
           <View style={{ flex: 1, alignItems: 'flex-start' }}>
-            {startLocationName ? (
-              <Text style={{ fontSize: 14, color: '#008000', marginBottom: 4 }}>
-                Start: {startLocationName}
+            {startCityInit ? (
+              <Text style={{ fontSize: 16, color: '#008000', marginBottom: 4 }}>
+                Start: {startCityInit}
               </Text>
-            ) : null}
-            {endLocationName ? (
-              <Text style={{ fontSize: 14, color: '#FF0000' }}>
-                End: {endLocationName}
+            ) : (
+              <Text style={{ fontSize: 16, color: '#008000', marginBottom: 4 }}>
+                Start: City Not Found
               </Text>
-            ) : null}
+            )}
+            {endCityInit ? (
+              <Text style={{ fontSize: 16, color: '#FF0000' }}>
+                End: {endCityInit}
+              </Text>
+            ) : (
+              <Text style={{ fontSize: 16, color: '#FF0000' }}>
+                End: City Not Found
+              </Text>
+            )}
           </View>
         </View>
       )}
@@ -829,7 +844,7 @@ const styles = StyleSheet.create({
   },
   weatherContainer: {
     position: 'absolute',
-    top: 40,
+    top: 70,
     left: 10,
     right: 10,
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
