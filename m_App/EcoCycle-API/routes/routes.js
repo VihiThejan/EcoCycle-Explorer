@@ -9,6 +9,8 @@ import routeRoutes from './routes/routeRoutes.js';
 import cyclingRouteRoutes from './routes/cyclingRouteRoutes.js';
 import attractionRoutes from './attraction/attractionRoutes.js';
 import uploadRoutes from './upload/uploadRoutes.js';
+import segmentRoutes from './segment/segmentRoutes.js';
+import rideRoutes from './ride/rideRoutes.js';
 
 // Middleware Validation
 import validateToken from '../middleware/validateTokenHandler.js';
@@ -22,6 +24,8 @@ app.use('/user', validateToken, userController);
 app.use('/staff', validateToken, staffController);
 app.use('/road-segments', roadSegmentRoutes);
 app.use('/navigation', roadSegmentRoutes);
+app.use('/segments', segmentRoutes);
+app.use('/rides', rideRoutes);
 
 app.use('/route', routeRoutes);
 app.use('/cycling-routes', cyclingRouteRoutes);
