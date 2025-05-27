@@ -4,7 +4,7 @@ import axios from 'axios';
 import { getWeather, getTrafficConditions } from '../Models/cyclingModel.js';
 
 
-const PYTHON_ML_SERVICE_URL = process.env.PYTHON_ML_SERVICE_URL || 'http://192.168.142.1:4000:5001/predict';
+const PYTHON_ML_SERVICE_URL = process.env.PYTHON_ML_SERVICE_URL || 'http://178.128.27.126:5001/predict';
 
 export const recommendRoutesML = async (req, res) => {
   try {

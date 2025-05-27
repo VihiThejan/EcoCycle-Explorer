@@ -17,6 +17,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
 import { styles } from '@/styles/trackLocationStyles';
 import sensorDataCollector from '@/utils/sensorDataCollector';
+import sensorDiagnosticsService from '@/services/sensorDiagnosticsService';
 import rideTrackingService from '@/services/rideTrackingService';
 import { Accelerometer, Gyroscope } from 'expo-sensors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -70,6 +71,17 @@ const TrackLocation = () => {
   const [currentSpeed, setCurrentSpeed] = useState(0);
   const [sensorDataCount, setSensorDataCount] = useState(0);
   const [lastRoadCondition, setLastRoadCondition] = useState('Unknown');
+
+  // 🆕 Add sensor diagnostics state
+  const [sensorStatus, setSensorStatus] = useState({
+    accelerometer: { status: 'Unknown', available: false },
+    gyroscope: { status: 'Unknown', available: false },
+    overall: { healthy: false }
+  });
+  const [showSensorDebug, setShowSensorDebug] = useState(false);
+
+  // 🆕 Add ref to track if cleanup has been called
+  const hasCleanedUp = useRef(false);
 
   // Get device ID
   const getDeviceId = async () => {
@@ -127,6 +139,34 @@ const TrackLocation = () => {
         sensorDataCollector.setDeviceId(deviceId);
       });
     }
+
+    // Cleanup function
+    return () => {
+      if (hasCleanedUp.current) {
+        console.log('⚠️ Cleanup already performed, skipping...');
+        return;
+      }
+      
+      hasCleanedUp.current = true;
+      console.log('🧹 Component cleanup triggered');
+      
+      if (locationSubscription.current) {
+        locationSubscription.current.remove();
+        locationSubscription.current = null;
+      }
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+      
+      // Only stop if currently collecting
+      if (sensorDataCollector.getIsCollecting()) {
+        console.log('🛑 Stopping sensor collection from cleanup');
+        sensorDataCollector.stopCollection();
+      }
+      
+      sensorDiagnosticsService.stopDiagnostics();
+    };
   }, [params, user]);
 
   // Add centerMapOnDestination function
@@ -194,32 +234,81 @@ const TrackLocation = () => {
           }, 1000);
         }
       }
-
-      // Cleanup function
-      return () => {
-        if (locationSubscription.current) {
-          locationSubscription.current.remove();
-        }
-        if (timerRef.current) {
-          clearInterval(timerRef.current);
-        }
-        sensorDataCollector.stopCollection();
-      };
     })();
   }, [destinationLat, destinationLng]);
 
   // Enhanced start tracking function with ride creation
   const startTracking = async () => {
     try {
-      setUpcomingHazard(null);
+      setLoading(true);
+      setError(null);
 
       if (!user) {
         Alert.alert('Error', 'User not authenticated');
         return;
       }
 
-      console.log('Starting enhanced ride tracking...');
+      console.log('🚀 Starting enhanced ride tracking with sensor diagnostics...');
 
+      // Run sensor test before starting
+      try {
+        const sensorTestResults = await sensorDiagnosticsService.runSensorTest();
+        console.log('🧪 Sensor test results:', sensorTestResults);
+        
+        // Show warnings if any issues detected
+        const errorRecommendations = sensorTestResults.recommendations.filter(r => r.level === 'error');
+        const warningRecommendations = sensorTestResults.recommendations.filter(r => r.level === 'warning');
+        
+        if (errorRecommendations.length > 0) {
+          Alert.alert(
+            'Sensor Error',
+            errorRecommendations.map(r => r.message).join('\n'),
+            [
+              { text: 'Cancel', style: 'cancel', onPress: () => setLoading(false) },
+              { text: 'Continue Anyway', onPress: () => continueWithTracking() }
+            ]
+          );
+          return;
+        }
+        
+        if (warningRecommendations.length > 0) {
+          Alert.alert(
+            'Sensor Warning',
+            warningRecommendations.map(r => r.message).join('\n') + '\n\nDo you want to continue?',
+            [
+              { text: 'Cancel', style: 'cancel', onPress: () => setLoading(false) },
+              { text: 'Continue', onPress: () => continueWithTracking() }
+            ]
+          );
+          return;
+        }
+        
+        // If no issues, continue with tracking
+        await continueWithTracking();
+        
+      } catch (sensorError) {
+        console.error('❌ Sensor test failed:', sensorError);
+        Alert.alert(
+          'Sensor Test Failed',
+          'Unable to verify sensor status. Continue anyway?',
+          [
+            { text: 'Cancel', style: 'cancel', onPress: () => setLoading(false) },
+            { text: 'Continue', onPress: () => continueWithTracking() }
+          ]
+        );
+        return;
+      }
+
+    } catch (err) {
+      console.error('Error starting tracking:', err);
+      Alert.alert('Error', 'Failed to start tracking: ' + err.message);
+      setLoading(false);
+    }
+  };
+
+  // 🆕 Continue with tracking after sensor verification
+  const continueWithTracking = async () => {
+    try {
       // Get device ID
       const deviceId = await getDeviceId();
 
@@ -246,9 +335,14 @@ const TrackLocation = () => {
       setCurrentRide(ride);
       sensorDataCollector.setCurrentRideId(ride._id);
 
-      // Start sensor collection with segmentation
-      sensorDataCollector.startCollection();
-      console.log('Sensor data collection with segmentation started');
+      // Start sensor collection with enhanced error handling
+      await sensorDataCollector.startCollection();
+      console.log('✅ Sensor data collection started successfully');
+
+      // Start sensor diagnostics monitoring
+      sensorDiagnosticsService.startDiagnostics((diagnostics) => {
+        setSensorStatus(sensorDiagnosticsService.getFormattedStatus());
+      });
 
       // Request background location permissions for better tracking
       const { status: backgroundStatus } =
@@ -310,9 +404,13 @@ const TrackLocation = () => {
       );
 
       setIsTracking(true);
+      console.log('🎉 Ride tracking started successfully');
+
     } catch (err) {
-      console.error('Error starting tracking:', err);
+      console.error('Error in continueWithTracking:', err);
       Alert.alert('Error', 'Failed to start tracking: ' + err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -330,6 +428,9 @@ const TrackLocation = () => {
           text: 'Stop',
           onPress: async () => {
             try {
+              // Prevent cleanup from running
+              hasCleanedUp.current = true;
+              
               if (locationSubscription.current) {
                 locationSubscription.current.remove();
                 locationSubscription.current = null;
@@ -340,25 +441,43 @@ const TrackLocation = () => {
                 timerRef.current = null;
               }
 
-              // Stop sensor data collection and get the summary
-              const collectionSummary = sensorDataCollector.stopCollection();
-              console.log('Collection summary:', collectionSummary);
+              // Stop sensor diagnostics
+              sensorDiagnosticsService.stopDiagnostics();
+
+              // Stop sensor data collection only if currently collecting
+              let collectionSummary = null;
+              if (sensorDataCollector.getIsCollecting()) {
+                console.log('🛑 Stopping sensor collection from user action');
+                collectionSummary = sensorDataCollector.stopCollection();
+                console.log('📊 Collection summary:', collectionSummary);
+              } else {
+                console.log('⚠️ Sensor collection not active, getting last summary');
+                collectionSummary = sensorDataCollector.getLastStopSummary();
+              }
 
               // Complete the ride in backend
               if (currentRide) {
-                await rideTrackingService.completeRide();
-                console.log('Ride completed in backend');
+                try {
+                  await rideTrackingService.completeRide();
+                  console.log('✅ Ride completed in backend');
+                } catch (rideError) {
+                  console.error('❌ Failed to complete ride:', rideError);
+                }
               }
 
               setIsTracking(false);
 
-              // Show journey summary
+              // Enhanced journey summary with sensor status - with null check
+              const sensorStatusText = collectionSummary?.sensorStatus ? 
+                `\nSensors: Accelerometer ${collectionSummary.sensorStatus.accelerometer ? '✅' : '❌'}, Gyroscope ${collectionSummary.sensorStatus.gyroscope ? '✅' : '❌'}` : 
+                '\nSensor status: Unknown';
+
               Alert.alert(
                 'Journey Complete! 🎉',
                 `Distance: ${(totalDistance / 1000).toFixed(2)} km\n` +
                 `Time: ${formatTime(elapsedTime)}\n` +
                 `Segments: ${segmentCount}\n` +
-                `Sensor readings: ${sensorDataCount}`,
+                `Sensor readings: ${sensorDataCount}${sensorStatusText}`,
                 [{ text: 'OK' }]
               );
 
@@ -368,6 +487,11 @@ const TrackLocation = () => {
               setTotalDistance(0);
               setSensorDataCount(0);
               setCurrentRide(null);
+              setSensorStatus({
+                accelerometer: { status: 'Unknown', available: false },
+                gyroscope: { status: 'Unknown', available: false },
+                overall: { healthy: false }
+              });
             } catch (error) {
               console.error('Error stopping tracking:', error);
               Alert.alert('Error', 'Failed to complete ride properly');
@@ -600,6 +724,57 @@ const TrackLocation = () => {
     }
   };
 
+  // 🆕 Render sensor status indicator
+  const renderSensorStatus = () => {
+    if (!isTracking) return null;
+
+    const getStatusColor = (sensor) => {
+      if (!sensor.available) return '#F44336'; // Red
+      if (sensor.status.includes('Not Active')) return '#FF9800'; // Orange
+      if (sensor.status.includes('No Movement')) return '#FFC107'; // Yellow
+      return '#4CAF50'; // Green
+    };
+
+    return (
+      <TouchableOpacity 
+        style={styles.sensorStatusContainer}
+        onPress={() => setShowSensorDebug(!showSensorDebug)}
+      >
+        <View style={styles.sensorStatusRow}>
+          <View style={styles.sensorIndicator}>
+            <View style={[styles.sensorDot, { backgroundColor: getStatusColor(sensorStatus.accelerometer) }]} />
+            <Text style={styles.sensorLabel}>ACC</Text>
+          </View>
+          
+          <View style={styles.sensorIndicator}>
+            <View style={[styles.sensorDot, { backgroundColor: getStatusColor(sensorStatus.gyroscope) }]} />
+            <Text style={styles.sensorLabel}>GYRO</Text>
+          </View>
+          
+          <Ionicons 
+            name={showSensorDebug ? "chevron-up" : "chevron-down"} 
+            size={16} 
+            color="#666" 
+          />
+        </View>
+        
+        {showSensorDebug && (
+          <View style={styles.sensorDebugInfo}>
+            <Text style={styles.debugText}>
+              Accelerometer: {sensorStatus.accelerometer.status}
+            </Text>
+            <Text style={styles.debugText}>
+              Gyroscope: {sensorStatus.gyroscope.status}
+            </Text>
+            <Text style={styles.debugText}>
+              System: {sensorStatus.overall.healthy ? 'Healthy' : 'Issues Detected'}
+            </Text>
+          </View>
+        )}
+      </TouchableOpacity>
+    );
+  };
+
   // If no destination is provided, show a default map
   if (!destinationLat || !destinationLng) {
     return (
@@ -796,7 +971,7 @@ const TrackLocation = () => {
         </MapView>
       )}
 
-      {renderTrackingStats()}
+           {renderTrackingStats()}
 
       {isTracking && (
         <View style={styles.sensorDataContainer}>
@@ -854,11 +1029,13 @@ const TrackLocation = () => {
       )}
 
       {isTracking && renderHazardWarning()}
+      {isTracking && renderSensorStatus()}
 
       {currentLocation && (
         <TouchableOpacity
           style={[styles.floatingActionButton, isTracking && styles.stopButton]}
           onPress={isTracking ? stopTracking : startTracking}
+          disabled={loading}
         >
           <Ionicons
             name={isTracking ? 'stop-circle' : 'navigate'}
@@ -870,6 +1047,13 @@ const TrackLocation = () => {
 
       <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
         <Ionicons name="arrow-back" size={24} color="#fff" />
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.destinationButton}
+        onPress={onPressLocation}
+      >
+        <Ionicons name="headset" size={24} color="#fff"/>
       </TouchableOpacity>
     </ThemedView>
   );

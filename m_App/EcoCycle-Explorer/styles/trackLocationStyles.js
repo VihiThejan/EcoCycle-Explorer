@@ -388,4 +388,89 @@ export const styles = StyleSheet.create({
     color: '#FFFFFF',
     flex: 1,
   },
+  // 🆕 Travel stats styles
+  travelStatsContainer: {
+    position: 'absolute',
+    top: 100,
+    left: 20,
+    right: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    zIndex: 1000,
+  },
+  travelStatCard: {
+    backgroundColor: 'rgba(76, 175, 80, 0.9)',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+    minWidth: 90,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  travelStatValue: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  travelStatLabel: {
+    fontSize: 11,
+    color: '#FFFFFF',
+    marginTop: 2,
+    opacity: 0.9,
+  },
+  // 🆕 Sensor status styles
+  sensorStatusContainer: {
+    position: 'absolute',
+    top: 180,
+    right: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    borderRadius: 12,
+    padding: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    zIndex: 998,
+  },
+  
+  sensorStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  
+  sensorIndicator: {
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  
+  sensorDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginBottom: 2,
+  },
+  
+  sensorLabel: {
+    fontSize: 8,
+    color: '#666',
+    fontWeight: '600',
+  },
+  
+  sensorDebugInfo: {
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#E0E0E0',
+    minWidth: 150,
+  },
+  
+  debugText: {
+    fontSize: 10,
+    color: '#666',
+    marginBottom: 2,
+  },
 });

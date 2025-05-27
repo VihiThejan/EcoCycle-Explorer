@@ -35,7 +35,7 @@ const AddCyclingRoute = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://192.168.142.1:4000/api/cycling-routes', {
+      const response = await fetch('http://178.128.27.126/api/cycling-routes', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

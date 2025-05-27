@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NetworkDiagnostics } from '../utils/networkDiagnostics';
 
 // FIXED: Correct API URL without spaces and with proper port
-const API_URL = "http://192.168.142.1:4000/api";
+const API_URL = "http://178.128.27.126/api";
 
 // Enhanced fetch with timeout and better error handling
 const fetchWithTimeout = async (url, options = {}) => {
