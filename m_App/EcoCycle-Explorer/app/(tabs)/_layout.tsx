@@ -43,46 +43,54 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size-3} color={color} />,
         }}
       />
       <Tabs.Screen
         name="trackLocation"
         options={{
           title: 'Navigate',
-          tabBarIcon: ({ color, size }) => <Ionicons name="navigate" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="navigate" size={size-3} color={color} />,
         }}
       />
       <Tabs.Screen
         name="map"
         options={{
           title: 'Map',
-          tabBarIcon: ({ color, size }) => <Ionicons name="map" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="map" size={size-3 } color={color} />,
         }}
       />
       <Tabs.Screen
         name="explore"
         options={{
           title: 'Explore',
-          tabBarIcon: ({ color, size }) => <Ionicons name="compass" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="compass" size={size-3 } color={color} />,
         }}
       />
-      <Tabs.Screen
+     <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person" size={size + 1} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="health_data"
         options={{
           title: 'Health',
-          tabBarIcon: ({ color, size }) => <Ionicons name="heart" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="heart" size={size-3 } color={color} />,
         }}
       />
       <Tabs.Screen
         name="edit-profile"
+        options={{
+          href: null, // Hide from tab bar
+        }}
+      />
+      <Tabs.Screen
+        name="iot"
         options={{
           href: null, // Hide from tab bar
         }}

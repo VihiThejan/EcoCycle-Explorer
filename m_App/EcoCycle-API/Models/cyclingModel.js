@@ -8,7 +8,7 @@ import CulturalEvent from '../Models/CulturalEventModel.js';
 
 // Initialize Google Maps client
 const googleMapsClient = createClient({
-  key: 'AIzaSyAOeL-fUON761cUmmht44wZNFARhVozfe0',
+  key: 'AIzaSyCwXu_hZC6f6M1tuez0hWwxR0lpFg8rqxg',
 });
 
 // Function to fetch weather data

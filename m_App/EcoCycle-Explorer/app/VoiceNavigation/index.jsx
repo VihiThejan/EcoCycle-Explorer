@@ -26,6 +26,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import polyline from '@mapbox/polyline';
 import { LogBox } from 'react-native';
+import EnhancedWeatherComponent from './EnhancedWeatherComponent';
+import CarbonFootprintComponent from '../../components/CarbonFootprint/CarbonFootprintComponent';
+import CarbonFloatingButton from '../../components/CarbonFootprint/CarbonFloatingButton';
+import LocalCarbonFootprintComponent from '../../components/CarbonFootprint/LocalCarbonFootprintComponent';
+import LocalCarbonFloatingButton from '../../components/CarbonFootprint/LocalCarbonFloatingButton';
 
 // Suppress specific warnings in development mode
 if (__DEV__) {
@@ -52,7 +57,7 @@ const VoiceNavigation = () => {
   const modalizeRef = useRef(null);
   const [isSearchModalVisible, setIsSearchModalVisible] = useState(false);
   const [isRouteLoading, setIsRouteLoading] = useState(false);
-
+  const [isWeatherExpanded, setIsWeatherExpanded] = useState(false);
   const [state, setState] = useState({
     curLoc: { latitude: 6.906109046691409, longitude: 79.96826488246904 },
     destinationCodes: { latitude: 0, longitude: 0 },
@@ -64,13 +69,14 @@ const VoiceNavigation = () => {
       longitudeDelta: LONGITUDE_DELTA,
     }),
   });
-
+  const [tripCarbonData, setTripCarbonData] = useState(null);
   const [weatherData, setWeatherData] = useState(null);
   const [visitedLocations, setVisitedLocations] = useState(new Set());
   const [currentLocationInfo, setCurrentLocationInfo] = useState(null);
   const [currentActiveLocationId, setCurrentActiveLocationId] = useState(null);
   const [isTracking, setIsTracking] = useState(false);
   const [isTrackingLoading, setIsTrackingLoading] = useState(false);
+  const [isShowingRouteToStart, setIsShowingRouteToStart] = useState(false);
   const watchSubscription = useRef(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [liveToStartRoute, setLiveToStartRoute] = useState([]);
@@ -78,6 +84,8 @@ const VoiceNavigation = () => {
   const [startLocationName, setStartLocationName] = useState('');
   const [endLocationName, setEndLocationName] = useState('');
   const [zoomLevel, setZoomLevel] = useState(LATITUDE_DELTA);
+  const [isCarbonModalVisible, setIsCarbonModalVisible] = useState(false);
+  const [carbonInitialTab, setCarbonInitialTab] = useState('calculator');
 
   const { curLoc, destinationCodes, routeStart, coordinate } = state;
 
@@ -108,6 +116,68 @@ const VoiceNavigation = () => {
       console.error('Weather fetch error:', error);
       showError('Could not fetch weather data');
     }
+  };
+
+  const handleCarbonButtonPress = (initialTab = 'calculator') => {
+    setCarbonInitialTab(initialTab);
+    setIsCarbonModalVisible(true);
+  };
+
+  const handleTripCalculated = (carbonData) => {
+    setTripCarbonData(carbonData);
+    console.log('Trip carbon footprint calculated:', carbonData);
+  };
+
+  const getCurrentRouteData = () => {
+    if (!routeStart || !destinationCodes || destinationCodes.latitude === 0) {
+      return null;
+    }
+
+    const distance = getRouteDistance();
+    const duration = getRouteDuration();
+    
+    console.log('Route data being passed:', {
+      distance: distance,
+      duration: duration,
+      startLocation: routeStart,
+      endLocation: destinationCodes
+    });
+
+    return {
+      startLocation: routeStart,
+      endLocation: destinationCodes,
+      startAddress: startLocationName,
+      endAddress: endLocationName,
+      distance: distance,
+      duration: duration, // Duration in minutes
+      weather: weatherData,
+      coordinates: routeCoordinates
+    };
+  };
+
+  const getRouteDistance = () => {
+    if (routeCoordinates.length < 2) return 0;
+    
+    let totalDistance = 0;
+    for (let i = 0; i < routeCoordinates.length - 1; i++) {
+      totalDistance += getDistance(
+        routeCoordinates[i].latitude,
+        routeCoordinates[i].longitude,
+        routeCoordinates[i + 1].latitude,
+        routeCoordinates[i + 1].longitude
+      );
+    }
+    return totalDistance;
+  };
+
+
+  // Estimate duration based on distance and average cycling speed (15 km/h)
+  const getRouteDuration = () => {
+    const distance = getRouteDistance();
+    const durationInMinutes = (distance / 15) * 60; // Convert to minutes
+    
+    // Return duration in minutes (make sure it's a valid number)
+    return Math.round(durationInMinutes) || 0;
   };
 
   const reverseGeocodeLocation = async (latitude, longitude) => {
@@ -176,6 +246,31 @@ const VoiceNavigation = () => {
     return R * c;
   };
 
+  const fetchRoute = async (startCoords, endCoords) => {
+    try {
+      const origin = `${startCoords.latitude},${startCoords.longitude}`;
+      const destination = `${endCoords.latitude},${endCoords.longitude}`;
+      const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=driving&key=${GOOGLE_MAP_KEY}`;
+      
+      const response = await axios.get(url, { timeout: 30000 });
+      const data = response.data;
+      if (data.status !== 'OK' || !data.routes || data.routes.length === 0) {
+        throw new Error(`Directions API error: ${data.status}`);
+      }
+
+      const encodedPolyline = data.routes[0].overview_polyline.points;
+      const decodedCoords = polyline.decode(encodedPolyline);
+      return decodedCoords.map(point => ({
+        latitude: point[0],
+        longitude: point[1],
+      }));
+    } catch (error) {
+      console.error('Error fetching route:', error.message);
+      showError('Failed to fetch route');
+      return [];
+    }
+  };
+
   const fetchLiveToStartRoute = async (liveCoords, startCoords) => {
     try {
       const origin = `${liveCoords.latitude},${liveCoords.longitude}`;
@@ -200,6 +295,31 @@ const VoiceNavigation = () => {
       console.error('Error fetching live-to-start route:', error.message);
       showError('Failed to fetch route to starting point');
       return [];
+    }
+  };
+
+  const sendLocationToBackend = async (liveCoords, endCoords) => {
+    try {
+      const routeData = {
+        startLocation: {
+          latitude: liveCoords.latitude,
+          longitude: liveCoords.longitude,
+          address: await reverseGeocodeLocation(liveCoords.latitude, liveCoords.longitude),
+        },
+        endLocation: {
+          latitude: endCoords.latitude,
+          longitude: endCoords.longitude,
+          address: await reverseGeocodeLocation(endCoords.latitude, endCoords.longitude),
+        },
+        timestamp: new Date().toISOString(),
+      };
+
+      // Replace with your actual backend endpoint
+      await axios.post('https://your-backend-api.com/update-route', routeData);
+      console.log('Location sent to backend:', routeData);
+    } catch (error) {
+      console.error('Error sending location to backend:', error.message);
+      showError('Failed to update backend with live location');
     }
   };
 
@@ -258,60 +378,38 @@ const VoiceNavigation = () => {
     setSubRoutes(newSubRoutes);
   };
 
-  console.log(params.routeData);
-
   useEffect(() => {
     if (params.routeData) {
       const fetchRouteCoordinates = async () => {
         try {
           const route = JSON.parse(params.routeData);
+          let startCity, endCity;
           if (route['Route Name']) {
-            // const cities = route.mainCitiesCovered.split(',').map(city => city.trim());
             const cities = route['Route Name'].split(' to ').map(city => city.trim());
-            const startCity = cities[0];
-            const endCity = cities[cities.length - 1];
-
-            const startCoords = await geocodeLocation(startCity);
-            const endCoords = await geocodeLocation(endCity);
-
-            if (startCoords && endCoords) {
-              setState(prevState => ({
-                ...prevState,
-                curLoc: startCoords,
-                destinationCodes: endCoords,
-                routeStart: startCoords,
-              }));
-              setDestination(endCoords);
-              fetchWeatherData(startCoords.latitude, startCoords.longitude);
-              await refreshLocations(startCoords, endCoords);
-              mapRef.current?.fitToCoordinates([startCoords, endCoords], {
-                edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
-                animated: true,
-              });
-            }
+            startCity = cities[0];
+            endCity = cities[cities.length - 1];
           } else if (route.routeName) {
             const cities = route.routeName.split(' to ').map(city => city.trim());
-            const startCity = cities[0];
-            const endCity = cities[cities.length - 1];
+            startCity = cities[0];
+            endCity = cities[cities.length - 1];
+          }
 
-            const startCoords = await geocodeLocation(startCity);
-            const endCoords = await geocodeLocation(endCity);
+          const startCoords = await geocodeLocation(startCity);
+          const endCoords = await geocodeLocation(endCity);
 
-            if (startCoords && endCoords) {
-              setState(prevState => ({
-                ...prevState,
-                curLoc: startCoords,
-                destinationCodes: endCoords,
-                routeStart: startCoords,
-              }));
-              setDestination(endCoords);
-              fetchWeatherData(startCoords.latitude, startCoords.longitude);
-              await refreshLocations(startCoords, endCoords);
-              mapRef.current?.fitToCoordinates([startCoords, endCoords], {
-                edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
-                animated: true,
-              });
-            }
+          if (startCoords && endCoords) {
+            setState(prevState => ({
+              ...prevState,
+              destinationCodes: endCoords,
+              routeStart: startCoords,
+            }));
+            setDestination(endCoords);
+            fetchWeatherData(startCoords.latitude, startCoords.longitude);
+            await refreshLocations(startCoords, endCoords);
+            mapRef.current?.fitToCoordinates([startCoords, endCoords], {
+              edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
+              animated: true,
+            });
           }
         } catch (error) {
           console.error('Error parsing route data:', error);
@@ -349,6 +447,11 @@ const VoiceNavigation = () => {
   }, [routeStart, destinationCodes]);
 
   const startLiveTracking = async () => {
+    if (isShowingRouteToStart) {
+      showError('Cannot start live tracking while showing route to start');
+      return;
+    }
+
     if (!(await requestLocationPermission())) {
       showError('Location permission denied');
       return;
@@ -364,26 +467,23 @@ const VoiceNavigation = () => {
         longitude: location.coords.longitude,
       };
 
-      updateLocation(liveCoords.latitude, liveCoords.longitude, destinationCodes);
+      setState(prevState => ({
+        ...prevState,
+        curLoc: liveCoords,
+        routeStart: liveCoords,
+      }));
 
-      if (routeStart && routeStart.latitude !== 0) {
-        const liveToStart = await fetchLiveToStartRoute(liveCoords, routeStart);
-        setLiveToStartRoute(liveToStart);
+      if (destinationCodes && destinationCodes.latitude !== 0) {
+        const newRoute = await fetchRoute(liveCoords, destinationCodes);
+        await refreshLocations(liveCoords, destinationCodes);
+        await sendLocationToBackend(liveCoords, destinationCodes);
 
-        const coordsToFit = [
-          liveCoords,
-          routeStart,
-          ...(locationsData.map(loc => ({
-            latitude: loc.latitude,
-            longitude: loc.longitude,
-          }))),
-        ].filter(coord => coord.latitude !== 0 && coord.longitude !== 0);
-        mapRef.current?.fitToCoordinates(coordsToFit, {
+        mapRef.current?.fitToCoordinates([liveCoords, destinationCodes], {
           edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
           animated: true,
         });
       } else {
-        showError('No starting point set');
+        showError('No destination set');
         mapRef.current?.animateToRegion({
           latitude: liveCoords.latitude,
           longitude: liveCoords.longitude,
@@ -394,7 +494,6 @@ const VoiceNavigation = () => {
 
       watchSubscription.current = await startWatchingLocation((lat, lon) => {
         updateLocation(lat, lon, destinationCodes);
-        fetchWeatherData(lat, lon);
       });
     } catch (error) {
       showError('Failed to start tracking');
@@ -427,12 +526,86 @@ const VoiceNavigation = () => {
     }
   };
 
-  const updateLocation = (latitude, longitude, dest) => {
+  const showRouteToStart = async () => {
+    if (isTracking) {
+      showError('Cannot show route to start while live tracking is active');
+      return;
+    }
+
+    if (!routeStart || routeStart.latitude === 0) {
+      showError('No start location set');
+      return;
+    }
+
+    setIsShowingRouteToStart(!isShowingRouteToStart);
+
+    if (!isShowingRouteToStart) {
+      setIsTrackingLoading(true);
+      try {
+        const location = await getCurrentLocation();
+        const liveCoords = {
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+        };
+
+        setState(prevState => ({
+          ...prevState,
+          curLoc: liveCoords,
+        }));
+
+        const routeToStart = await fetchLiveToStartRoute(liveCoords, routeStart);
+        setLiveToStartRoute(routeToStart);
+        await sendLocationToBackend(liveCoords, routeStart);
+
+        const coordsToFit = [
+          liveCoords,
+          routeStart,
+          destinationCodes,
+          ...(locationsData.map(loc => ({
+            latitude: loc.latitude,
+            longitude: loc.longitude,
+          }))),
+        ].filter(coord => coord.latitude !== 0 && coord.longitude !== 0);
+
+        mapRef.current?.fitToCoordinates(coordsToFit, {
+          edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
+          animated: true,
+        });
+      } catch (error) {
+        showError('Failed to show route to start');
+      } finally {
+        setIsTrackingLoading(false);
+      }
+    } else {
+      setLiveToStartRoute([]);
+      if (routeStart && destinationCodes.latitude !== 0) {
+        mapRef.current?.fitToCoordinates([routeStart, destinationCodes], {
+          edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
+          animated: true,
+        });
+      }
+    }
+  };
+
+  const updateLocation = async (latitude, longitude, dest) => {
+    const liveCoords = { latitude, longitude };
     setState(prevState => ({
       ...prevState,
-      curLoc: { latitude, longitude },
+      curLoc: liveCoords,
+      routeStart: isTracking ? liveCoords : prevState.routeStart,
     }));
     animate(latitude, longitude);
+
+    if (isTracking && dest && dest.latitude !== 0) {
+      const newRoute = await fetchRoute(liveCoords, dest);
+      await refreshLocations(liveCoords, dest);
+      await sendLocationToBackend(liveCoords, dest);
+
+      mapRef.current?.fitToCoordinates([liveCoords, dest], {
+        edgePadding: { top: 100, right: 30, bottom: 300, left: 30 },
+        animated: true,
+      });
+    }
 
     if (!dest || !isTracking) return;
 
@@ -478,6 +651,7 @@ const VoiceNavigation = () => {
 
   const clearDestination = () => {
     stopLiveTracking();
+    setIsShowingRouteToStart(false);
     setDestination(null);
     setState(prevState => ({
       ...prevState,
@@ -545,10 +719,10 @@ const VoiceNavigation = () => {
           latitudeDelta: LATITUDE_DELTA,
           longitudeDelta: LONGITUDE_DELTA,
         }}
-        showsUserLocation={isTracking}
+        showsUserLocation={isTracking || isShowingRouteToStart}
         onRegionChangeComplete={handleRegionChange}
       >
-        {!isTracking && (
+        {!isTracking && !isShowingRouteToStart && (
           <Marker.Animated
             ref={markerRef}
             coordinate={curLoc}
@@ -572,7 +746,7 @@ const VoiceNavigation = () => {
           />
         )}
 
-        {liveToStartRoute.length > 0 && (
+        {liveToStartRoute.length > 0 && isShowingRouteToStart && (
           <Polyline
             coordinates={liveToStartRoute}
             strokeColor="#04b533"
@@ -665,30 +839,12 @@ const VoiceNavigation = () => {
         </View>
       )}
 
-      {weatherData && (
-        <View style={styles.weatherContainer}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.weatherText}>
-              {Math.round(weatherData.temperature)}°C - {weatherData.description}
-            </Text>
-            <Text style={styles.weatherCoordinates}>
-              Lat: {curLoc.latitude.toFixed(4)}, Lon: {curLoc.longitude.toFixed(4)}
-            </Text>
-          </View>
-          <View style={{ flex: 1, alignItems: 'flex-start' }}>
-            {startLocationName ? (
-              <Text style={{ fontSize: 14, color: '#008000', marginBottom: 4 }}>
-                Start: {startLocationName}
-              </Text>
-            ) : null}
-            {endLocationName ? (
-              <Text style={{ fontSize: 14, color: '#FF0000' }}>
-                End: {endLocationName}
-              </Text>
-            ) : null}
-          </View>
-        </View>
-      )}
+      <EnhancedWeatherComponent
+        latitude={curLoc.latitude}
+        longitude={curLoc.longitude}
+        isExpanded={isWeatherExpanded}
+        onToggle={() => setIsWeatherExpanded(!isWeatherExpanded)}
+      />
 
       <TouchableOpacity
         style={styles.centerButton}
@@ -703,6 +859,23 @@ const VoiceNavigation = () => {
       >
         <Ionicons name="search" size={24} color="#000" />
       </TouchableOpacity>
+
+      <LocalCarbonFloatingButton
+        onPress={handleCarbonButtonPress}
+        routeData={getCurrentRouteData()}
+        isVisible={true}
+        position="bottom-right"
+      />
+
+      <LocalCarbonFootprintComponent
+        isVisible={isCarbonModalVisible}
+        onClose={() => setIsCarbonModalVisible(false)}
+        routeData={getCurrentRouteData()}
+        onCalculateTrip={(carbonData) => {
+          console.log('Trip calculated:', carbonData);
+        }}
+        initialTab={carbonInitialTab}
+      />
 
       {destination && (
         <TouchableOpacity
@@ -726,6 +899,19 @@ const VoiceNavigation = () => {
           <Text style={[styles.toggleTrackingText, { color: isTracking ? '#fff' : '#000' }]}>
             {isTracking ? 'Stop Tracking' : 'Start Tracking'}
           </Text>
+        </TouchableOpacity>
+      )}
+
+      {destination && (
+        <TouchableOpacity
+          style={[styles.routeToStartButton, { backgroundColor: isShowingRouteToStart ? '#FF0000' : '#fff' }]}
+          onPress={showRouteToStart}
+        >
+          <Ionicons
+            name={isShowingRouteToStart ? 'eye-off' : 'eye'}
+            size={24}
+            color={isShowingRouteToStart ? '#fff' : '#000'}
+          />
         </TouchableOpacity>
       )}
 
@@ -827,41 +1013,20 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     fontSize: 16,
   },
-  weatherContainer: {
+  routeToStartButton: {
     position: 'absolute',
-    top: 40,
-    left: 10,
-    right: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    padding: 10,
-    borderRadius: 8,
-    elevation: 5,
-    flexDirection: 'column',
-    // justifyContent: 'space-between',
-    // alignItems: 'center',
-    gap: 5
-  },
-  weatherText: {
-    fontSize: 16,
-    color: '#333',
-    fontWeight: 'bold',
-  },
-  weatherCoordinates: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 2,
-  },
-  mapErrorOverlay: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: [{ translateX: -150 }, { translateY: -100 }],
-    width: 300,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    padding: 15,
-    borderRadius: 10,
+    bottom: 125,
+    left: 20,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 1000,
+    elevation: 5
+  },
+  routeToStartText: {
+    marginLeft: 5,
+    fontSize: 16,
   },
   mapErrorOverlay: {
     position: 'absolute',

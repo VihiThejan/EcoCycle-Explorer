@@ -12,11 +12,15 @@ import {
   Share,
   StatusBar,
   Image,
+  Modal,
+  TextInput,
+  Pressable,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage"; // Added for caching
-
+import { API_BASE_URL } from "../../../config/api";
 const { width } = Dimensions.get("window");
 const HEADER_MAX_HEIGHT = 250;
 const HEADER_MIN_HEIGHT = 90;
@@ -83,8 +87,12 @@ const RouteDetailsScreen = () => {
     bestTimeToStart: "7:00 AM",
   });
 
+   const [modalVisible, setModalVisible] = useState(false);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [starRating, setStarRating] = useState(0);
+
   const API_KEY = "2a6a6470635eba7b2b7c94cb528ee610";
-  const GOOGLE_MAPS_API_KEY = "AIzaSyAOeL-fUON761cUmmht44wZNFARhVozfe0";
+  const GOOGLE_MAPS_API_KEY = "AIzaSyCwXu_hZC6f6M1tuez0hWwxR0lpFg8rqxg";
   const BASE_URL = "https://api.openweathermap.org/data/2.5";
   const GOOGLE_DIRECTIONS_URL = "https://maps.googleapis.com/maps/api/directions/json";
   const GOOGLE_GEOCODE_URL = "https://maps.googleapis.com/maps/api/geocode/json";
@@ -439,7 +447,14 @@ const RouteDetailsScreen = () => {
             </View>
             <Text style={styles.actionText}>Share</Text>
           </TouchableOpacity>
+            <TouchableOpacity style={styles.actionButton} onPress={() => setModalVisible(true)}>
+            <View style={[styles.actionIcon, { backgroundColor: "#607D8B" }]}>
+              <Ionicons name="chatbubble-ellipses-outline" size={20} color="#FFFFFF" />
+            </View>
+            <Text style={styles.actionText}>Feedback</Text>
+          </TouchableOpacity>
         </View>
+      
         <View style={styles.sectionContainer}>
           <Text style={styles.sectionTitle}>Route Description</Text>
           <Text style={styles.descriptionText}>{route.routeDescription || "No description available."}</Text>
@@ -662,6 +677,74 @@ const RouteDetailsScreen = () => {
         </View>
         <View style={styles.bottomSpacer} />
       </Animated.ScrollView>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => {
+          setModalVisible(!modalVisible);
+        }}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalView}>
+            <Text style={styles.modalTitle}>Submit Feedback</Text>
+            <TextInput
+              style={styles.feedbackInput}
+              placeholder="Write your feedback here..."
+              onChangeText={setFeedbackText}
+              value={feedbackText}
+              multiline
+            />
+            <View style={styles.starRatingContainer}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <TouchableOpacity key={star} onPress={() => setStarRating(star)}>
+                  <Ionicons
+                    name={star <= starRating ? "star" : "star-outline"}
+                    size={32}
+                    color="#FFC107"
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+            <View style={styles.modalButtonContainer}>
+              <Pressable
+                style={[styles.modalButton, styles.modalButtonCancel]}
+                onPress={() => setModalVisible(!modalVisible)}
+              >
+                <Text style={styles.modalButtonText}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.modalButton, styles.modalButtonSubmit]}
+                onPress={async () => {
+                  if (!feedbackText.trim() || starRating === 0) {
+                    Alert.alert("Missing Information", "Please provide feedback text and a star rating.");
+                    return;
+                  }
+                  try {
+                    const payload = {
+                      routeName: route?.routeName || routeName,
+                      feedbackText,
+                      rating: starRating,
+                      source: "rule-based",
+                      routeId: route?._id,
+                    };
+                    await axios.post(`${API_BASE_URL}/feedback`, payload);
+                    Alert.alert("Success", "Feedback submitted successfully!");
+                    setModalVisible(!modalVisible);
+                    setFeedbackText("");
+                    setStarRating(0);
+                  } catch (error) {
+                    console.error("Error submitting feedback:", error);
+                    Alert.alert("Error", "Failed to submit feedback. Please try again.");
+                  }
+                }}
+              >
+                <Text style={styles.modalButtonText}>Submit</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -758,6 +841,75 @@ const styles = StyleSheet.create({
   forecastDate: { fontSize: 12, color: "#666666", marginBottom: 5 },
   forecastTemp: { fontSize: 14, color: "#333333", fontWeight: "bold", marginTop: 5 },
   loadingText: { color: "#666666", fontSize: 14, textAlign: "center", padding: 10 },
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+  },
+  modalView: {
+    margin: 20,
+    backgroundColor: "white",
+    borderRadius: 20,
+    padding: 35,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    width: "90%",
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 15,
+  },
+  feedbackInput: {
+    width: "100%",
+    minHeight: 100,
+    borderColor: "#E0E0E0",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 20,
+    textAlignVertical: "top",
+  },
+  starRatingContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginBottom: 20,
+    width: "80%",
+  },
+  modalButtonContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: "100%",
+  },
+  modalButton: {
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    elevation: 2,
+    flex: 1,
+    marginHorizontal: 5,
+    alignItems: "center",
+  },
+  modalButtonCancel: {
+    backgroundColor: "#FF5252",
+  },
+  modalButtonSubmit: {
+    backgroundColor: "#4CAF50",
+  },
+  modalButtonText: {
+    color: "white",
+    fontWeight: "bold",
+    textAlign: "center",
+  },
 });
 
 export default RouteDetailsScreen;
