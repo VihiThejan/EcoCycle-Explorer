@@ -22,8 +22,11 @@
       },
       "permissions": [
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
-      ]
+        "ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "package": "com.janithk.EcoCycleExplorer"
     },
     "web": {
       "bundler": "metro",
@@ -50,6 +53,15 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "8b429274-2335-41a7-b4d2-80f92845544e"
+      }
+    },
+    "owner": "janithk"
   }
 }
