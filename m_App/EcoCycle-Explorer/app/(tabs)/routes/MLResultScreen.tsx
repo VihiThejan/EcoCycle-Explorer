@@ -86,13 +86,13 @@ const ThemeContext = createContext<{
   isDark: boolean;
   toggleTheme: () => void;
 }>({
-  theme: darkTheme,
-  isDark: true,
+  theme: lightTheme, // Changed from darkTheme to lightTheme
+  isDark: false, // Changed from true to false
   toggleTheme: () => {},
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false); // Changed from true to false
   
   const toggleTheme = () => {
     setIsDark(!isDark);

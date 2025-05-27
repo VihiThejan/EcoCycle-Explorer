@@ -15,10 +15,14 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
+   Modal,
+  TextInput,
+  Pressable,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from 'expo-linear-gradient';
+import { API_BASE_URL } from "../../../config/api";	
 
 const { width } = Dimensions.get("window");
 const HEADER_MAX_HEIGHT = 280;
@@ -89,13 +93,13 @@ const ThemeContext = createContext<{
   isDark: boolean;
   toggleTheme: () => void;
 }>({
-  theme: darkTheme,
-  isDark: true,
+  theme: lightTheme,
+  isDark: false,
   toggleTheme: () => {},
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
   
   const toggleTheme = () => {
     setIsDark(!isDark);
@@ -202,6 +206,10 @@ const MLRouteDetailsScreenContent = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [forecastData, setForecastData] = useState<any[]>([]);
   const scrollY = useRef(new Animated.Value(0)).current;
+
+   const [modalVisible, setModalVisible] = useState(false);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [starRating, setStarRating] = useState(0);
 
   // API Configuration
   const GEMINI_API_KEY = "AIzaSyCLEL29XoQruzxAnCRwcso4Yyfl-pg-J9s"; // Replace with your actual API key
@@ -602,6 +610,12 @@ const generateRouteAnalysis = (
             </View>
             <Text style={[styles.actionText, { color: theme.text }]}>Share</Text>
           </TouchableOpacity>
+           <TouchableOpacity style={styles.actionButton} onPress={() => setModalVisible(true)}>
+            <View style={[styles.actionIcon, { backgroundColor: theme.textTertiary }]}>
+              <Ionicons name="chatbubble-ellipses-outline" size={20} color={isDark ? theme.background : "#FFFFFF"} />
+            </View>
+            <Text style={[styles.actionText, { color: theme.text }]}>Feedback</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Route Analysis Card */}
@@ -941,6 +955,82 @@ const generateRouteAnalysis = (
 
         <View style={styles.bottomSpacer} />
       </Animated.ScrollView>
+       <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => {
+          setModalVisible(!modalVisible);
+        }}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalView, { backgroundColor: theme.card }]}>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>Submit Feedback</Text>
+            <TextInput
+              style={[styles.feedbackInput, { color: theme.text, borderColor: theme.border, backgroundColor: theme.surface }]}
+              placeholder="Write your feedback here..."
+              placeholderTextColor={theme.textSecondary}
+              onChangeText={setFeedbackText}
+              value={feedbackText}
+              multiline
+            />
+            <View style={styles.starRatingContainer}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <TouchableOpacity key={star} onPress={() => setStarRating(star)}>
+                  <Ionicons
+                    name={star <= starRating ? "star" : "star-outline"}
+                    size={32}
+                    color={theme.warning}
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+            <View style={styles.modalButtonContainer}>
+              <Pressable
+                style={[styles.modalButton, { backgroundColor: theme.error }]}
+                onPress={() => {
+                  setModalVisible(!modalVisible);
+                  setFeedbackText("");
+                  setStarRating(0);
+                }}
+              >
+                <Text style={[styles.modalButtonText, { color: isDark? theme.text : '#FFFFFF'}]}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.modalButton, { backgroundColor: theme.success }]}
+                onPress={async () => {
+                  if (!feedbackText.trim() || starRating === 0) {
+                    Alert.alert("Missing Information", "Please provide feedback text and a star rating.");
+                    return;
+                  }
+                  try {
+                    const payload: any = {
+                      routeName: mlRoute ? mlRoute["Route Name"] : "Unknown ML Route",
+                      feedbackText,
+                      rating: starRating,
+                      source: "ml-based",
+                    };
+                    // ML routes might not have a traditional _id, so make it conditional
+                    if (mlRoute && mlRoute._id) { // Assuming MLRoute might have _id
+                      payload.routeId = mlRoute._id;
+                    }
+                    await axios.post(`${API_BASE_URL}/feedback`, payload);
+                    Alert.alert("Success", "Feedback submitted successfully!");
+                    setModalVisible(!modalVisible);
+                    setFeedbackText("");
+                    setStarRating(0);
+                  } catch (error) {
+                    console.error("Error submitting ML feedback:", error);
+                    Alert.alert("Error", "Failed to submit feedback. Please try again.");
+                  }
+                }}
+              >
+                <Text style={[styles.modalButtonText, { color: isDark? theme.text : '#FFFFFF'}]}>Submit</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -1289,6 +1379,69 @@ const createStyles = (theme: Theme, isDark: boolean) => StyleSheet.create({
   },
   bottomSpacer: {
     height: 30,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.6)", // Darker overlay for better contrast with theme
+  },
+  modalView: {
+    margin: 20,
+    borderRadius: 20,
+    padding: 30, // Increased padding
+    alignItems: "center",
+    shadowColor: theme.shadow, // Use theme shadow
+    shadowOffset: {
+      width: 0,
+      height: 4, // Increased shadow offset
+    },
+    shadowOpacity: isDark ? 0.5 : 0.3, // Adjusted opacity based on theme
+    shadowRadius: 6, // Increased shadow radius
+    elevation: 10, // Increased elevation
+    width: "90%",
+    maxWidth: 400, // Max width for larger screens
+  },
+  modalTitle: {
+    fontSize: 22, // Larger title
+    fontWeight: "bold",
+    marginBottom: 20, // Increased margin
+    textAlign: 'center',
+  },
+  feedbackInput: {
+    width: "100%",
+    minHeight: 120, // Taller input field
+    borderWidth: 1,
+    borderRadius: 12, // More rounded corners
+    padding: 15, // Increased padding
+    marginBottom: 25, // Increased margin
+    textAlignVertical: "top",
+    fontSize: 16, // Larger font size
+  },
+  starRatingContainer: {
+    flexDirection: "row",
+    justifyContent: "space-evenly", // Evenly space stars
+    marginBottom: 30, // Increased margin
+    width: "100%", // Full width for better spacing
+  },
+  modalButtonContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: "100%",
+  },
+  modalButton: {
+    borderRadius: 12, // More rounded buttons
+    paddingVertical: 12, // Adjusted padding
+    paddingHorizontal: 20,
+    elevation: 3, // Slight elevation
+    flex: 1,
+    marginHorizontal: 8, // Spacing between buttons
+    alignItems: "center",
+  },
+  modalButtonText: {
+    fontWeight: "bold",
+    textAlign: "center",
+    fontSize: 16, // Larger button text
   },
 });
 
