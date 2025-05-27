@@ -13,8 +13,14 @@ import { fileURLToPath } from 'url';
 // Import routes and controllers
 import routes from './routes/routes.js';
 import tourismController from './controllers/tourismController.js';
+
 import mlIntegration from './utils/mlIntegration.js';
 import mlService from './services/mlService.js';
+
+import feedbackRouter from './routes/feedback.routes.js';
+
+import * as carbonFootprintController from './controllers/carbonFootprintController.js';
+
 
 // Configuration
 dotenv.config();
@@ -32,6 +38,7 @@ app.use(morgan('dev'));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(cors());
+app.use('/api/feedback', feedbackRouter);
 
 // Serve static files
 app.use(express.static('public'));
@@ -49,6 +56,11 @@ const upload = multer({
 // Add the get-route endpoint using the controller
 app.post('/api/get-route', tourismController.getRoute);
 app.post('/api/addLocation', tourismController.addLocation);
+
+app.post('/api/carbon-footprint/calculate', carbonFootprintController.calculateCarbonFootprint);
+app.get('/api/carbon-footprint/user-stats', carbonFootprintController.getUserCarbonStats);
+app.get('/api/carbon-footprint/leaderboard', carbonFootprintController.getCarbonLeaderboard);
+app.get('/api/carbon-footprint/environmental-impact', carbonFootprintController.getEnvironmentalImpact);
 
 app.post('/api/upload', upload.single('file'), function (req, res) {
   if (!req.file) {

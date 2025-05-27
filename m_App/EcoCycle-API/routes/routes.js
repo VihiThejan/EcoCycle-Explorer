@@ -12,9 +12,13 @@ import uploadRoutes from './upload/uploadRoutes.js';
 import segmentRoutes from './segment/segmentRoutes.js';
 import rideRoutes from './ride/rideRoutes.js';
 
+
+
 // Middleware Validation
 import validateToken from '../middleware/validateTokenHandler.js';
 import { getBpmDataInFirebase2 } from '../controllers/health.controller.js';
+import carbonFootprintRoutes from './carbonFootprint/carbonFootprintRoutes.js';
+
 
 const app = express.Router();
 
@@ -29,7 +33,12 @@ app.use('/rides', rideRoutes);
 
 app.use('/route', routeRoutes);
 app.use('/cycling-routes', cyclingRouteRoutes);
+app.use('/carbon-footprint', validateToken, carbonFootprintRoutes);
+
 app.use('/attractions', attractionRoutes);
 app.use('/upload', uploadRoutes);
+
+app.use('/carbon-footprint', validateToken, carbonFootprintRoutes);
+
 
 export default app;
