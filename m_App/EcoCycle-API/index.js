@@ -13,8 +13,6 @@ import { fileURLToPath } from 'url';
 // Import routes and controllers
 import routes from './routes/routes.js';
 import tourismController from './controllers/tourismController.js';
-import mlIntegration from './utils/mlIntegration.js';
-import mlService from './services/mlService.js';
 
 // Configuration
 dotenv.config();
@@ -65,38 +63,6 @@ app.post('/api/upload', upload.single('file'), function (req, res) {
   });
 
   res.status(200).send({ fileUrl: fileUrl });
-});
-
-// ML Health Check endpoint
-app.get('/api/ml/health', async (req, res) => {
-  try {
-    const isConnected = await mlService.testConnection();
-    const stats = await mlIntegration.getProcessingStats();
-    
-    res.status(200).json({
-      ml_backend_connected: isConnected,
-      processing_stats: stats
-    });
-  } catch (error) {
-    res.status(500).json({ 
-      message: 'ML health check failed', 
-      error: error.message 
-    });
-  }
-});
-
-// Manual ML processing trigger
-app.post('/api/ml/process', async (req, res) => {
-  try {
-    const { limit = 50 } = req.body;
-    const result = await mlIntegration.triggerManualProcessing(limit);
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({ 
-      message: 'Manual processing failed', 
-      error: error.message 
-    });
-  }
 });
 
 // General error handler
@@ -157,28 +123,13 @@ mongoose
     maxPoolSize: 10,
     socketTimeoutMS: 10000,  
   })
-  .then(async () => {
-    console.log('Connected to database successfully 💰');
-    
-    // Test ML backend connection and start processing
-    try {
-      const mlConnected = await mlService.testConnection();
-      if (mlConnected) {
-        console.log('🤖 Starting ML periodic processing...');
-        mlIntegration.startPeriodicProcessing();
-      } else {
-        console.warn('⚠️ ML Backend not available, predictions will be disabled');
-      }
-    } catch (error) {
-      console.error('❌ ML Backend connection failed:', error);
-    }
-    
+  .then(() => {
+    console.log('Connected to database successfully 💰'), 
     app.listen(PORT, () => console.log(`Server listening on ${PORT}`));
   })
   .catch(err => {
     console.log(`connection error 💩: ${err}`);
   });
-
 // Routers
 app.use('/api', routes);
 
