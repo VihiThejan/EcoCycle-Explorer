@@ -219,24 +219,24 @@ $RECYCLE.BIN/
 
 # ML/AI Specific
 # Model files (you might want to keep some models in version control)
-models/*.h5
-models/*.pkl
-models/*.joblib
-models/*.pt
-models/*.pth
-models/*.onnx
-models/*.tflite
-models/*.pb
+# models/*.h5
+# models/*.pkl
+# models/*.joblib
+# models/*.pt
+# models/*.pth
+# models/*.onnx
+# models/*.tflite
+# models/*.pb
 
 # Training data and datasets
-data/
-datasets/
-*.csv
-*.json
-*.parquet
-*.feather
-*.h5
-*.hdf5
+# data/
+# datasets/
+# *.csv
+# *.json
+# *.parquet
+# *.feather
+# *.h5
+# *.hdf5
 
 # Training outputs
 logs/
@@ -292,9 +292,8 @@ temp/
 *.tmp
 
 # Custom model artifacts (but keep the directory structure)
-models/*
-!models/.gitkeep
-!models/README.md
+# models/*
+
 
 # Backup files
 *.bak
