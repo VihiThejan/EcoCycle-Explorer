@@ -60,7 +60,7 @@ cycling_routes['Terrain Type'] = cycling_routes['Terrain Type'].astype(str).appl
 terrain_dummies_on_original = pd.get_dummies(cycling_routes['Terrain Type'], prefix='Terrain', dummy_na=False)
 cycling_routes = pd.concat([cycling_routes, terrain_dummies_on_original], axis=1)
 
-
+# --- Expand Data for Months ---
 print(f"Expanding data for months: {MONTHS_TO_TRAIN}...")
 expanded_routes_list = []
 cultural_events['Month_Cleaned'] = cultural_events['Month of the Event'].astype(str).apply(

@@ -20,7 +20,7 @@ try:
     MODEL_FEATURES_ORDERED = joblib.load(os.path.join(MODEL_DIR, 'model_features_ordered.joblib'))
     print("ML artifacts loaded successfully.")
 
-    # Prepare cultural event counts for quick lookup 
+    # Prepare cultural event counts for quick lookup (from recommend_routes_v2.py)
     cultural_events_df['Month_Cleaned'] = cultural_events_df['Month of the Event'].astype(str).apply(
         lambda x: x.split(',')[0].strip().capitalize() if pd.notna(x) else None
     )
@@ -29,18 +29,18 @@ try:
 
 except FileNotFoundError as e:
     print(f"Error loading ML artifacts: {e}")
-  
-    model = None 
+    # You might want to exit or handle this more gracefully
+    model = None # Mark as not loaded
     all_routes_df = None
     cultural_events_df = None
-    global_max_events_for_normalization = 1 
+    global_max_events_for_normalization = 1  # Prevent division by zero
     MONTHS_FOR_DUMMIES = []
     TERRAINS_FOR_DUMMIES = []
     MODEL_FEATURES_ORDERED = []
     city_month_event_counts_pred = {}
 
 
-
+# --- Your get_recommendations function (copied and adapted from recommend_routes_v2.py) ---
 def get_recommendations_for_api(preferred_terrain_type: str,
                             preferred_distance_km: float,
                             month_of_travel: str,
@@ -102,7 +102,7 @@ def get_recommendations_for_api(preferred_terrain_type: str,
     base_attractiveness_predictions = model.predict(X_pred_final)
     candidate_routes_pred['Base_Attractiveness_Pred'] = base_attractiveness_predictions
     
-   
+    # Always initialize with raw event counts (fixed logic)
     candidate_routes_pred['Events_In_Chosen_Month'] = raw_event_counts_for_output
 
     sigma = preferred_distance_km * 0.25
@@ -164,5 +164,6 @@ def predict():
         return jsonify({"error": "An error occurred during prediction", "details": str(e)}), 500
 
 if __name__ == '__main__':
-    
+    # For development: app.run(debug=True, host='0.0.0.0', port=5000)
+    # For production, use a proper WSGI server like Gunicorn
     app.run(host='0.0.0.0', port=5001)
